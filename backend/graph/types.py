@@ -31,7 +31,7 @@ class RunRequest(BaseModel):
     issue: str = Field(default="", max_length=2000)
     hitl: bool = False
     strategy: Strategy = "RepoPilot-Full"
-    version: Version = "v1"
+    version: Version = "v2"
     engine: Literal["local", "remote", "auto"] = "local"
     runner: Literal["langgraph", "python", "auto"] = "auto"
     max_attempts: int = Field(default=3, ge=1, le=5)

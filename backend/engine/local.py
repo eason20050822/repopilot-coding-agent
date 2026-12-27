@@ -12,6 +12,8 @@ from backend.sandbox.patch import make_diff
 from .context import Context, Slice
 from .operators import Edit, edits
 from .remote import Proposal
+from .scoring import score
+from .semantic import semantic_edits, signatures
 
 
 def _splice(original: str, snippet: Slice, source: str, edit: Edit) -> str:
@@ -28,21 +30,42 @@ def _splice(original: str, snippet: Slice, source: str, edit: Edit) -> str:
     return "".join([*lines[:first], prefix, edit.replacement, suffix, *lines[last + 1 :]])
 
 
-def _candidates(ctx: Context, issue: str, version: str) -> Iterator[tuple[int, Slice, str, Edit]]:
+def _candidates(
+    ctx: Context, issue: str, version: str, evidence: str
+) -> Iterator[tuple[int, Slice, str, Edit]]:
+    parsed: list[tuple[int, Slice, str, ast.Module]] = []
     for rank, snippet in enumerate(ctx.snippets):
         source = textwrap.dedent(snippet.text)
         try:
             tree = ast.parse(source)
         except (ValueError, SyntaxError, RecursionError):
             continue
-        for edit in edits(tree, issue, version):
-            yield edit.score - rank * 2, snippet, source, edit
+        parsed.append((rank, snippet, source, tree))
+    parameters = signatures([tree for _, _, _, tree in parsed]) if version == "v2" else {}
+    for rank, snippet, source, tree in parsed:
+        if version == "v1":
+            for edit in edits(tree, issue, version):
+                yield edit.score - rank * 2, snippet, source, edit
+            continue
+        for edit in (
+            *edits(tree, issue, version),
+            *semantic_edits(tree, parameters, snippet.fields, issue),
+        ):
+            weight = score(edit, snippet, source, issue, evidence, rank)
+            if weight > 0:
+                yield weight, snippet, source, edit
 
 
 def synthesize(
-    index: RepoIndex, ctx: Context, issue: str, version: str, tried: Collection[str]
+    index: RepoIndex,
+    ctx: Context,
+    issue: str,
+    version: str,
+    tried: Collection[str],
+    *,
+    evidence: str = "",
 ) -> Proposal | None:
-    ranked = sorted(_candidates(ctx, issue, version), key=lambda p: -p[0])
+    ranked = sorted(_candidates(ctx, issue, version, evidence), key=lambda p: -p[0])
     for _, snippet, source, edit in ranked:
         before = index.files[snippet.path]
         after = _splice(before, snippet, source, edit)
@@ -50,5 +73,9 @@ def synthesize(
             continue
         diff = make_diff(snippet.path, before, after)
         if diff and diff not in tried:
-            return Proposal(diff, edit.rule, snippet.key.rstrip(":"), edit.reason)
+            reason = edit.reason
+            if version == "v2" and edit.rule == "boundary":
+                change = "纳入" if "=" in edit.replacement else "排除"
+                reason = f"检查边界取值，将相等时的输入{change}当前条件。"
+            return Proposal(diff, edit.rule, snippet.key.rstrip(":"), reason)
     return None

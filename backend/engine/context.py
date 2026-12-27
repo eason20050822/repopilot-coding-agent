@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 
 from backend.graph.types import Strategy, Version
 from backend.indexer import RepoIndex
+from backend.indexer.ranking import rank
 
 # One token per word or punctuation mark, splitting CJK and long identifiers.
 # A consistent proxy for code volume, not a vendor tokenizer or a billing figure.
@@ -34,6 +36,7 @@ class Slice:
     start: int
     name: str
     text: str
+    fields: tuple[str, ...] = ()
 
     @property
     def key(self) -> str:
@@ -58,8 +61,31 @@ class Context:
         return estimate_tokens(self.text)
 
 
+def _fields(source: str, class_name: str) -> tuple[str, ...]:
+    """Fetch declared field names only, and charge them to the context budget."""
+    try:
+        module = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError):
+        return ()
+    for node in module.body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return tuple(
+                stmt.target.id
+                for stmt in node.body
+                if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name)
+            )[:20]
+    return ()
+
+
 def select_context(
-    index: RepoIndex, issue: str, strategy: Strategy, version: Version, trace: str = ""
+    index: RepoIndex,
+    issue: str,
+    strategy: Strategy,
+    version: Version,
+    trace: str = "",
+    *,
+    visited: tuple[str, ...] = (),
+    focus: str = "",
 ) -> Context:
     files = {k: v for k, v in index.files.items() if production(k)}
     full = estimate_tokens("\n".join(f"# {k}:1\n{v}" for k, v in files.items()))
@@ -76,7 +102,26 @@ def select_context(
         path = max(sorted(files), key=relevance)
         return Context((Slice(path, 1, "", files[path][:12000]),), full)
 
-    ranked = index.search(f"{issue} {trace}", limit=32, version=version)
+    query = f"{issue} {trace}"
+    if version == "v1":
+        ranked = index.search(query, limit=32, version=version)
+    else:
+        # Filter before computing IDF, average length and graph propagation.
+        eligible = [s for s in index.symbols if s.path in files and s.kind != "class"]
+        ranked = rank(eligible, files, index.calls, query, version)[:32]
+        if visited:
+            # Keep one slot for an alternative edit to the last target. Use the
+            # others to explore a previously unseen callee, then a fresh BM25 hit.
+            reached = {edge.target for edge in index.calls if edge.source in visited}
+
+            def priority(symbol):
+                if symbol.id == focus:
+                    return 0
+                if symbol.id in visited:
+                    return 3
+                return 1 if symbol.id in reached else 2
+
+            ranked.sort(key=priority)
     snippets: list[Slice] = []
     seen: set[tuple[str, int]] = set()
     for symbol in ranked:
@@ -90,7 +135,10 @@ def select_context(
         source = "".join(lines[symbol.start - 1 : symbol.end])
         if len(source) > 5500:
             continue
-        snippets.append(Slice(symbol.path, symbol.start, symbol.qualname, source))
+        fields = ()
+        if version == "v2" and "." in symbol.qualname and "return (" in source:
+            fields = _fields(files[symbol.path], symbol.qualname.split(".")[0])
+        snippets.append(Slice(symbol.path, symbol.start, symbol.qualname, source, fields))
         if len(snippets) == 3:
             break
     if not snippets:
@@ -98,4 +146,15 @@ def select_context(
         snippets.append(Slice(path, 1, "", files[path][:12000]))
     # Keep only the retrieved part of the map in the model's context.
     mini_map = "\n".join(s.key for s in snippets)
+    if version == "v2":
+        # Paths and function names are already in the snippet headers/bodies.
+        # Spend the remaining space on the relationships between selected nodes.
+        keys = {s.key for s in snippets}
+        links = [
+            f"{e.source.split(':')[-1]} → {e.target.split(':')[-1]}"
+            for e in index.calls
+            if e.source in keys and e.target in keys
+        ]
+        links += [f"{s.name.split('.')[0]}: {', '.join(s.fields)}" for s in snippets if s.fields]
+        mini_map = "\n".join(dict.fromkeys(links))[:600]
     return Context(tuple(snippets), full, mini_map)

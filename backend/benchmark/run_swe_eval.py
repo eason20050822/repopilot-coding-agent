@@ -176,18 +176,23 @@ def check(result: dict, reference: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", choices=("v1", "v2", "both"), default="v1")
+    parser.add_argument("--version", choices=("v1", "v2", "both"), default="both")
     parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1))
     parser.add_argument(
         "--check", action="store_true", help="Reproduce outcomes without writing files"
     )
-    parser.add_argument(
-        "--output", type=Path, default=PROJECT, help="Alternative root for a fresh run"
-    )
+    parser.add_argument("--output", type=Path, help="Alternative root for a fresh run")
     args = parser.parse_args()
     if not 1 <= args.workers <= 12:
         parser.error("workers should be between 1 and 12")
     versions = ["v1", "v2"] if args.version == "both" else [args.version]
+    if args.output is None:
+        # Single-version experiments must never replace a published comparison.
+        args.output = (
+            PROJECT if args.check or args.version == "both" else PROJECT / ".local" / args.version
+        )
+    elif not args.check and args.version != "both" and args.output.resolve() == PROJECT:
+        parser.error("Use a separate output directory for single-version experiments.")
     result, replays = evaluate(versions, args.workers)
     if args.check:
         reference = json.loads((args.output / "backend/benchmark/results.json").read_bytes())

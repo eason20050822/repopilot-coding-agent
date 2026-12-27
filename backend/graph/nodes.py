@@ -26,6 +26,7 @@ Approval = Callable[[int, str], bool]
 
 
 class State(TypedDict, total=False):
+    visited: tuple[str, ...]
     index: RepoIndex
     baseline: TestResult
     context: Context
@@ -93,7 +94,7 @@ class Runtime:
 
 
 def index_repo(state: State, rt: Runtime) -> State:
-    index = RepoIndex.build(rt.workspace.root)
+    index = RepoIndex.build(rt.workspace.root, version=rt.request.version)
     rt.log(
         f"索引 {len(index.files)} 个文件 · {len(index.symbols)} 个符号",
         graph=index.as_dict(),
@@ -108,12 +109,23 @@ def reproduce_bug(state: State, rt: Runtime) -> State:
         return {"baseline": result, "status": "clean", "summary": "原始测试已通过，无需修复。"}
     if result.timed_out or result.returncode not in {1, 2} or not result.failed:
         return {"baseline": result, "status": "error", "summary": "基线超时或未能复现有效失败。"}
+    if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v2":
+        clue = analyze(result.output, result.failed, [], "v2")
+        rt.log("复现线索 · " + clue.query, evidence=clue.query)
+        return {"baseline": result, "evidence": clue.query}
     return {"baseline": result}
 
 
 def localize(state: State, rt: Runtime) -> State:
+    visited = state.get("visited", ())
     ctx = select_context(
-        state["index"], rt.issue, rt.request.strategy, rt.request.version, state.get("evidence", "")
+        state["index"],
+        rt.issue,
+        rt.request.strategy,
+        rt.request.version,
+        state.get("evidence", ""),
+        visited=visited,
+        focus=state["attempts"][-1].target if state["attempts"] else "",
     )
     rt.log(
         "定位 " + " · ".join(s.key for s in ctx.snippets),
@@ -121,7 +133,7 @@ def localize(state: State, rt: Runtime) -> State:
         context_tokens=ctx.tokens,
         full_tokens=ctx.full_tokens,
     )
-    return {"context": ctx}
+    return {"context": ctx, "visited": (*visited, *(s.key for s in ctx.snippets))}
 
 
 def plan_patch(state: State, rt: Runtime) -> State:
@@ -132,7 +144,9 @@ def plan_patch(state: State, rt: Runtime) -> State:
         rt.log("将选中片段与问题描述交给已配置的模型。")
         return {}
     tried = {a.diff for a in state["attempts"]}
-    proposal = synthesize(state["index"], ctx, rt.issue, rt.request.version, tried)
+    proposal = synthesize(
+        state["index"], ctx, rt.issue, rt.request.version, tried, evidence=state.get("evidence", "")
+    )
     if proposal is None:
         return {"status": "failed", "summary": "已有规则未找到新的补丁候选。"}
     rt.log(proposal.reason, rule=proposal.rule, target=proposal.target)
@@ -217,6 +231,8 @@ def apply_and_verify(state: State, rt: Runtime) -> State:
 def self_heal_reflect(state: State, rt: Runtime) -> State:
     last = state["attempts"][-1].model_copy()
     ev = analyze(state["latest"].output, last.failures, last.regressions, rt.request.version)
+    if rt.request.version == "v2" and not last.rolled_back:
+        ev = type(ev)(ev.query, "补丁未应用，原始快照未变。" + last.detail[-180:])
     last.reflection = ev.summary
     rt.log(ev.summary, evidence=ev.query, regressions=last.regressions)
     update: State = {

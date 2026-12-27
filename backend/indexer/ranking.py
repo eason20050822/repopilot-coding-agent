@@ -62,12 +62,27 @@ def rank(
     for sym in symbols:
         if sym.name.casefold() in words:
             scores[sym.id] += 8.0
+    if version == "v2":
+        frames = re.findall(r"([\w./-]+\.py):(\d{1,8})\b", query)
+        for sym in symbols:
+            if sym.kind == "class":
+                scores[sym.id] *= 0.25
+            elif sym.name in {"__init__", "__post_init__", "__repr__"}:
+                scores[sym.id] *= 0.35
+            # A leaf frame is stronger evidence than a matching wrapper name.
+            for depth, (path, line) in enumerate(reversed(frames)):
+                if sym.path == path and sym.start <= int(line) <= sym.end:
+                    scores[sym.id] += 18 / (depth + 1)
+                    break
     # Read only from the original scores, so no score propagates twice.
     bonus: dict[str, float] = {}
     for edge in calls:
         for a, b in ((edge.source, edge.target), (edge.target, edge.source)):
-            if a != b:
-                bonus[b] = max(bonus.get(b, 0.0), 0.30 * scores[a])
+            if a != b and a in scores and b in scores:
+                decay = 0.30
+                if version == "v2":
+                    decay = 0.52 if a == edge.source else 0.19
+                bonus[b] = max(bonus.get(b, 0.0), decay * scores[a])
     return sorted(
         symbols,
         key=lambda s: (-(scores[s.id] + bonus.get(s.id, 0)), s.path, s.start, s.id),
