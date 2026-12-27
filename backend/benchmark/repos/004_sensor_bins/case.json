@@ -1,0 +1,6 @@
+{
+  "id": "004",
+  "category": "boundary",
+  "title": "负时间偏移落入触发后的采样桶",
+  "issue": "summarize_capture groups pre-trigger samples with post-trigger readings. Each time bin starts at its indexed multiple of the sampling period and stops just before the next multiple, even for negative nanosecond offsets. Timestamp precision matters on long recordings."
+}

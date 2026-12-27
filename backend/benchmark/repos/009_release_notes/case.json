@@ -1,0 +1,6 @@
+{
+  "id": "009",
+  "category": "state",
+  "title": "编辑草稿改写历史发布记录",
+  "issue": "A published release changes when the editor adds a line to a section of its draft. ReleaseArchive.publish should preserve the contents and order of every section at publication time while keeping the draft editable."
+}

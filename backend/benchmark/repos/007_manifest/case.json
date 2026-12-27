@@ -1,0 +1,6 @@
+{
+  "id": "007",
+  "category": "state",
+  "title": "团体登机后乘客分类不符",
+  "issue": "After board_party the total number on board is correct but the passenger manifest shows the wrong mix of adults and children. The counts need to agree with all accepted bookings, including mixed groups."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "010",
+  "category": "state",
+  "title": "订阅者变更导致订单通知漏发",
+  "issue": "When a listener unsubscribes while OrderDesk.confirm is notifying a purchase, another listener sometimes misses the order. Each listener subscribed at the start should be notified once in registration order. Changes during dispatch apply to the next purchase."
+}

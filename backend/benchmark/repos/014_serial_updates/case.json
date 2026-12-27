@@ -1,0 +1,6 @@
+{
+  "id": "014",
+  "category": "async",
+  "title": "并发写入丢失库存增量",
+  "issue": "When two calls to Inventory.adjust overlap for a new SKU, the final count loses one adjustment. Operations on different SKUs must still progress independently, and a failed adjustment must not block a retry."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "005",
+  "category": "boundary",
+  "title": "会议室交接时重复计算并发数",
+  "issue": "minimum_rooms reports extra capacity for back-to-back meetings. A room becomes available at the meeting's end instant and another meeting may start there immediately. Genuine overlaps, including simultaneous arrivals, still require separate rooms."
+}

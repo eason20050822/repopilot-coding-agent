@@ -1,0 +1,6 @@
+{
+  "id": "015",
+  "category": "async",
+  "title": "批量预览与原始链接错位",
+  "issue": "PreviewService.cards sometimes attaches the title of a fast page to a slower link in the same batch. Results must follow the request order, including duplicates, while page lookups should still run concurrently."
+}

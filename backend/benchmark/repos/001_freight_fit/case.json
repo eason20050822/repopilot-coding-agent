@@ -1,0 +1,6 @@
+{
+  "id": "001",
+  "category": "boundary",
+  "title": "满载货物误选更贵的运单",
+  "issue": "book_freight rejects parcels that exactly meet a carrier's published weight limit, even though the contract makes it inclusive. A shipment should use the cheapest eligible offer for its zone, including all packing material in the total."
+}

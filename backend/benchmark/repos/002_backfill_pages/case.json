@@ -1,0 +1,6 @@
+{
+  "id": "002",
+  "category": "boundary",
+  "title": "数据回填漏掉尾页",
+  "issue": "backfill_plan drops the partial page of a backfill job. All rows from the saved cursor to the snapshot end must be scheduled exactly once. Job counts can exceed the range of exactly representable floating point integers."
+}

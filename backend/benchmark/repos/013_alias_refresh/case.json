@@ -1,0 +1,6 @@
+{
+  "id": "013",
+  "category": "async",
+  "title": "别名改写后读到旧昵称",
+  "issue": "After ProfileBook.rename succeeds using an alternate spelling of a handle, display still returns the old name. Handles are case-insensitive and ignore surrounding whitespace. Unrelated cached profiles should remain available."
+}

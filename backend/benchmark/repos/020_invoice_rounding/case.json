@@ -1,0 +1,6 @@
+{
+  "id": "020",
+  "category": "parsing",
+  "title": "发票导入时半分临界值舍入错误",
+  "issue": "import_invoice rounds some unit prices incorrectly at a half cent and loses precision on large values. Preserve the exact decimal text until the line total has been computed. Each line rounds to the nearest cent, with ties going to the even cent."
+}

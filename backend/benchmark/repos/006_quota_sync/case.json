@@ -1,0 +1,6 @@
+{
+  "id": "006",
+  "category": "state",
+  "title": "配额同步后零额度未生效",
+  "issue": "When sync_limits receives a plan change to zero daily requests, existing accounts can still submit jobs. Zero means suspended. Missing or null limits should keep the account's current quota."
+}

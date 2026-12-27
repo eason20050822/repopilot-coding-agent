@@ -1,0 +1,6 @@
+{
+  "id": "019",
+  "category": "parsing",
+  "title": "多语标签检索遗漏大小写变体",
+  "issue": "KeywordIndex.search misses equivalent labels in multilingual collections. The search key needs Unicode caseless equivalence for German and Greek text as well as canonical accent normalization. Keep the first display spelling and never merge labels that differ by accents."
+}

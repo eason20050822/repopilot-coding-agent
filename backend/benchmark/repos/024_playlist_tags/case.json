@@ -1,0 +1,6 @@
+{
+  "id": "024",
+  "category": "regression",
+  "title": "备选风格过滤过严",
+  "issue": "select_tracks hides songs that match one of several requested styles. Every required format must be present. A song qualifies for an optional style list when at least one requested style matches, and an empty list imposes no style restriction."
+}

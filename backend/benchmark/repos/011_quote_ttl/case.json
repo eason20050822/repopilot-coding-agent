@@ -1,0 +1,6 @@
+{
+  "id": "011",
+  "category": "async",
+  "title": "报价到期瞬间仍命中旧值",
+  "issue": "QuoteService.quote sometimes serves an expired delivery price for one extra tick. A quote must be refreshed at the exact expiry time, while a call before expiry should reuse the previous response."
+}

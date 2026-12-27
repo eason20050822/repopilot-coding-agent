@@ -1,0 +1,6 @@
+{
+  "id": "016",
+  "category": "parsing",
+  "title": "货架扫码错误接收附加字符",
+  "issue": "receive_batch assigns stock to a valid shelf even when the scanner sends extra characters after the shelf code. Only labels consisting of two uppercase ASCII letters, a hyphen and four ASCII digits are valid. Mixed batches should report invalid scans without losing valid quantities."
+}

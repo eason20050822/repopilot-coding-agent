@@ -1,0 +1,6 @@
+{
+  "id": "012",
+  "category": "async",
+  "title": "切换语言后复用旧目录",
+  "issue": "After changing the locale, Catalog.page still shows the previous translation of the same department in the same shop. Preserve independent shop and department results and reuse equivalent locale spellings."
+}

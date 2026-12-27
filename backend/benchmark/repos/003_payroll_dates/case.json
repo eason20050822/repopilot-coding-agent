@@ -1,0 +1,6 @@
+{
+  "id": "003",
+  "category": "boundary",
+  "title": "工资核算漏计周期末工作日",
+  "issue": "payable_days omits the final shift when a payroll period ends on a working day. The first and last dates of a contract both count, including for one-day employees. Weekends and listed closures are unpaid."
+}

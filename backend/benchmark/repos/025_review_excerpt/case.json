@@ -1,0 +1,6 @@
+{
+  "id": "025",
+  "category": "regression",
+  "title": "审阅摘录丢失末行",
+  "issue": "The review mode of export_excerpt omits the last line selected by a reviewer. The editor reports zero-based line numbers and includes both endpoints. Existing batch jobs use the same line numbers but expect the stop line to be excluded."
+}

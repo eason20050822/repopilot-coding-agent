@@ -1,0 +1,6 @@
+{
+  "id": "018",
+  "category": "parsing",
+  "title": "布尔值误作重试次数",
+  "issue": "schedule_retries accepts JSON booleans as numeric settings. Both retries and start_delay must be JSON integers, including zero where allowed. A malformed configuration should raise ValueError before the scheduler creates a retry plan."
+}

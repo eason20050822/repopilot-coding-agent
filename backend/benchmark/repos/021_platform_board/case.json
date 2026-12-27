@@ -1,0 +1,6 @@
+{
+  "id": "021",
+  "category": "regression",
+  "title": "站台换班时仍显示上一班车",
+  "issue": "At the exact end of a platform slot, departure_board still shows the previous train. Display each train from the start of its advertised slot until the next handover, with no overlap or gap at the boundary. Canceled trains should stay hidden."
+}

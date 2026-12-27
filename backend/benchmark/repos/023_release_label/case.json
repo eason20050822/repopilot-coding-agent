@@ -1,0 +1,6 @@
+{
+  "id": "023",
+  "category": "regression",
+  "title": "私有镜像端口污染版本标签",
+  "issue": "When import_release reads a release line for a registry with an explicit port, the tag contains part of the registry address. Keep the leading team name, the full repository path including any port, and only the version as the tag."
+}

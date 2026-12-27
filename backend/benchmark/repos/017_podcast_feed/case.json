@@ -1,0 +1,6 @@
+{
+  "id": "017",
+  "category": "parsing",
+  "title": "播客清单丢失带冒号的字段",
+  "issue": "load_episode fails to import a valid descriptor if the title contains a colon or the audio URL includes a scheme and port. Preserve all characters inside each field value and trim only surrounding whitespace. Duplicate fields should still be rejected regardless of key casing."
+}

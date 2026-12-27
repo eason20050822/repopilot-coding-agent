@@ -1,0 +1,6 @@
+{
+  "id": "022",
+  "category": "regression",
+  "title": "静音覆盖被混音预设吞掉",
+  "issue": "A track with a zero volume override is still audible after render_mix. Unspecified volume should inherit the studio preset. Blank or missing track titles continue to use the original label."
+}

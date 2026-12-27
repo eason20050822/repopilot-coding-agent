@@ -1,0 +1,6 @@
+{
+  "id": "008",
+  "category": "state",
+  "title": "重置队列后老监控面板停更",
+  "issue": "The live monitor opened before reset_queue still shows jobs from the previous shift. Existing and newly opened monitors should both show an empty queue immediately after reset and track all subsequent arrivals."
+}

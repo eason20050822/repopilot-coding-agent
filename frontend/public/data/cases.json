@@ -1,0 +1,152 @@
+[
+  {
+    "id": "001",
+    "category": "boundary",
+    "title": "满载货物误选更贵的运单",
+    "issue": "book_freight rejects parcels that exactly meet a carrier's published weight limit, even though the contract makes it inclusive. A shipment should use the cheapest eligible offer for its zone, including all packing material in the total."
+  },
+  {
+    "id": "002",
+    "category": "boundary",
+    "title": "数据回填漏掉尾页",
+    "issue": "backfill_plan drops the partial page of a backfill job. All rows from the saved cursor to the snapshot end must be scheduled exactly once. Job counts can exceed the range of exactly representable floating point integers."
+  },
+  {
+    "id": "003",
+    "category": "boundary",
+    "title": "工资核算漏计周期末工作日",
+    "issue": "payable_days omits the final shift when a payroll period ends on a working day. The first and last dates of a contract both count, including for one-day employees. Weekends and listed closures are unpaid."
+  },
+  {
+    "id": "004",
+    "category": "boundary",
+    "title": "负时间偏移落入触发后的采样桶",
+    "issue": "summarize_capture groups pre-trigger samples with post-trigger readings. Each time bin starts at its indexed multiple of the sampling period and stops just before the next multiple, even for negative nanosecond offsets. Timestamp precision matters on long recordings."
+  },
+  {
+    "id": "005",
+    "category": "boundary",
+    "title": "会议室交接时重复计算并发数",
+    "issue": "minimum_rooms reports extra capacity for back-to-back meetings. A room becomes available at the meeting's end instant and another meeting may start there immediately. Genuine overlaps, including simultaneous arrivals, still require separate rooms."
+  },
+  {
+    "id": "006",
+    "category": "state",
+    "title": "配额同步后零额度未生效",
+    "issue": "When sync_limits receives a plan change to zero daily requests, existing accounts can still submit jobs. Zero means suspended. Missing or null limits should keep the account's current quota."
+  },
+  {
+    "id": "007",
+    "category": "state",
+    "title": "团体登机后乘客分类不符",
+    "issue": "After board_party the total number on board is correct but the passenger manifest shows the wrong mix of adults and children. The counts need to agree with all accepted bookings, including mixed groups."
+  },
+  {
+    "id": "008",
+    "category": "state",
+    "title": "重置队列后老监控面板停更",
+    "issue": "The live monitor opened before reset_queue still shows jobs from the previous shift. Existing and newly opened monitors should both show an empty queue immediately after reset and track all subsequent arrivals."
+  },
+  {
+    "id": "009",
+    "category": "state",
+    "title": "编辑草稿改写历史发布记录",
+    "issue": "A published release changes when the editor adds a line to a section of its draft. ReleaseArchive.publish should preserve the contents and order of every section at publication time while keeping the draft editable."
+  },
+  {
+    "id": "010",
+    "category": "state",
+    "title": "订阅者变更导致订单通知漏发",
+    "issue": "When a listener unsubscribes while OrderDesk.confirm is notifying a purchase, another listener sometimes misses the order. Each listener subscribed at the start should be notified once in registration order. Changes during dispatch apply to the next purchase."
+  },
+  {
+    "id": "011",
+    "category": "async",
+    "title": "报价到期瞬间仍命中旧值",
+    "issue": "QuoteService.quote sometimes serves an expired delivery price for one extra tick. A quote must be refreshed at the exact expiry time, while a call before expiry should reuse the previous response."
+  },
+  {
+    "id": "012",
+    "category": "async",
+    "title": "切换语言后复用旧目录",
+    "issue": "After changing the locale, Catalog.page still shows the previous translation of the same department in the same shop. Preserve independent shop and department results and reuse equivalent locale spellings."
+  },
+  {
+    "id": "013",
+    "category": "async",
+    "title": "别名改写后读到旧昵称",
+    "issue": "After ProfileBook.rename succeeds using an alternate spelling of a handle, display still returns the old name. Handles are case-insensitive and ignore surrounding whitespace. Unrelated cached profiles should remain available."
+  },
+  {
+    "id": "014",
+    "category": "async",
+    "title": "并发写入丢失库存增量",
+    "issue": "When two calls to Inventory.adjust overlap for a new SKU, the final count loses one adjustment. Operations on different SKUs must still progress independently, and a failed adjustment must not block a retry."
+  },
+  {
+    "id": "015",
+    "category": "async",
+    "title": "批量预览与原始链接错位",
+    "issue": "PreviewService.cards sometimes attaches the title of a fast page to a slower link in the same batch. Results must follow the request order, including duplicates, while page lookups should still run concurrently."
+  },
+  {
+    "id": "016",
+    "category": "parsing",
+    "title": "货架扫码错误接收附加字符",
+    "issue": "receive_batch assigns stock to a valid shelf even when the scanner sends extra characters after the shelf code. Only labels consisting of two uppercase ASCII letters, a hyphen and four ASCII digits are valid. Mixed batches should report invalid scans without losing valid quantities."
+  },
+  {
+    "id": "017",
+    "category": "parsing",
+    "title": "播客清单丢失带冒号的字段",
+    "issue": "load_episode fails to import a valid descriptor if the title contains a colon or the audio URL includes a scheme and port. Preserve all characters inside each field value and trim only surrounding whitespace. Duplicate fields should still be rejected regardless of key casing."
+  },
+  {
+    "id": "018",
+    "category": "parsing",
+    "title": "布尔值误作重试次数",
+    "issue": "schedule_retries accepts JSON booleans as numeric settings. Both retries and start_delay must be JSON integers, including zero where allowed. A malformed configuration should raise ValueError before the scheduler creates a retry plan."
+  },
+  {
+    "id": "019",
+    "category": "parsing",
+    "title": "多语标签检索遗漏大小写变体",
+    "issue": "KeywordIndex.search misses equivalent labels in multilingual collections. The search key needs Unicode caseless equivalence for German and Greek text as well as canonical accent normalization. Keep the first display spelling and never merge labels that differ by accents."
+  },
+  {
+    "id": "020",
+    "category": "parsing",
+    "title": "发票导入时半分临界值舍入错误",
+    "issue": "import_invoice rounds some unit prices incorrectly at a half cent and loses precision on large values. Preserve the exact decimal text until the line total has been computed. Each line rounds to the nearest cent, with ties going to the even cent."
+  },
+  {
+    "id": "021",
+    "category": "regression",
+    "title": "站台换班时仍显示上一班车",
+    "issue": "At the exact end of a platform slot, departure_board still shows the previous train. Display each train from the start of its advertised slot until the next handover, with no overlap or gap at the boundary. Canceled trains should stay hidden."
+  },
+  {
+    "id": "022",
+    "category": "regression",
+    "title": "静音覆盖被混音预设吞掉",
+    "issue": "A track with a zero volume override is still audible after render_mix. Unspecified volume should inherit the studio preset. Blank or missing track titles continue to use the original label."
+  },
+  {
+    "id": "023",
+    "category": "regression",
+    "title": "私有镜像端口污染版本标签",
+    "issue": "When import_release reads a release line for a registry with an explicit port, the tag contains part of the registry address. Keep the leading team name, the full repository path including any port, and only the version as the tag."
+  },
+  {
+    "id": "024",
+    "category": "regression",
+    "title": "备选风格过滤过严",
+    "issue": "select_tracks hides songs that match one of several requested styles. Every required format must be present. A song qualifies for an optional style list when at least one requested style matches, and an empty list imposes no style restriction."
+  },
+  {
+    "id": "025",
+    "category": "regression",
+    "title": "审阅摘录丢失末行",
+    "issue": "The review mode of export_excerpt omits the last line selected by a reviewer. The editor reports zero-based line numbers and includes both endpoints. Existing batch jobs use the same line numbers but expect the stop line to be excluded."
+  }
+]
