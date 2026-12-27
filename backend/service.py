@@ -1,0 +1,161 @@
+"""A bounded worker pool; approval waits on a per-attempt condition, never on the event loop."""
+
+from __future__ import annotations
+
+import logging
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from threading import Condition, Lock
+from time import perf_counter
+from uuid import uuid4
+
+from .benchmark.catalog import lookup
+from .config import Settings
+from .graph.runner import run_repair
+from .graph.types import Event, Report, RunRequest
+from .history import History
+
+log = logging.getLogger(__name__)
+
+
+class Busy(RuntimeError):
+    pass
+
+
+@dataclass
+class Control:
+    changed: Condition = field(default_factory=Condition)
+    waiting: int | None = None
+    accepted: bool | None = None
+    stopped: bool = False
+    seq: int = 0
+
+
+class Service:
+    def __init__(self, settings: Settings, *, capacity: int = 3, approval_timeout: float = 600):
+        self.settings = settings
+        self.history = History(settings.database)
+        self.history.recover()
+        self.capacity = capacity
+        self.approval_timeout = approval_timeout
+        self.pool = ThreadPoolExecutor(max_workers=capacity, thread_name_prefix="repair")
+        self.lock = Lock()
+        self.active: dict[str, Control] = {}
+
+    def submit(self, request: RunRequest) -> str:
+        if request.case_id:
+            case, _ = lookup(request.case_id)
+            title = case.title
+        else:
+            self.settings.resolve_trusted(request.path or "")
+            title = request.issue[:100]
+        if request.engine == "remote":
+            self.settings.check_endpoint()
+        uid, ctl = uuid4().hex, Control()
+        with self.lock:
+            if len(self.active) >= self.capacity:
+                raise Busy("有任务正在运行或等待审批，请稍后重试。")
+            self.history.create(uid, title, request.case_id)
+            self.active[uid] = ctl
+            self.pool.submit(self._work, uid, request, ctl)
+        return uid
+
+    def _work(self, uid: str, request: RunRequest, ctl: Control) -> None:
+        started = perf_counter()
+
+        def emit(event: Event) -> None:
+            with ctl.changed:
+                if event.kind == "approval":
+                    ctl.waiting, ctl.accepted = event.attempt, None
+                self.history.record(uid, event)
+                ctl.seq = event.seq
+                if event.data.get("approved") and not request.hitl:
+                    self.history.decision(uid, event.attempt, "auto")
+
+        def approve(number: int, diff: str) -> bool:
+            with ctl.changed:
+                answered = ctl.changed.wait_for(
+                    lambda: ctl.accepted is not None or ctl.stopped, self.approval_timeout
+                )
+                choice = (
+                    "timeout"
+                    if not answered
+                    else "cancelled"
+                    if ctl.stopped
+                    else "approved"
+                    if ctl.accepted
+                    else "rejected"
+                )
+                self.history.decision(uid, number, choice)
+                ctl.waiting = None
+                return choice == "approved"
+
+        try:
+            run_repair(
+                request,
+                settings=self.settings,
+                emit=emit,
+                approve=approve,
+                cancelled=lambda: ctl.stopped,
+            )
+        except Exception as exc:
+            # No repr of credentials, remote response, paths or tracebacks in API errors.
+            log.error("Run %s failed with %s", uid, type(exc).__name__)
+            message = f"{type(exc).__name__} · 运行中断，请检查项目结构及沙箱限制。"
+            report = Report(
+                status="error",
+                summary=message,
+                engine=request.engine,
+                runner=request.runner,
+                strategy=request.strategy,
+                version=request.version,
+                baseline_passed=[],
+                baseline_failed=[],
+                attempts=[],
+                full_tokens=0,
+                context_tokens=0,
+                duration_ms=int(1000 * (perf_counter() - started)),
+            )
+            emit(
+                Event(
+                    seq=ctl.seq + 1,
+                    node="FINAL_REPORT",
+                    kind="result",
+                    attempt=0,
+                    message=message,
+                    elapsed_ms=report.duration_ms,
+                    data={"report": report.model_dump()},
+                )
+            )
+        finally:
+            with self.lock:
+                self.active.pop(uid, None)
+
+    def respond(self, uid: str, attempt: int, approved: bool) -> bool:
+        with self.lock:
+            ctl = self.active.get(uid)
+        if ctl is None:
+            return False
+        with ctl.changed:
+            if ctl.stopped or ctl.waiting != attempt or ctl.accepted is not None:
+                return False
+            ctl.accepted = approved
+            ctl.changed.notify_all()
+            return True
+
+    def cancel(self, uid: str) -> bool:
+        with self.lock:
+            ctl = self.active.get(uid)
+        if ctl is None:
+            return False
+        with ctl.changed:
+            ctl.stopped = True
+            ctl.changed.notify_all()
+        return True
+
+    def close(self) -> None:
+        with self.lock:
+            ids = list(self.active)
+        for uid in ids:
+            self.cancel(uid)
+        self.pool.shutdown(wait=True)

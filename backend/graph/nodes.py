@@ -1,0 +1,252 @@
+"""Each node consumes a typed state and returns a partial update.
+
+Only Runtime holds non-serializable resources. The caller owns the exclusive
+Workspace and the callbacks for streaming and human decisions.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from time import perf_counter
+from typing import Any, TypedDict
+
+from backend.config import Settings
+from backend.engine.context import Context, select_context
+from backend.engine.feedback import analyze
+from backend.engine.local import synthesize
+from backend.engine.remote import ModelFailure, Proposal, complete
+from backend.indexer import RepoIndex
+from backend.sandbox import TestResult, Workspace
+from backend.sandbox.patch import PatchError, apply_diff
+
+from .types import Attempt, Event, Node, Report, RunRequest, Status
+
+Approval = Callable[[int, str], bool]
+
+
+class State(TypedDict, total=False):
+    index: RepoIndex
+    baseline: TestResult
+    context: Context
+    proposal: Proposal | None
+    evidence: str
+    previous: str
+    attempts: list[Attempt]
+    latest: TestResult
+    status: Status
+    summary: str
+    report: Report
+
+
+@dataclass
+class Runtime:
+    request: RunRequest
+    issue: str
+    workspace: Workspace
+    settings: Settings
+    runner: str
+    engine: str
+    emit: Callable[[Event], None]
+    approve: Approval | None
+    cancelled: Callable[[], bool]
+    started: float
+    seq: int = 0
+    node: Node = "INDEX_REPO"
+    number: int = 0
+
+    @property
+    def limit(self) -> int:
+        return self.request.max_attempts if self.request.strategy == "RepoPilot-Full" else 1
+
+    def elapsed(self) -> int:
+        return int((perf_counter() - self.started) * 1000)
+
+    def log(self, message: str, kind: str = "info", **data: Any) -> None:
+        self.seq += 1
+        self.emit(
+            Event(
+                seq=self.seq,
+                node=self.node,
+                kind=kind,
+                attempt=self.number,
+                message=message,
+                elapsed_ms=self.elapsed(),
+                data=data,
+            )
+        )
+
+    def tests(self) -> TestResult:
+        result = self.workspace.run_pytest(
+            timeout=self.request.timeout, on_line=lambda line: self.log(line, "line")
+        )
+        self.log(
+            f"{len(result.passed)} passed · {len(result.failed)} failed",
+            passed=result.passed,
+            failed=result.failed,
+            skipped=result.skipped,
+            duration_ms=result.duration_ms,
+            returncode=result.returncode,
+            timed_out=result.timed_out,
+        )
+        return result
+
+
+def index_repo(state: State, rt: Runtime) -> State:
+    index = RepoIndex.build(rt.workspace.root)
+    rt.log(
+        f"索引 {len(index.files)} 个文件 · {len(index.symbols)} 个符号",
+        graph=index.as_dict(),
+        repo_map=index.repo_map(),
+    )
+    return {"index": index, "attempts": []}
+
+
+def reproduce_bug(state: State, rt: Runtime) -> State:
+    result = rt.tests()
+    if result.returncode == 0 and result.passed and not result.failed:
+        return {"baseline": result, "status": "clean", "summary": "原始测试已通过，无需修复。"}
+    if result.timed_out or result.returncode not in {1, 2} or not result.failed:
+        return {"baseline": result, "status": "error", "summary": "基线超时或未能复现有效失败。"}
+    return {"baseline": result}
+
+
+def localize(state: State, rt: Runtime) -> State:
+    ctx = select_context(
+        state["index"], rt.issue, rt.request.strategy, rt.request.version, state.get("evidence", "")
+    )
+    rt.log(
+        "定位 " + " · ".join(s.key for s in ctx.snippets),
+        targets=[s.key for s in ctx.snippets],
+        context_tokens=ctx.tokens,
+        full_tokens=ctx.full_tokens,
+    )
+    return {"context": ctx}
+
+
+def plan_patch(state: State, rt: Runtime) -> State:
+    ctx = state["context"]
+    if not ctx.snippets:
+        return {"status": "failed", "summary": "未找到可编辑的生产源码。"}
+    if rt.engine == "remote":
+        rt.log("将选中片段与问题描述交给已配置的模型。")
+        return {}
+    tried = {a.diff for a in state["attempts"]}
+    proposal = synthesize(state["index"], ctx, rt.issue, rt.request.version, tried)
+    if proposal is None:
+        return {"status": "failed", "summary": "已有规则未找到新的补丁候选。"}
+    rt.log(proposal.reason, rule=proposal.rule, target=proposal.target)
+    return {"proposal": proposal}
+
+
+def generate_diff(state: State, rt: Runtime) -> State:
+    proposal = state.get("proposal")
+    if rt.engine == "remote":
+        try:
+            proposal = complete(rt.settings, state["context"], rt.issue, state.get("previous", ""))
+        except ModelFailure as exc:
+            return {"status": "error", "summary": str(exc)}
+    if not proposal:
+        return {"status": "error", "summary": "未获得补丁。"}
+    attempt = Attempt(
+        number=rt.number, target=proposal.target, rule=proposal.rule, diff=proposal.diff
+    )
+    rt.log(proposal.reason, target=proposal.target, rule=proposal.rule, diff=proposal.diff)
+    return {"attempts": [*state["attempts"], attempt]}
+
+
+def hitl_approval(state: State, rt: Runtime) -> State:
+    if rt.request.hitl:
+        rt.log("等待人工批准", "approval")
+        accepted = rt.approve is not None and rt.approve(rt.number, state["attempts"][-1].diff)
+        if rt.cancelled():
+            return {"status": "cancelled", "summary": "已取消本次运行。"}
+        if not accepted:
+            return {"status": "rejected", "summary": "补丁未获批准，本轮未应用。"}
+    rt.log("已人工批准" if rt.request.hitl else "按配置自动验证", approved=True)
+    return {}
+
+
+def apply_and_verify(state: State, rt: Runtime) -> State:
+    attempt = state["attempts"][-1].model_copy()
+    receipt = None
+    result = TestResult(-1, "")
+    try:
+        receipt = apply_diff(rt.workspace.root, attempt.diff)
+        attempt.applied = True
+        for path in receipt.paths:
+            compile(rt.workspace.resolve(path).read_bytes(), path, "exec", dont_inherit=True)
+        attempt.syntax_ok = True
+        result = rt.tests()
+        base = state["baseline"]
+        attempt.failures = result.failed
+        # A formerly green test that vanished or started skipping is also a regression.
+        attempt.regressions = sorted(set(base.passed) - set(result.passed))
+        observed = set(result.passed)
+        attempt.passed = (
+            result.returncode == 0
+            and not result.failed
+            and not result.timed_out
+            and not attempt.regressions
+            and bool(observed)
+            and all(name in observed or "::" not in name for name in base.failed)
+        )
+        attempt.detail = "pytest timeout" if result.timed_out else result.output[-1400:]
+    except (PatchError, SyntaxError, UnicodeError) as exc:
+        attempt.detail = f"{type(exc).__name__}: {str(exc)[:400]}"
+        result = TestResult(-1, attempt.detail)
+        rt.log(attempt.detail, blocked=True)
+    finally:
+        if receipt and not attempt.passed:
+            receipt.rollback()
+            attempt.rolled_back = True
+    rt.log(
+        "补丁验证通过" if attempt.passed else "本轮未通过，已保留原始快照",
+        rolled_back=attempt.rolled_back,
+        regressions=attempt.regressions,
+        syntax_ok=attempt.syntax_ok,
+    )
+    update: State = {"attempts": [*state["attempts"][:-1], attempt], "latest": result}
+    if attempt.passed:
+        update.update(status="passed", summary="修复后所有测试通过，基线通过项全部保留。")
+    elif rt.request.strategy != "RepoPilot-Full":
+        update.update(status="failed", summary="单轮策略已完成，验证未通过。")
+    return update
+
+
+def self_heal_reflect(state: State, rt: Runtime) -> State:
+    last = state["attempts"][-1].model_copy()
+    ev = analyze(state["latest"].output, last.failures, last.regressions, rt.request.version)
+    last.reflection = ev.summary
+    rt.log(ev.summary, evidence=ev.query, regressions=last.regressions)
+    update: State = {
+        "attempts": [*state["attempts"][:-1], last],
+        "evidence": ev.query,
+        "previous": ev.summary + "\n" + last.diff,
+    }
+    if rt.number >= rt.limit:
+        update.update(status="failed", summary=f"已达到 {rt.limit} 轮上限。")
+    return update
+
+
+def final_report(state: State, rt: Runtime) -> State:
+    baseline = state.get("baseline", TestResult(-1, ""))
+    context = state.get("context", Context((), 0))
+    attempts = state.get("attempts", [])
+    report = Report(
+        status=state["status"],
+        summary=state["summary"],
+        strategy=rt.request.strategy,
+        version=rt.request.version,
+        runner=rt.runner,
+        engine=rt.engine,
+        baseline_passed=baseline.passed,
+        baseline_failed=baseline.failed,
+        attempts=attempts,
+        full_tokens=context.full_tokens,
+        context_tokens=context.tokens,
+        duration_ms=rt.elapsed(),
+        diff=attempts[-1].diff if attempts and attempts[-1].passed else "",
+    )
+    rt.log(report.summary, "result", report=report.model_dump())
+    return {"report": report}
