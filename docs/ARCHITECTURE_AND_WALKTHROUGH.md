@@ -364,6 +364,10 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 
 先打开 [frontend/src/main.tsx](../frontend/src/main.tsx)，它把 React 应用挂载到 [index.html](../frontend/index.html)。[App.tsx](../frontend/src/App.tsx) 根据地址的 `#/repair`、`#/graph`、`#/eval` 或 `#/tools` 切换页面。[vite.config.ts](../frontend/vite.config.ts) 使用相对资源路径，支持部署在 GitHub Pages 的仓库子目录。
 
+**为什么面试现场双击一个 HTML 就能回放？** 在 `frontend` 执行 `npm run build:offline` 时，[build_offline.mjs](../frontend/scripts/build_offline.mjs) 让 Vite 将界面代码合并成一个模块，把样式、图标、字体和第三方许可一起保存。它只读取已公开的题目、实测轨迹、工具清单和评测文件，写入不可执行的 JSON 标签。写入前先转义小于号，日志中的源代码不能提前关闭标签。
+
+单文件里的 [api.ts](../frontend/src/api.ts) 从页面读取这些标签，阻止连接本机服务。线上页面和单文件共用同一个回放状态机。切换题目时不需要网络，点击批准仅推进已保存的事件。运行 `npm run test:offline`，[检查脚本](../frontend/scripts/check_offline.mjs) 会将浏览器设为离线，从磁盘打开页面，逐份比对 84 个数据文件，走完 021 的两轮审批，再检查下载的补丁与原始评测结果。
+
 ### 对照 021 的两个版本
 
 1. 直接进入工作台时，默认题号为 021，算法版本为 v2。在流程栏「LangGraph」旁边找到版本下拉框，切换到 v1。任务运行、暂停或等待审批时要先结束当前任务。打开历史记录时，版本随记录固定。

@@ -1,0 +1,72 @@
+/** Verify a standalone file in an offline browser, without a preview server. */
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+import { chromium, firefox, webkit, expect } from '@playwright/test'
+
+const engine = process.argv[2] ?? 'chromium'
+const engines = { chromium, firefox, webkit }
+assert(Object.hasOwn(engines, engine))
+const url = pathToFileURL('standalone/RepoPilot.html').href
+const browser = await engines[engine].launch({headless:true})
+const problems = []
+try {
+  const page = await browser.newPage({offline:true,locale:'zh-CN',viewport:{width:390,height:844}})
+  page.on('response', r => { if (r.status() >= 400) problems.push(r.url()) })
+  page.on('request', r => {
+    if (!r.url().startsWith(url) && !r.url().startsWith('blob:') && !r.url().startsWith('data:'))
+      problems.push(r.url())
+  })
+  page.on('pageerror',e=>problems.push(e.message))
+  page.on('console',m=>{if(m.type()==='error') problems.push(m.text())})
+  const button = name => page.getByRole('button',{name,exact:true})
+  await page.goto(url + '#/repair?case=021&version=v2')
+  await expect(page.locator('.rp-outcome')).toHaveText('修复通过')
+  await expect(page.locator('.rp-selector span')).toHaveText('#021')
+  assert(await page.locator('.rp-brand img').evaluate(img=>img.naturalWidth>0))
+  const records = await page.locator('script[type="application/json"]').evaluateAll(tags =>
+    Object.fromEntries(tags.map(tag=>[tag.id.slice('rp-data-'.length),JSON.parse(tag.textContent)])))
+  assert(records.licenses.includes('Licenses'))
+  delete records.licenses
+  assert.equal(Object.keys(records).length, 2 * records.cases.length + 4)
+  for (const [name, value] of Object.entries(records)) {
+    assert.deepEqual(value,JSON.parse(await readFile('public/data/'+name+'.json','utf8')),name)
+  }
+  await button('连接设置').click()
+  await expect(page.getByRole('dialog')).toContainText('单文件演示')
+  await expect(button('检测服务')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('switch').click()
+  await page.getByLabel('回放速度').selectOption('4')
+  await button('回放修复').click()
+  for (const n of [1,2]) {
+    await expect(page.getByRole('group',{name:'第 '+n+' 轮补丁审批'})).toBeVisible()
+    await button('批准').click()
+  }
+  await expect(page.locator('.rp-outcome')).toHaveText('修复通过')
+  async function download(control) {
+    const saved = page.waitForEvent('download')
+    await control.click()
+    return readFile(await (await saved).path(),'utf8')
+  }
+  const patch = await download(button('下载此轮补丁'))
+  assert.equal(patch,records['runs/021'].events.at(-1).data.report.diff)
+  await page.goto(url+'#/eval')
+  await expect(page.locator('.rp-eval-case')).toHaveCount(records.cases.length)
+  const results = await download(page.locator('a[download="repopilot-results.json"]'))
+  assert.deepEqual(JSON.parse(results),records.results)
+  await page.goto(url+'#/graph')
+  await expect(page.locator('.rpgraph-map')).toBeVisible()
+  await page.goto(url+'#/tools')
+  await expect(page.locator('.tv-code')).toBeVisible()
+  await expect(page.locator('.tv-picker select option')).toHaveCount(6)
+  await page.goto(url+'#/repair?case=026&version=v1')
+  await expect(page.locator('.rp-selector span')).toHaveText('#026')
+  await expect(page.getByLabel('算法版本')).toHaveValue('v1')
+  await expect(page.locator('.rp-outcome')).toHaveText('未通过')
+  assert.deepEqual(problems,[])
+  console.log('PASS',engine,Object.keys(records).length,'records, all views, approvals, downloads and no external requests.')
+} finally {
+  await browser.close()
+  if (problems.length) console.error(problems.slice(0,4))
+}

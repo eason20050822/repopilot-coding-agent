@@ -7,7 +7,7 @@ import {
   ArrowRight, ChartColumn, Check, ChevronDown, CircleHelp, Download, FileCode2,
   ListChecks, LocateFixed, RotateCcw, Search, Table2, Terminal, X,
 } from 'lucide-react'
-import { dataPath, loadData } from './api'
+import { resultsUrl, loadData } from './api'
 import { STRATEGIES } from './evaluation'
 import { chineseIssues, IssueText } from './IssueText'
 import type { Evaluation, Experiment, Metrics } from './evaluation'
@@ -400,7 +400,7 @@ function Dashboard({ data, audit, onSelect }: { data: Evaluation; audit?: Locali
         </div>
         <button className="rp-eval-icon" aria-expanded={help} onClick={() => setHelp(h => !h)}>
           <CircleHelp size={15} />指标说明</button>
-        <a className="rp-eval-icon" href={dataPath('results')} download="repopilot-results.json">
+        <a className="rp-eval-icon" href={resultsUrl} download="repopilot-results.json">
           <Download size={15} />原始数据</a>
       </div>
     </header>

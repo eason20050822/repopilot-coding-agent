@@ -77,7 +77,10 @@ jobs:
           npm ci --no-audit --no-fund
           npm run typecheck
           npm run build
+          npm run build:offline
           npx playwright install --with-deps --only-shell chromium
+          npm run test:offline
+          cp standalone/RepoPilot.html dist/RepoPilot.html
           npm run test:e2e
           REPOPILOT_MATRIX_CASES=001,005,021,026,030,034 npm run test:matrix
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

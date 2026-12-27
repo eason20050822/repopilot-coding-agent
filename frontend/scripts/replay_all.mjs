@@ -7,11 +7,13 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
+import { pathToFileURL } from 'node:url'
 import { expect, chromium, firefox, webkit } from '@playwright/test'
 import { preview } from 'vite'
 
 const { values } = parseArgs({ options: {
   browser: { type: 'string', default: 'chromium' },
+  offline: { type: 'boolean', default: false },
   width: { type: 'string', default: '1440' },
   speed: { type: 'string', default: '4' },
   approve: { type: 'boolean', default: false },
@@ -21,10 +23,11 @@ const engines = { chromium, firefox, webkit }
 assert(Object.hasOwn(engines, values.browser), 'Choose chromium, firefox or webkit')
 assert(Number.isInteger(width) && width >= 320 && width <= 3840)
 assert(['0.5', '1', '2', '4'].includes(values.speed))
-const data = async name => JSON.parse(await readFile('dist/data/' + name + '.json', 'utf8'))
+const data = async name => JSON.parse(await readFile('public/data/' + name + '.json', 'utf8'))
 const cases = await data('cases')
-const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
-const site = 'http://127.0.0.1:' + server.httpServer.address().port + '/'
+const server = values.offline ? null : await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
+const site = server ? 'http://127.0.0.1:' + server.httpServer.address().port + '/'
+  : pathToFileURL('standalone/RepoPilot.html').href
 let browser
 let completed = 0
 let rounds = 0
@@ -38,6 +41,7 @@ try {
     viewport:{width, height:width < 600 ? 844 : 900},
     locale:'zh-CN',
     hasTouch:width < 600,
+    offline:values.offline,
   })
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', e => errors.push(e.message))
@@ -55,9 +59,11 @@ try {
       const {events} = await data(name)
       const result = events.at(-1).data.report
       const title = result.status === 'passed' ? '修复通过' : '未通过'
-      const response = page.waitForResponse(site + 'data/' + name + '.json')
+      const response = server && page.waitForResponse(site + 'data/' + name + '.json')
       await page.goto(site + '#/repair?case=' + id + '&version=' + version)
-      assert.deepEqual((await (await response).json()).events, events)
+      const replay = response ? await (await response).json()
+        : JSON.parse(await page.locator('[id="rp-data-' + name + '"]').textContent())
+      assert.deepEqual(replay.events, events)
       await expect(page.locator('.rp-selector span')).toHaveText('#' + id)
       await expect(page.getByLabel('算法版本')).toHaveValue(version)
       await expect(status).toHaveText(title)
@@ -107,5 +113,5 @@ try {
   throw error
 } finally {
   await browser?.close()
-  await server.close()
+  await server?.close()
 }

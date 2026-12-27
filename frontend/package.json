@@ -7,6 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
+    "build:offline": "node scripts/build_offline.mjs",
+    "test:offline": "node scripts/check_offline.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test:e2e": "playwright test",
     "test:matrix": "playwright test matrix.spec.ts",

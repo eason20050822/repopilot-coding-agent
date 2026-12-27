@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Check, ChevronRight, CircleDot, ExternalLink, HardDrive, MonitorPlay, Search, X } from 'lucide-react'
-import { API, health, localOrigin, remoteRepo } from './api'
+import { API, health, localOrigin, portable, remoteRepo } from './api'
 import type { CaseInfo, Health, RunRow } from './types'
 import { CATEGORIES } from './types'
 import { chineseIssues } from './IssueText'
@@ -80,7 +80,9 @@ export function SettingsPanel({ value, save }: { value: Connection; save: (v:Con
     <div className="rp-connect">
       <h3><HardDrive size={16}/>本机 FastAPI</h3>
       {!localOrigin ? <>
-        <p>公开演示仅加载静态记录。运行仓库中的 start_local.ps1 后，在本机工作台选择连接。</p>
+        <p>{portable ? '单文件演示读取内嵌的实测记录。' : '公开演示仅加载静态记录。'}运行仓库中的 start_local.ps1 后，在本机工作台选择连接。</p>
+        {!portable && location.hostname === 'eason20050822.github.io' &&
+          <p><a className="rp-outlink" href="./RepoPilot.html" download="RepoPilot.html">保存离线演示</a></p>}
         <a className="rp-outlink" href={remoteRepo + '#quickstart'} target="_blank" rel="noreferrer">本地启动步骤 <ExternalLink size={13}/></a>
       </> : <>
         <p>服务地址 <code>{API}</code></p>

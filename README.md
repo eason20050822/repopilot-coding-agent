@@ -14,6 +14,8 @@
 
 公开页面读取两版共 80 份实测轨迹，无需后端、密钥或浏览器扩展。回放审批只控制进度。要执行新任务或调用工具，请启动本机服务。
 
+**面试现场没有网络时**，提前在[在线工作台](https://eason20050822.github.io/repopilot-coding-agent/)打开右上角「连接设置」，点「保存离线演示」。将下载的 `RepoPilot.html` 单独复制到其他电脑，双击即可查看四个页面、搜索中英文题面、逐轮审查和下载补丁。文件包含前端、字体、第三方许可和静态记录，不读取本机 API 或项目文件。
+
 <a id="quickstart"></a>
 ## 在本机运行
 
@@ -109,6 +111,7 @@ npm run test:e2e
 - 在项目根目录运行 `python -m scripts.approval_soak`，通过随机端口实际等待 600 秒，核对两次 SSE 重连、审批超时和过期批准。
 - 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 80 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
 - 默认浏览器为 Chromium。需要跨浏览器检查时，先执行 `npx playwright install firefox webkit`，再运行 `npm run test:replays -- --browser webkit --width 390 --speed 1 --approve` 或 `npm run test:replays -- --browser firefox --width 768 --speed 0.5`。这些是浏览器引擎和视口测试，未覆盖真机输入法与系统浏览器。
+- 在 `frontend` 运行 `npm run build:offline` 生成 `standalone/RepoPilot.html`。运行 `npm run test:offline` 可以在断网浏览器中验证静态数据、导航、审批和两种下载。使用 `npm run test:replays -- --offline --width 390 --speed 1 --approve` 可逐轮核对整个单文件。
 - 在 `frontend` 运行 `npm run test:matrix` 会启动使用独立数据库的本机服务和 Chromium，逐一选择 40 个项目、两个版本。它会实跑 pytest，下载每轮候选并批准，再核对 SSE 序号、日志结尾、回滚记录和最终结果。只想验证几个项目时，在 PowerShell 里先设置 `$env:REPOPILOT_MATRIX_CASES='021,026,030'`。运行后用 `$env:REPOPILOT_MATRIX_CASES=$null` 恢复完整范围。
 
 ## 从源码理解系统
