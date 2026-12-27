@@ -18,7 +18,13 @@
   gap: 8px;
 }
 .rp-eval header, .rp-eval-row { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-.rp-eval-top { margin: 2px 0 20px; }
+.rp-eval-top { margin: 2px 0 14px; }
+.rp-eval-partition { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
+.rp-eval-partition p { color: var(--muted); font-size: 12px; flex: 1 1 310px; line-height: 1.7; }
+.rp-eval-partition p strong { color: var(--text); font-weight: 550; }
+.rp-eval-partition span { font: 500 11px/1 var(--mono); }
+.rp-eval-partition .rp-eval-switch button { justify-content: center; gap: 6px; min-height: 28px; }
+.rp-eval-partition button:disabled { cursor: default; }
 .rp-eval-top h2 { font-size: 22px; line-height: 1.45; font-weight: 650; }
 .rp-eval-top p { margin-top: 5px; color: var(--muted); }
 .rp-eval-actions, .rp-eval-filters { flex-wrap: wrap; }
@@ -218,6 +224,8 @@
   .rp-eval-case { font-size: 12px; }
 }
 @container evaluation (max-width: 420px) {
+  .rp-eval-partition .rp-eval-switch { width: 100%; }
+  .rp-eval-partition .rp-eval-switch button { flex: 1; padding-inline: 4px; }
   .rp-eval-top p { font-size: 12px; }
   .rp-eval-actions { gap: 5px; }
   .rp-eval-icon { padding-inline: 6px; gap: 4px; }

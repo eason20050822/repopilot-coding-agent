@@ -26,7 +26,7 @@ export default function Terminal({ events, attempt }: { events:TraceEvent[]; att
   useEffect(() => {
     const panel = scroll.current
     if (panel && view === 'tests' && !showInitial) panel.scrollTop = panel.scrollHeight
-  }, [events.length, view, attempt, showInitial])
+  }, [events.length, view, attempt, showInitial, events])
 
   return <section className="rp-pane rp-terminal" aria-label="pytest 输出与反思">
     <div className="rp-pane-head"><SquareTerminal size={17}/><h2>验证终端</h2>

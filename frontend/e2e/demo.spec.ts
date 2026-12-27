@@ -58,7 +58,7 @@ test('选择项目、重新载入深链接、查看问题描述与真实节点',
   const incoming = page.waitForResponse(r => r.url().endsWith('/data/runs/' + solved.id + '.json'))
   await page.getByRole('dialog').getByRole('button', { name: new RegExp('#' + solved.id) }).click()
   await (await incoming).finished()
-  await expect(page).toHaveURL(new RegExp('case=' + solved.id + '$'))
+  await expect(page).toHaveURL(new RegExp('case=' + solved.id + '&version=' + latest + '$'))
   await expect(page.getByRole('status')).toHaveText('修复通过')
   await page.reload()
   await expect(page.locator('.rp-selector')).toContainText(solved.title)

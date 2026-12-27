@@ -3,7 +3,7 @@ import { AlertCircle, Check, CheckCheck, ChevronDown, CircleCheck, CircleX, Copy
   FileDiff, History, Pause, Play, RotateCcw, ShieldCheck, SkipForward, Square, Workflow, X } from 'lucide-react'
 import { download } from './api'
 import { CATEGORIES, STEPS } from './types'
-import type { CaseInfo, Stage, TraceEvent } from './types'
+import type { CaseInfo, Stage, TraceEvent, RunRow } from './types'
 import type { Controller } from './useRun'
 import type { Connection } from './Dialogs'
 import DiffView from './DiffView'
@@ -15,6 +15,7 @@ type Props = {
   run: Controller; current?: CaseInfo; connection: Connection
   openPicker: () => void; openHistory: () => void; openGraph: (id:string) => void
   custom?: { path: string; issue: string }
+  changeVersion: (v: 'v1'|'v2') => void; historyRow?: RunRow
 }
 
 function Flow({ events, active, select, done }: {
@@ -34,7 +35,7 @@ function Flow({ events, active, select, done }: {
   </div>
 }
 
-export default function Repair({ run, current, connection, openPicker, openHistory, openGraph, custom }: Props) {
+export default function Repair({ run, current, connection, openPicker, openHistory, openGraph, custom, changeVersion, historyRow }: Props) {
   const { events, busy, phase, hitl, source } = run
   const report = events.at(-1)?.data.report
   const loaded = phase !== 'loading'
@@ -57,12 +58,14 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const final = report?.status === 'passed'
   const file = diff?.data.diff || ''
   const stopped = phase === 'cancelled' || phase === 'rejected'
-  const outcome = waiting ? '等待审批' : phase === 'paused' ? '暂停回放' : !loaded ? '加载中'
+  const idle = phase === 'ready' && !events.length
+  const outcome = idle ? '待运行' : waiting ? '等待审批' : phase === 'paused' ? '暂停回放' : !loaded ? '加载中'
     : phase === 'rejected' ? '已拒绝' : phase === 'cancelled' ? '已停止' : busy ? '运行中'
     : final ? '修复通过' : report?.status === 'clean' ? '基线通过' : report?.status === 'rejected' ? '已拒绝'
     : report?.status === 'cancelled' ? '已取消' : '未通过'
-  const className = final || report?.status === 'clean' ? 'rp-green' : busy || stopped || !loaded ? 'rp-amber' : 'rp-red'
-  const caption = custom?.path ?? current?.title ?? '选择项目'
+  const className = idle ? 'rp-dim' : final || report?.status === 'clean' ? 'rp-green' : busy || stopped || !loaded ? 'rp-amber' : 'rp-red'
+  const localHistory = !!historyRow && !historyRow.case_id
+  const caption = historyRow?.title || custom?.path || current?.title || '选择项目'
   const toRun = () => run.start(connection.live ? {
     ...(custom || {case_id: current?.id}), hitl, engine:connection.remote ? 'remote' : 'local',
   } : undefined)
@@ -79,11 +82,11 @@ export default function Repair({ run, current, connection, openPicker, openHisto
     <section className="rp-commandbar" aria-label="任务设置">
       <div className="rp-casearea">
         <button className="rp-selector" onClick={openPicker} disabled={locked}>
-          <span>{custom ? 'LOCAL' : '#' + (current?.id ?? '…')}</span>
+          <span>{custom || localHistory ? 'LOCAL' : '#' + (current?.id ?? '…')}</span>
           <strong title={caption}>{caption}</strong><ChevronDown size={17} />
         </button>
-        {current && !custom && <span className="rp-category">{CATEGORIES[current.category]}</span>}
-        <button className="rp-issue-toggle" aria-expanded={issueOpen} onClick={() => setIssueOpen(v => !v)}>问题描述</button>
+        {current && !custom && !localHistory && <span className="rp-category">{CATEGORIES[current.category]}</span>}
+        {!localHistory && <button className="rp-issue-toggle" aria-expanded={issueOpen} onClick={() => setIssueOpen(v => !v)}>问题描述</button>}
       </div>
       <div className="rp-actions">
         {connection.live && <button className="rp-icon" onClick={openHistory} title="任务历史" aria-label="任务历史" disabled={locked}><History size={18}/></button>}
@@ -97,15 +100,19 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         {demoPlaying && !waiting ? <button className="rp-primary" onClick={run.pause}>
           {phase === 'paused' ? <Play size={15}/> : <Pause size={15}/>}
           {phase === 'paused' ? '继续回放' : '暂停回放'}</button> :
-          <button className="rp-primary" disabled={locked || !current} onClick={toRun}>
-            <Play size={15} fill="currentColor"/>{connection.live ? '运行修复' : '回放修复'}</button>}
+          <button className="rp-primary" disabled={locked || !current} onClick={localHistory ? openPicker : toRun}>
+            <Play size={15} fill="currentColor"/>{localHistory ? '重新选项目' : connection.live ? '运行修复' : '回放修复'}</button>}
       </div>
     </section>
-    {issueOpen && <div className="rp-issue">{custom?.issue || current?.issue}</div>}
+    {issueOpen && !localHistory && <div className="rp-issue">{custom?.issue || current?.issue}</div>}
     {run.error && <div role="alert" className="rp-alert"><AlertCircle size={16}/>{run.error}
       {!busy && <button onClick={run.restore}>重新加载回放</button>}</div>}
     <section className="rp-pipeline">
-      <div className="rp-process"><Workflow size={16}/><strong>LangGraph</strong>
+      <div className="rp-process"><Workflow size={16}/><strong>{report?.runner === 'python' ? 'Python' : 'LangGraph'}</strong>
+        <select className="rp-version" value={report?.version ?? run.version} aria-label="算法版本"
+          onChange={e => changeVersion(e.target.value === 'v1' ? 'v1' : 'v2')} disabled={locked || source === 'history'}>
+          <option value="v1">v1</option><option value="v2">v2</option>
+        </select>
         <div className={'rp-outcome ' + className} role="status">
           {final ? <CircleCheck size={15}/> : <i/>}{outcome}</div>
         <span className="ml-auto">{source === 'demo' ? '记录回放' : source === 'history' ? '任务历史' : '实时运行'}</span>
@@ -119,7 +126,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
       </div>}
     </section>
     <div className={'rp-workspace' + (expanded ? ' is-expanded' : '')}>
-      <Explorer graph={graph} target={target} go={openGraph} caseId={current?.id ?? ''}/>
+      <Explorer graph={graph} target={target} go={openGraph} caseId={custom || localHistory ? '' : current?.id ?? ''}/>
       <section className="rp-pane rp-editor">
         <div className="rp-pane-head">
           <FileDiff size={17}/><h2>补丁审查</h2>

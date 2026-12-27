@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis,
@@ -9,12 +9,12 @@ import {
 } from 'lucide-react'
 import { dataPath, loadData } from './api'
 import { STRATEGIES } from './evaluation'
-import type { Evaluation, Experiment } from './evaluation'
+import type { Evaluation, Experiment, Metrics } from './evaluation'
 import { CATEGORIES } from './types'
 import type { Attempt, CaseInfo, Report, Strategy } from './types'
 import './EvalView.css'
 
-type Props = { onSelect: (id: string) => void }
+type Props = { onSelect: (id: string, version: string) => void }
 type Versions = [string, Experiment][]
 const full: Strategy = 'RepoPilot-Full'
 const names = ['单文件', '单轮 AST', '完整流程']
@@ -27,6 +27,38 @@ const compactLabels: Record<string, string> = { '补丁合法率': '合法率', 
 const percentage = (v: number) => Number(v.toFixed(2)) + '%'
 const successful = (r: Report) => r.status === 'passed'
 const regressed = (r: Report) => r.attempts.some(a => a.regressions.length > 0)
+const groups = ['全部', '开发题', '新增题'] as const
+type Group = (typeof groups)[number]
+
+// Keep the denominators in sync with backend/benchmark/metrics.py. A report
+// without proposals is still one case, but contributes no patch to syntax_rate.
+function summarize(reports: Report[]): Metrics {
+  const total = reports.length
+  const attempts = reports.flatMap(r => r.attempts)
+  const count = (round: number) =>
+    reports.filter(r => r.attempts.some(a => a.passed && a.number <= round)).length
+  const solved = count(3)
+  const first = count(1)
+  const regressions = reports.filter(regressed).length
+  const savings = reports.filter(r => r.full_tokens > 0).map(r => 1 - r.context_tokens / r.full_tokens)
+  const rate = (n: number, d = total) => d ? Number((100 * n / d).toFixed(2)) : 0
+  return {
+    total, solved, solved_first: first, regressions, proposed: attempts.length,
+    pass1: rate(first), pass3: rate(solved), regression_rate: rate(regressions),
+    avg_attempts: Number((attempts.length / total).toFixed(3)),
+    syntax_rate: rate(attempts.filter(a => a.syntax_ok).length, attempts.length),
+    token_saving: rate(savings.reduce((sum, s) => sum + s, 0), savings.length),
+  }
+}
+
+function subset(exp: Experiment, cases: CaseInfo[]): Experiment {
+  const runs = Object.fromEntries(cases.map(({ id }) => [id, exp.runs[id]]))
+  const metrics = {} as Experiment['metrics']
+  for (const strategy of STRATEGIES) {
+    metrics[strategy] = summarize(Object.values(runs).map(row => row[strategy]))
+  }
+  return { metrics, runs }
+}
 
 function ChartFrame({ children }: { children: (width: number) => ReactNode }) {
   // Render only after layout. Hidden workbench tabs can measure zero width.
@@ -95,8 +127,8 @@ function Recovery({ versions, selected }: { versions: Versions; selected: string
   const first = versions[0][1].metrics[full]
   const latest = versions[versions.length - 1][1].metrics[full]
   const stats = versions.find(([v]) => v === selected)![1].metrics[full]
-  const change = latest.pass3 - first.pass3
-  const curve = [1, 2, 3].map(round => ({
+  const change = 100 * (latest.solved - first.solved) / stats.total
+  const curve: Record<string, number | string>[] = [1, 2, 3].map(round => ({
     round: '第 ' + round + ' 轮',
     ...Object.fromEntries(versions.map(([v, exp]) => {
       const solved = Object.values(exp.runs).filter(run =>
@@ -114,6 +146,9 @@ function Recovery({ versions, selected }: { versions: Versions; selected: string
         {v} · {percentage(exp.metrics[full].pass3)}</span>)}
       {versions.length > 1 && <b className={change < 0 ? 'rp-eval-failed' : ''}>
         {change > 0 ? '+' : ''}{Number(change.toFixed(2))} 个百分点</b>}
+    </div>
+    <div className="sr-only" role="group" aria-label="各轮累计通过率">
+      {versions.map(([v]) => <p key={v}>{v} {curve.map(point => percentage(Number(point[v]))).join(' / ')}</p>)}
     </div>
     <ChartFrame>{width => <LineChart width={width} height={188} data={curve}
       margin={{ left: 0, top: 9, right: 32, bottom: 0 }}>
@@ -149,8 +184,8 @@ function AttemptDetail({ attempt }: { attempt: Attempt }) {
   </div>
 }
 
-function Inspector({ info, reports, version, replay, strategy, onStrategy, onSelect }: {
-  info: CaseInfo; reports: Record<Strategy, Report>; version: string; replay: string
+function Inspector({ info, reports, version, strategy, onStrategy, onSelect }: {
+  info: CaseInfo; reports: Record<Strategy, Report>; version: string
   strategy: Strategy; onStrategy: (s: Strategy) => void
 } & Props) {
   const report = reports[strategy]
@@ -159,8 +194,8 @@ function Inspector({ info, reports, version, replay, strategy, onStrategy, onSel
   return <aside className="rp-eval-inspector" aria-label="单题复盘">
     <header>
       <h3><span>#{info.id}</span>{info.title}</h3>
-      <button className="rp-eval-link" onClick={() => onSelect(info.id)}>
-        回放 {replay} 完整流程 <ArrowRight size={14} /></button>
+      <button className="rp-eval-link" onClick={() => onSelect(info.id, version)}>
+        回放 {version} 完整流程 <ArrowRight size={14} /></button>
     </header>
     <details><summary>问题描述与基线 · {report.baseline_failed.length} 项失败</summary>
       <p lang="en">{info.issue}</p><code>{report.baseline_failed.join('\n')}</code>
@@ -194,8 +229,8 @@ const filters: Record<string, (r: Report) => boolean> = {
   '重试通过': r => successful(r) && r.attempts.length > 1,
   '曾有回归': regressed,
 }
-function Cases({ cases, version, exp, replay, onSelect }: {
-  cases: CaseInfo[]; version: string; exp: Experiment; replay: string
+function Cases({ cases, version, exp, onSelect }: {
+  cases: CaseInfo[]; version: string; exp: Experiment
 } & Props) {
   const [category, setCategory] = useState('')
   const [filter, setFilter] = useState('全部结果')
@@ -259,7 +294,7 @@ function Cases({ cases, version, exp, replay, onSelect }: {
       <div ref={inspector} className="rp-eval-detail">
         <Inspector key={current.id + version + strategy} info={current} version={version}
           reports={exp.runs[current.id]} strategy={strategy} onStrategy={setStrategy}
-          replay={replay} onSelect={onSelect} />
+          onSelect={onSelect} />
       </div>
     </div>}
     <p className="rp-eval-note">数字为首个通过轮次，× 表示未修复。结果筛选以完整流程为准。</p>
@@ -267,15 +302,25 @@ function Cases({ cases, version, exp, replay, onSelect }: {
 }
 
 function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
-  const versions: Versions = Object.entries(data.versions)
+  const [group, setGroup] = useState<Group>('全部')
+  const partitions = useMemo(() => ({
+    全部: data.cases,
+    开发题: data.cases.filter(c => Number(c.id) <= 25),
+    新增题: data.cases.filter(c => Number(c.id) > 25),
+  }), [data])
+  const cases = partitions[group]
+  const versions: Versions = useMemo(() => Object.entries(data.versions).map(([v, exp]) =>
+    [v, group === '全部' ? exp : subset(exp, cases)]), [data, group, cases])
   const latest = versions[versions.length - 1][0]
   const [selected, setSelected] = useState(latest)
   const [help, setHelp] = useState(false)
   const experiment = versions.find(([v]) => v === selected)![1]
+  const through = (sample: CaseInfo[]) =>
+    sample.filter(c => successful(experiment.runs[c.id][full])).length + '/' + sample.length
   return <section className="rp-eval">
     <header className="rp-eval-top">
       <div><h2>评测看板</h2>
-        <p>自建微型 SWE-bench · {data.cases.length} 个 Python 工程 · pytest {data.environment.pytest}</p>
+        <p>自建微型基准 · {data.cases.length} 个 Python 工程 · pytest {data.environment.pytest}</p>
       </div>
       <div className="rp-eval-actions">
         <div className="rp-eval-switch" role="group" aria-label="评测版本">
@@ -288,6 +333,18 @@ function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
           <Download size={15} />原始数据</a>
       </div>
     </header>
+    <div className="rp-eval-partition">
+      <div className="rp-eval-switch" role="group" aria-label="评测题组">
+        {groups.map(label => <button key={label} aria-pressed={label === group}
+          disabled={!partitions[label].length} onClick={() => setGroup(label)}>
+          {label}<span aria-hidden="true">{partitions[label].length}</span>
+        </button>)}
+      </div>
+      <p aria-live="polite">{group === '开发题' ? '开发题用于定位错误和调优规则，成绩仅反映已见样本。'
+        : group === '新增题' ? '新增题在 v2 算法固定后独立编写，用于检查未见样本的表现。'
+        : partitions.新增题.length > 0 ? <><strong>{selected} 完整流程通过开发题 {through(partitions.开发题)}、新增题 {through(partitions.新增题)}。</strong>
+          开发题参与调优，新增题在算法固定后编写。</> : '开发题参与调优。'}本页分数不等同于官方 SWE-bench 成绩。</p>
+    </div>
     {help && <div className="rp-eval-help">
       <p>自建题库，分数仅描述这些夹具。三种策略在独立副本中运行基线与修复后测试。</p>
       <p>Pass@1 和 Pass@3 分别统计首轮及最多三轮内通过整套测试的题目占比。单文件与单轮 AST 均只试一次。</p>
@@ -300,7 +357,7 @@ function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
       <Comparison experiment={experiment} />
       <Recovery versions={versions} selected={selected} />
     </div>
-    <Cases cases={data.cases} version={selected} exp={experiment} replay={latest} onSelect={onSelect} />
+    <Cases key={group} cases={cases} version={selected} exp={experiment} onSelect={onSelect} />
   </section>
 }
 

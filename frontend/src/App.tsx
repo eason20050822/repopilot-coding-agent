@@ -25,14 +25,16 @@ const initialId = new URLSearchParams(location.hash.split('?')[1]).get('case')
 function App() {
   const [page, setPage] = useState<Page>(pageFromHash)
   const [cases, setCases] = useState<CaseInfo[]>([])
-  const [caseId, setCaseId] = useState(initialId && /^\d{3}$/.test(initialId) ? initialId : '021')
+  const [caseId, setCaseId] = useState('')
   const [connection, setConnection] = useState<Connection>({ live: false, remote: false })
   const [error, setError] = useState('')
   const [modal, setModal] = useState<Modal>()
   const [custom, setCustom] = useState<{path:string;issue:string}>()
   const [inspectId, setInspectId] = useState('')
   const [record, setRecord] = useState<RunRow>()
-  const run = useRun(caseId)
+  const [version, setVersion] = useState<'v1'|'v2'>(() =>
+    new URLSearchParams(location.hash.split('?')[1]).get('version') === 'v1' ? 'v1' : 'v2')
+  const run = useRun(caseId, version, connection.live)
   const current = cases.find(c => c.id === (record?.case_id ?? caseId))
   const graph = run.events.find(e => e.data.graph)?.data.graph
   const target = run.events.filter(e => e.data.target).at(-1)?.data.target ?? ''
@@ -41,23 +43,41 @@ function App() {
   useEffect(() => {
     loadData<CaseInfo[]>('cases').then(list => {
       setCases(list)
-      if (!list.some(c => c.id === caseId)) setCaseId(list[0].id)
+      setCaseId(list.find(c => c.id === (initialId || '021'))?.id || list[0].id)
     }).catch(() => setError('无法加载题库，请检查站点资源。'))
-    const change = () => { setPage(pageFromHash()); setModal(undefined) }
-    window.addEventListener('hashchange',change)
-    return () => window.removeEventListener('hashchange',change)
   }, [])
 
-  function select(id: string) {
+  useEffect(() => {
+    function change() {
+      setPage(pageFromHash())
+      setModal(undefined)
+      if (locked || pageFromHash() !== 'repair' || connection.live) return
+      const params = new URLSearchParams(location.hash.split('?')[1])
+      const next = cases.find(c => c.id === params.get('case'))
+      if (next) {
+        setCaseId(next.id)
+        setInspectId('')
+        setVersion(params.get('version') === 'v1' ? 'v1' : 'v2')
+      }
+    }
+    window.addEventListener('hashchange',change)
+    return () => window.removeEventListener('hashchange',change)
+  }, [cases, locked, connection.live])
+
+  function select(id: string, replayVersion?: string) {
     if (locked) { setError('请先在修复工作台完成当前任务。'); return }
     setRecord(undefined)
     setInspectId('')
     setCustom(undefined)
     setModal(undefined)
     setError('')
+    if (replayVersion) {
+      setConnection({live:false, remote:false})
+      setVersion(replayVersion === 'v1' ? 'v1' : 'v2')
+    }
     if (caseId === id) run.restore()
     else setCaseId(id)
-    location.hash = '/repair?case=' + id
+    location.hash = '/repair?case=' + id + '&version=' + (replayVersion || version)
   }
 
   function settings(value:Connection) {
@@ -102,11 +122,19 @@ function App() {
       {error && <button role="alert" className="rp-alert" onClick={() => setError('')}>{error} ×</button>}
       <Suspense fallback={<p className="rp-loading">载入视图…</p>}>
         {page === 'repair' && <Repair run={run} current={current} connection={connection}
+          changeVersion={v => {
+            setVersion(v)
+            setRecord(undefined)
+            setInspectId('')
+            location.hash = '/repair?case=' + caseId + '&version=' + v
+          }}
+          historyRow={run.source === 'history' ? record : undefined}
           openPicker={() => setModal('picker')} openHistory={() => setModal('history')}
           openGraph={id => { setInspectId(id); location.hash = '/graph' }}
           custom={custom}/>}
         {page === 'graph' && (graph ? <GraphView graph={graph} target={inspectId || target} title={name}/>
-          : <p className="rp-loading">等待仓库索引…</p>)}
+          : <p className="rp-loading">{connection.live && !run.busy ?
+            '在修复工作台运行任务或打开历史记录后，即可查看对应图谱。' : '等待仓库索引…'}</p>)}
         {page === 'eval' && <EvalView onSelect={select}/>}
         {page === 'tools' && <ToolsView live={connection.live} onSettings={openSettings}/>}
       </Suspense>
@@ -114,7 +142,7 @@ function App() {
     {modal && <Dialog title={{picker:'选择修复项目',settings:'连接与模型',history:'本机任务历史'}[modal]} close={() => setModal(undefined)}>
       {modal === 'picker' && <Picker cases={cases} active={custom ? '' : current?.id ?? caseId}
         live={connection.live} select={select} custom={(path,issue) => {
-          setCustom({path,issue}); setRecord(undefined); setInspectId(''); setModal(undefined)
+          setCustom({path,issue}); setRecord(undefined); setInspectId(''); setModal(undefined); run.restore()
         }}/>}
       {modal === 'settings' && <SettingsPanel value={connection} save={settings}/>}
       {modal === 'history' && <History pick={pickRecord}/>}

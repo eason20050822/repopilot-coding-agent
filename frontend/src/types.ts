@@ -40,6 +40,7 @@ export type TraceEvent = {
 }
 export type RunParams = {
   case_id?: string; path?: string; issue?: string; hitl: boolean; engine: 'local' | 'remote'
+  version?: 'v1' | 'v2'
 }
 export type Replay = { case: CaseInfo; events: TraceEvent[] }
 export type RunRow = {

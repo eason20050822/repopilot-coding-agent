@@ -5,7 +5,7 @@ import type { Replay, RunParams, TraceEvent } from './types'
 type Phase = 'loading' | 'ready' | 'playing' | 'paused' | 'waiting' | 'rejected' | 'cancelled' | 'error'
 
 /** Both drivers consume the same append-only stream. Demo pacing never changes recorded durations. */
-export function useRun(caseId: string) {
+export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
   const trace = useRef<TraceEvent[]>([])
   const current = useRef(0)
   const generation = useRef(0)
@@ -33,10 +33,15 @@ export function useRun(caseId: string) {
   }
 
   useEffect(() => {
+    if (!caseId) return
     const gen = reset()
-    setSource('demo')
+    setSource(live ? 'live' : 'demo')
     trace.current = []
-    loadData<Replay>('runs/' + caseId).then(data => {
+    if (live) {
+      setPhase('ready')
+      return () => { generation.current++; stream.current?.close() }
+    }
+    loadData<Replay>((version === 'v1' ? 'runs-v1/' : 'runs/') + caseId).then(data => {
       if (gen !== generation.current) return
       trace.current = data.events
       setEvents(data.events)
@@ -47,7 +52,7 @@ export function useRun(caseId: string) {
       setPhase('error')
     })
     return () => { generation.current++; stream.current?.close() }
-  }, [caseId, reload])
+  }, [caseId, version, reload, live])
 
   useEffect(() => {
     if (source !== 'demo' || phase !== 'playing') return
@@ -63,7 +68,9 @@ export function useRun(caseId: string) {
         let batch = 0
         while (log[current.current]?.kind === 'line' && batch++ < 6) current.current++
       }
-      setEvents(log.slice(0, current.current))
+      const visible = log.slice(0, current.current)
+      if (hitl && event.data.approved) visible[visible.length - 1] = { ...event, message:'回放中已批准' }
+      setEvents(visible)
       if (event.kind === 'enter' && event.node === 'HITL_APPROVAL' && hitl) {
         setPhase('waiting')
         return
@@ -116,13 +123,14 @@ export function useRun(caseId: string) {
     if (busy) return
     const gen = reset()
     if (!params) {
+      if (trace.current.length === 0) { setReload(n => n + 1); return }
       setSource('demo')
       setPhase('playing')
       return
     }
     setSource('live')
     try {
-      const { id } = await postRun(params)
+      const { id } = await postRun({ ...params, version })
       if (gen === generation.current) listen(id)
     } catch (e) {
       if (gen !== generation.current) return
@@ -139,7 +147,10 @@ export function useRun(caseId: string) {
     }
     setPhase('playing')
     try { await decide(runId, events.at(-1)?.attempt ?? 0, approved) }
-    catch { setError('审批未送达，请从任务历史核对当前轮次。') }
+    catch {
+      setError('审批未送达，请从任务历史核对当前轮次。')
+      setPhase('error')
+    }
   }
 
   async function stop() {
@@ -157,7 +168,7 @@ export function useRun(caseId: string) {
   }
 
   function history(id: string) { reset(); listen(id, true) }
-  return { events, phase, error, hitl, setHitl, speed, setSpeed, runId, source, busy,
+  return { events, phase, error, hitl, setHitl, speed, setSpeed, runId, source, busy, version,
     start, respond, stop, finish, history, restore: () => setReload(n => n + 1),
     pause: () => setPhase(p => p === 'playing' ? 'paused' : 'playing') }
 }

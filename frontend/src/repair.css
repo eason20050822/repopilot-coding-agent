@@ -26,6 +26,7 @@
 .rp-process>svg{color:var(--accent)}
 .rp-process strong{font-size:14px;color:var(--text);font-weight:700}
 .rp-process code{font-size:12px}
+.rp-version{font:500 12px var(--mono);color:var(--accent);background:var(--mint);border:1px solid #24534a;line-height:1.4;border-radius:4px;padding:2px 3px;width:46px}
 .rp-outcome{gap:6px;font-size:12px;padding-left:13px;margin-left:4px;border-left:1px solid #334152;line-height:1.25}
 .rp-outcome i{height:7px;width:7px;background:currentColor;border-radius:50%}
 .rp-flow{padding:17px 6px 0;width:100%;justify-content:space-between}
