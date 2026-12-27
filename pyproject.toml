@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
-norecursedirs = ["backend/benchmark/repos", ".local", ".venv", "node_modules"]
+norecursedirs = ["backend/benchmark/repos", "backend/benchmark/acceptance", ".local", ".venv", "node_modules"]
 filterwarnings = ["error::ResourceWarning"]
 
 [tool.ruff]
