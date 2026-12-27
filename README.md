@@ -17,7 +17,7 @@
 <a id="quickstart"></a>
 ## 在本机运行
 
-需要 Python 3.10 或 3.11、Node.js 22.12+（推荐 24）和 npm。Windows PowerShell 在仓库根目录运行以下命令。
+需要 Python 3.10+、Node.js 22.12+（推荐 24）和 npm。工程测试已覆盖 Python 3.10 至 3.14，复现归档数据建议使用 3.11。在 Windows PowerShell 中运行以下命令。
 
 ```powershell
 git clone https://github.com/eason20050822/repopilot-coding-agent.git
@@ -95,6 +95,11 @@ npm run test:e2e
 
 常规 pytest 只收集 [tests](tests/) 下的工程测试。题库原始代码故意保留缺陷，各题测试在各自临时副本内由评测器运行。Playwright 使用 4173 端口预览生产构建。设置 `REPOPILOT_LIVE=1` 会额外启动临时数据库和测试服务，请先释放 8765 端口。
 
+两项耗时检查独立运行，常规测试无需等它们结束。
+
+- 在项目根目录运行 `python -m scripts.approval_soak`，通过随机端口实际等待 600 秒，核对两次 SSE 重连、审批超时和过期批准。
+- 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 80 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
+
 ## 从源码理解系统
 
 |入口|要解决的问题|
@@ -102,7 +107,7 @@ npm run test:e2e
 |[状态图](backend/graph/runner.py) · [节点](backend/graph/nodes.py)|LangGraph 和 Python 如何共用一套转移规则，如何阻止无限重试|
 |[索引](backend/indexer/) · [候选引擎](backend/engine/)|如何从符号和栈帧定位，怎样生成小范围修改|
 |[沙箱](backend/sandbox/) · [精确补丁](backend/sandbox/patch.py)|怎样检查行号偏移、歧义、路径和回滚前置条件|
-|[FastAPI](backend/main.py) · [任务服务](backend/service.py) · [SQLite](backend/history.py)|怎样等待审批、重连 SSE、查看每轮结果|
+|[FastAPI](backend/api.py) · [任务服务](backend/service.py) · [SQLite](backend/history.py)|怎样等待审批、重连 SSE、查看每轮结果|
 |[MCP 注册表](backend/mcp_server/registry.py)|如何通过 `python -m backend.mcp_server --case 001` 接入 stdio 或访问 `http://127.0.0.1:8765/mcp/`|
 |[控制台](frontend/src/) · [部署工作流](.github/workflows/deploy-pages.yml)|如何让录制与实时运行共用事件模型，并且只发布静态前端|
 

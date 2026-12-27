@@ -1,6 +1,22 @@
 import { test, expect } from '@playwright/test'
 import type { Replay } from '../src/types'
 
+test('长题名和审批操作都在手机视口内', async ({page}) => {
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/#/repair?case=027')
+  await expect(page.locator('.rp-selector')).toContainText('#027')
+  const fits = async () => expect(await page.evaluate(() =>
+    document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+  await fits()
+  await page.getByLabel('回放速度').selectOption('4')
+  await page.getByRole('switch').click()
+  await page.getByRole('button',{name:'回放修复'}).click()
+  await expect(page.getByRole('button',{name:'批准',exact:true})).toBeVisible()
+  await fits()
+  await page.setViewportSize({width:320,height:760})
+  await fits()
+})
+
 test('被拦截的候选不能显示为验证成功', async ({page}) => {
   // The real engine is deterministic. Inject the event shape for a malformed
   // model response so this state stays testable without a commercial model.
