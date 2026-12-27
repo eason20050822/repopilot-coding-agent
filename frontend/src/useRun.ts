@@ -17,6 +17,7 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
   const [hitl, setHitl] = useState(false)
   const [runId, setRunId] = useState('')
   const [source, setSource] = useState<'demo' | 'live' | 'history'>('demo')
+  const [runVersion, setRunVersion] = useState(version)
   const busy = phase === 'playing' || phase === 'paused' || phase === 'waiting'
   const [reload, setReload] = useState(0)
 
@@ -26,6 +27,7 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
     stream.current = null
     current.current = 0
     setRunId('')
+    setRunVersion(version)
     setError('')
     setEvents([])
     setPhase('loading')
@@ -92,12 +94,13 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
     stream.current = es
     let latest = 0
     let misses = 0
-    es.onopen = () => { misses = 0; setError('') }
+    es.onopen = () => { if (gen === generation.current) setError('') }
     es.onmessage = m => {
       if (gen !== generation.current) return
       const e: TraceEvent = JSON.parse(m.data)
       if (e.seq <= latest) return
       latest = e.seq
+      misses = 0
       setEvents(old => [...old, e])
       if (e.kind === 'approval') setPhase('waiting')
       else if (e.kind === 'result') setPhase('ready')
@@ -130,7 +133,8 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
     }
     setSource('live')
     try {
-      const { id } = await postRun({ ...params, version })
+      setRunVersion(params.version ?? version)
+      const { id } = await postRun({ ...params, version: params.version ?? version })
       if (gen === generation.current) listen(id)
     } catch (e) {
       if (gen !== generation.current) return
@@ -145,9 +149,11 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
       setPhase(approved ? 'playing' : 'rejected')
       return
     }
+    const gen = generation.current
     setPhase('playing')
     try { await decide(runId, events.at(-1)?.attempt ?? 0, approved) }
     catch {
+      if (gen !== generation.current || stream.current?.readyState === EventSource.CLOSED) return
       setError('审批未送达，请从任务历史核对当前轮次。')
       setPhase('error')
     }
@@ -168,7 +174,7 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
   }
 
   function history(id: string) { reset(); listen(id, true) }
-  return { events, phase, error, hitl, setHitl, speed, setSpeed, runId, source, busy, version,
+  return { events, phase, error, hitl, setHitl, speed, setSpeed, runId, source, busy, version:runVersion,
     start, respond, stop, finish, history, restore: () => setReload(n => n + 1),
     pause: () => setPhase(p => p === 'playing' ? 'paused' : 'playing') }
 }

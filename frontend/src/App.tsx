@@ -123,10 +123,12 @@ function App() {
       <Suspense fallback={<p className="rp-loading">载入视图…</p>}>
         {page === 'repair' && <Repair run={run} current={current} connection={connection}
           changeVersion={v => {
+            if (record?.case_id) setCaseId(record.case_id)
+            if (v === version) run.restore()
             setVersion(v)
             setRecord(undefined)
             setInspectId('')
-            location.hash = '/repair?case=' + caseId + '&version=' + v
+            location.hash = '/repair?case=' + (record?.case_id ?? caseId) + '&version=' + v
           }}
           historyRow={run.source === 'history' ? record : undefined}
           openPicker={() => setModal('picker')} openHistory={() => setModal('history')}

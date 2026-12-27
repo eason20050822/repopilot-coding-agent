@@ -3,7 +3,7 @@ import { AlertCircle, Check, CheckCheck, ChevronDown, CircleCheck, CircleX, Copy
   FileDiff, History, Pause, Play, RotateCcw, ShieldCheck, SkipForward, Square, Workflow, X } from 'lucide-react'
 import { download } from './api'
 import { CATEGORIES, STEPS } from './types'
-import type { CaseInfo, Stage, TraceEvent, RunRow } from './types'
+import type { CaseInfo, Stage, TraceEvent, RunRow, Report } from './types'
 import type { Controller } from './useRun'
 import type { Connection } from './Dialogs'
 import DiffView from './DiffView'
@@ -18,17 +18,36 @@ type Props = {
   changeVersion: (v: 'v1'|'v2') => void; historyRow?: RunRow
 }
 
-function Flow({ events, active, select, done }: {
-  events:TraceEvent[]; active?: Stage; select:(e:TraceEvent)=>void; done:boolean
+function review(events:TraceEvent[], report:Report | undefined, index:number) {
+  const round = events.filter(e => e.attempt === index)
+  const verified = round.filter(e => e.data.rolled_back !== undefined).at(-1)?.data
+  const entry = report?.attempts.find(a => a.number === index)
+  const regressions = entry?.regressions ?? verified?.regressions ?? []
+  const blocked = round.some(e => e.data.blocked) || verified?.syntax_ok === false
+  const rollback = entry?.rolled_back ?? verified?.rolled_back
+  const passed = entry?.passed ?? (verified?.syntax_ok === true && rollback === false)
+  return { blocked, rollback, passed: passed && !blocked && !rollback, regressions }
+}
+
+function Flow({ events, active, select, report, stopped }: {
+  events:TraceEvent[]; active?: Stage; select:(e:TraceEvent)=>void; report?:Report; stopped:boolean
 }) {
+  const failed = report?.status === 'failed' || report?.status === 'error'
+  const halted = stopped || report?.status === 'cancelled' || report?.status === 'rejected'
+  const last = events.filter(e => e.node !== 'FINAL_REPORT' && e.kind === 'enter').at(-1)
   return <div className="rp-flow" aria-label="LangGraph 修复流程">
     {STEPS.map(([node,label], index) => {
       const event = events.filter(e => e.node === node && e.kind === 'enter').at(-1)
       const focus = active === node
-      const state = !event ? 'pending' : focus && !done ? 'active' : 'complete'
+      const verification = event && node === 'APPLY_AND_VERIFY' && review(events, report, event.attempt)
+      const blocked = verification && (verification.blocked || verification.rollback)
+      const state = !event ? 'pending' : halted && (event === last || node === 'FINAL_REPORT') ? 'halted'
+        : blocked || (failed && (node === 'FINAL_REPORT' || event === last && node !== 'SELF_HEAL_REFLECT')) ? 'failed'
+        : focus && !report ? 'active' : 'complete'
       return <button key={node} data-state={state} disabled={!event} onClick={() => event && select(event)}
         title={node} aria-label={label + ' ' + node}>
-        <span>{state === 'complete' ? <Check size={14} strokeWidth={2.5}/> : index+1}</span>
+        <span>{state === 'complete' ? <Check size={14} strokeWidth={2.5}/> :
+          state === 'failed' || state === 'halted' ? <X size={13}/> : index+1}</span>
         <b>{label}</b>
       </button>
     })}
@@ -45,19 +64,20 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const [copied, setCopied] = useState('')
   const [issueOpen, setIssueOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  useEffect(() => { setNode(undefined); setSelected(undefined); setCopied('') }, [current, run.runId, busy])
+  useEffect(() => { setNode(undefined); setSelected(undefined); setCopied('') }, [current, run.runId, run.version, busy])
   useEffect(() => { if (phase === 'waiting') setSelected(undefined) }, [phase])
   const diff = diffs.find(e => e.attempt === selected) ?? diffs.at(-1)
   const attempt = diff?.attempt ?? Math.max(1, events.at(-1)?.attempt ?? 1)
   const graph = events.find(e => e.data.graph)?.data.graph
   const target = diff?.data.target || events.filter(e => e.data.targets).at(-1)?.data.targets?.[0] || ''
-  const inspect = events.find(e => e.attempt === attempt && e.data.rolled_back !== undefined)
+  const inspect = review(events, report, attempt)
+  const previous = events.find(e => e.node === 'SELF_HEAL_REFLECT' && e.kind === 'info' && e.attempt === attempt - 1)
   const localized = events.find(e => e.attempt === attempt && e.data.full_tokens)
   const waiting = phase === 'waiting'
   const demoPlaying = source === 'demo' && busy
   const final = report?.status === 'passed'
-  const file = diff?.data.diff || ''
-  const stopped = phase === 'cancelled' || phase === 'rejected'
+  const file = (inspect.passed && report?.export_diff) || diff?.data.diff || ''
+  const stopped = phase === 'cancelled' || phase === 'rejected' || report?.status === 'rejected' || report?.status === 'cancelled'
   const idle = phase === 'ready' && !events.length
   const outcome = idle ? '待运行' : waiting ? '等待审批' : phase === 'paused' ? '暂停回放' : !loaded ? '加载中'
     : phase === 'rejected' ? '已拒绝' : phase === 'cancelled' ? '已停止' : busy ? '运行中'
@@ -67,7 +87,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const localHistory = !!historyRow && !historyRow.case_id
   const caption = historyRow?.title || custom?.path || current?.title || '选择项目'
   const toRun = () => run.start(connection.live ? {
-    ...(custom || {case_id: current?.id}), hitl, engine:connection.remote ? 'remote' : 'local',
+    ...(custom || {case_id: current?.id}), hitl, version:report?.version ?? run.version, engine:connection.remote ? 'remote' : 'local',
   } : undefined)
   const locked = busy || !loaded
   const detail = node && events.filter(e => e.node === node.node && e.attempt === node.attempt && e.kind === 'info')
@@ -118,7 +138,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         <span className="ml-auto">{source === 'demo' ? '记录回放' : source === 'history' ? '任务历史' : '实时运行'}</span>
         <code>{((report?.duration_ms ?? events.at(-1)?.elapsed_ms ?? 0)/1000).toFixed(2)} s</code>
       </div>
-      <Flow events={events} active={events.at(-1)?.node} select={e => setNode(e.seq === node?.seq ? undefined : e)} done={!!report}/>
+      <Flow events={events} active={events.at(-1)?.node} select={e => setNode(e.seq === node?.seq ? undefined : e)} report={report} stopped={stopped}/>
       {node && <div className="rp-node-info">
         <code>{node.node} · {node.elapsed_ms} ms</code>
         <span>{detail?.map(e => e.message).join(' · ') || report?.summary || '节点已进入'}</span>
@@ -131,28 +151,36 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         <div className="rp-pane-head">
           <FileDiff size={17}/><h2>补丁审查</h2>
           <div className="rp-rounds">{diffs.map(d => {
-            const verified = events.find(e => e.attempt === d.attempt && e.data.rolled_back !== undefined)
+            const verified = review(events, report, d.attempt)
             return <button key={d.seq} aria-pressed={d.attempt === attempt} onClick={() => setSelected(d.attempt)}
               disabled={waiting && d.attempt !== diffs.at(-1)?.attempt} aria-label={'第 ' + d.attempt + ' 轮补丁'}>
-              {verified?.data.rolled_back ? <RotateCcw size={12} className="rp-amber"/> :
-                verified ? <Check size={13} className="rp-green"/> : null}
+              {verified.blocked ? <CircleX size={12} className="rp-red"/> :
+                verified.rollback ? <RotateCcw size={12} className="rp-amber"/> :
+                verified.passed ? <Check size={13} className="rp-green"/> : null}
               <span>第 {d.attempt} 轮</span></button>
           })}</div>
           <div className="ml-auto flex gap-1">
             <button className="rp-icon" onClick={copy} disabled={!file} title="复制补丁" aria-label="复制补丁">
               {copied ? <CheckCheck size={16}/> : <Copy size={15}/>}</button>
-            <button className="rp-icon" disabled={!file} onClick={() => download(file,'repopilot-' + (current?.id || 'local') + '-r' + attempt + '.patch')}
+            <button className="rp-icon" disabled={!file} onClick={() => download(file,'repopilot-' + (custom || localHistory ? 'local' : current?.id) + '-r' + attempt + '.patch')}
               title="下载此轮补丁" aria-label="下载此轮补丁"><Download size={16}/></button>
           </div>
           {copied && <span role="status" className="rp-copy-state">{copied}</span>}
         </div>
-        <DiffView diff={file}/>
+        <DiffView diff={diff?.data.diff || ''}/>
+        {diff && <aside className="rp-reason" aria-label="修复依据">
+          <div><b>本轮思路</b><span title={diff.message}>{diff.message}</span></div>
+          {previous && <div><b>上轮反馈</b><span title={previous.message}>{previous.message}</span>
+            {!waiting && <button onClick={() => setSelected(attempt - 1)}>查看上轮</button>}</div>}
+        </aside>}
         {waiting ? <div className="rp-approval"><span><ShieldCheck size={17}/>{source === 'demo' ? '继续回放此补丁？' : '允许在临时副本验证？'}</span>
           <button className="rp-secondary" onClick={() => run.respond(false)}>拒绝</button>
           <button className="rp-primary" onClick={() => run.respond(true)}>批准</button></div> :
           <div className="rp-editor-foot">
-            {inspect?.data.rolled_back ? <><CircleX className="rp-amber" size={16}/>已回滚 · 新增 {inspect.data.regressions?.length} 项回归</> :
-              <><ShieldCheck size={16} className={inspect?.data.syntax_ok ? 'rp-green' : ''}/>{inspect?.data.syntax_ok ? '语法检查通过' : '等待验证'}</>}
+            {inspect.blocked ? <><CircleX className="rp-red" size={16}/>校验拦截 · {inspect.rollback ? '已回滚' : '未应用'}</> :
+              inspect.rollback ? <><RotateCcw className="rp-amber" size={15}/>已回滚 · 新增 {inspect.regressions.length} 项回归</> :
+              inspect.passed ? <><ShieldCheck size={16} className="rp-green"/>语法与测试通过</> :
+              stopped || report ? '未应用补丁' : idle ? '临时副本运行' : '等待验证'}
             <button className="ml-auto" onClick={() => setExpanded(v => !v)}>{expanded ? '还原布局' : '展开补丁'}</button>
           </div>}
       </section>

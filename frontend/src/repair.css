@@ -38,6 +38,8 @@
 .rp-flow button[data-state=complete]{color:var(--text)}
 .rp-flow button[data-state=complete] span{border-color:#285d56;background:#10302e;color:var(--accent)}
 .rp-flow button[data-state=complete]:after{border-top:1px solid #2b534e}
+.rp-flow button[data-state=failed] span{color:#ff929e;border-color:#764553;background:#30212b}
+.rp-flow button[data-state=halted] span{color:#f2bc67;border-color:#785529;background:#31271d}
 .rp-flow button[data-state=active] span{color:#0c2725;background:var(--accent);box-shadow:0 0 0 4px #51dec11e;border-color:transparent}
 .rp-flow button:not(:disabled):hover b,.rp-flow button[data-state=active]{color:var(--accent)}
 .rp-node-info{font-size:12px;margin-top:13px;border-top:1px solid var(--line);padding-top:10px;gap:12px;color:var(--muted);overflow-wrap:anywhere}
@@ -56,6 +58,12 @@
 .rp-copy-state{position:absolute;right:12px;top:42px;z-index:2;background:var(--mint);color:var(--accent);border:1px solid #285e52;border-radius:4px;padding:4px 9px;font-size:12px}
 .rp-editor-foot,.rp-tree-meta,.rp-test-foot{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);gap:7px;flex:none}
 .rp-editor-foot button:hover{color:var(--accent)}
+.rp-reason{padding:10px 14px;border-top:1px solid var(--line);font-size:12px;line-height:1.65;display:grid;gap:4px;background:#101923}
+.rp-reason div{display:flex;gap:12px;min-width:0;align-items:baseline}
+.rp-reason b,.rp-reason button{white-space:nowrap;font-weight:500;color:var(--muted)}
+.rp-reason span{color:#c2d0e0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.rp-reason button{margin-left:auto;color:var(--accent)}
+.rp-reason button:hover{text-decoration:underline}
 .rp-approval{gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--mint);font-size:13px}
 .rp-approval span{gap:7px;flex:1;min-width:160px}
 .rp-tree{flex:1;overflow:auto;padding:10px 8px;font:12.5px/1.5 var(--mono)}

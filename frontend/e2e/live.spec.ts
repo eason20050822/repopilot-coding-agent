@@ -64,6 +64,28 @@ test('在受信任的非题库目录上完成真实修复', async ({page,request
   await expect(page.locator('.rp-process')).toContainText('实时运行')
   await expect(page.locator('.rp-outcome')).toHaveText('修复通过')
   await expect(page.locator('.dv-file')).toContainText('cart.py')
+  const exported = page.waitForEvent('download')
+  await button(page,'下载此轮补丁').click()
+  expect((await exported).suggestedFilename()).toBe('repopilot-local-r1.patch')
+})
+
+test('重跑历史版本时保留原题及版本', async ({page,request}) => {
+  const created = await request.post(API + '/api/runs', { data: { case_id:'021', version:'v1' } })
+  const {id} = await created.json()
+  await expect.poll(async () => (await (await request.get(API + '/api/runs/' + id)).json()).status,
+    {timeout:20000}).toBe('passed')
+  await button(page,'任务历史').click()
+  await page.locator('.rp-history button').first().click()
+  await expect(page.getByLabel('算法版本')).toHaveValue('v1')
+  await expect(page.locator('.rp-outcome')).toHaveText('修复通过')
+  const payload = page.waitForRequest(req => req.method() === 'POST' && req.url() === API + '/api/runs')
+  await button(page,'运行修复').click()
+  expect((await payload).postDataJSON()).toMatchObject({case_id:'021',version:'v1'})
+  await expect(page.locator('.rp-outcome')).toHaveText('修复通过',{timeout:15000})
+  await expect(page.getByLabel('算法版本')).toHaveValue('v1')
+  await page.getByLabel('算法版本').selectOption('v2')
+  await expect(page.locator('.rp-selector')).toContainText('#021')
+  await expect(page.getByLabel('算法版本')).toHaveValue('v2')
 })
 
 test('MCP 只读实调并刷新服务端审计', async ({page}) => {

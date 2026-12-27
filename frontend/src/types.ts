@@ -25,7 +25,7 @@ export type Report = {
   status: Status; summary: string; strategy: Strategy; version: 'v1' | 'v2'
   runner: string; engine: string; baseline_passed: string[]; baseline_failed: string[]
   attempts: Attempt[]; full_tokens: number; context_tokens: number; duration_ms: number
-  diff: string
+  diff: string; export_diff?: string
 }
 export type TraceEvent = {
   seq: number; node: Stage; kind: 'enter' | 'info' | 'line' | 'approval' | 'result'

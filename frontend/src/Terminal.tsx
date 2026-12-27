@@ -52,8 +52,8 @@ export default function Terminal({ events, attempt }: { events:TraceEvent[]; att
         {groups.map(i => <div key={i} className="rp-suite">
           <div className="rp-command"><span>❯</span> pytest -vv <small>{i === 0 ? '基线' : '第 ' + i + ' 轮'}</small></div>
           {i === 0 && baseline && <button className="rp-baseline" onClick={() => setShowInitial(b => !b)} aria-expanded={showInitial}>
-            <span className="rp-red">{baseline.data.failed?.length} failed</span> · <span>{baseline.data.passed?.length} passed</span>
-            <small>{showInitial ? '收起' : '查看失败'}</small></button>}
+            <span className={baseline.data.failed?.length ? 'rp-red' : ''}>{baseline.data.failed?.length} failed</span> · <span>{baseline.data.passed?.length} passed</span>
+            <small>{showInitial ? '收起' : baseline.data.failed?.length ? '查看失败' : '查看基线'}</small></button>}
           {(i !== 0 || !baseline || showInitial) && events.filter(e => e.kind === 'line' && e.attempt === i)
             .map(e => <LogEntry line={e.message} key={e.seq} />)}
         </div>)}
@@ -62,6 +62,7 @@ export default function Terminal({ events, attempt }: { events:TraceEvent[]; att
     </div>
     {last && <div className="rp-test-foot"><span className="rp-green">{last.data.passed?.length} 通过</span>
       <span className={last.data.failed?.length ? 'rp-red' : ''}>{last.data.failed?.length} 失败</span>
+      {!!last.data.skipped?.length && <span className="rp-amber">{last.data.skipped.length} 跳过</span>}
       <span className="ml-auto">{last.data.duration_ms} ms</span></div>}
   </section>
 }
