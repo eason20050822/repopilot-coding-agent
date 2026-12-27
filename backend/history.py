@@ -45,7 +45,24 @@ class History:
     def recover(self) -> None:
         """A single local worker cannot resume an in-memory workspace after exit."""
         with self.open() as db:
+            pending = db.execute("SELECT id FROM runs WHERE status IN ('running','waiting')")
+            for row in pending.fetchall():
+                self._interrupt_patches(db, row["id"])
             db.execute("UPDATE runs SET status='error' WHERE status IN ('running','waiting')")
+
+    @staticmethod
+    def _interrupt_patches(db: sqlite3.Connection, uid: str) -> None:
+        # Approval (including automatic approval) is durable before apply.
+        # A missing final report cannot establish a successful verification
+        # or rollback. Keep any outcome that was already committed.
+        db.execute(
+            """UPDATE patches SET
+                 outcome=CASE WHEN decision IN ('approved','auto') THEN 'interrupted'
+                              ELSE 'not_applied' END,
+                 decision=COALESCE(decision,'interrupted')
+               WHERE run_id=? AND outcome IS NULL""",
+            (uid,),
+        )
 
     def create(self, uid: str, title: str, case_id: str | None) -> None:
         now = datetime.now(timezone.utc).isoformat()
@@ -75,6 +92,13 @@ class History:
                 db.execute(
                     "INSERT INTO patches VALUES(?,?,?,NULL,NULL)", (uid, event.attempt, diff)
                 )
+            if event.data.get("rolled_back") is True:
+                # Commit confirmed rollbacks with their event, even when a
+                # later approval is interrupted before a report can be saved.
+                db.execute(
+                    "UPDATE patches SET outcome='rolled_back' WHERE run_id=? AND attempt=?",
+                    (uid, event.attempt),
+                )
             if event.kind == "result":
                 report = event.data["report"]
                 db.execute(
@@ -93,6 +117,8 @@ class History:
                         "UPDATE patches SET outcome=? WHERE run_id=? AND attempt=?",
                         (outcome, uid, attempt["number"]),
                     )
+                if report["status"] in {"error", "cancelled"}:
+                    self._interrupt_patches(db, uid)
 
     def decision(self, uid: str, attempt: int, decision: str) -> None:
         with self.open() as db:

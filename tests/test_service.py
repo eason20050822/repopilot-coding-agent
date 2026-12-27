@@ -152,6 +152,28 @@ def test_recovery_marks_interrupted_runs_and_preserves_event_history(settings):
         restarted.close()
 
 
+@pytest.mark.parametrize("terminal", ["restart", "error"])
+def test_interrupted_verification_never_claims_a_pass_or_rollback(settings, terminal):
+    history = History(settings.database)
+    for decision in ("approved", "auto", "rejected", "timeout", "cancelled", None):
+        uid = str(decision)
+        history.create(uid, "测试", "001")
+        history.record(uid, event(1, diff="proposed change"))
+        if decision is not None:
+            history.decision(uid, 1, decision)
+        if terminal == "error":
+            history.record(uid, event(2, kind="result", report={"status": "error", "attempts": []}))
+    for _ in range(2):
+        history.recover()
+        for decision in ("approved", "auto", "rejected", "timeout", "cancelled", None):
+            row = history.get(str(decision))
+            assert row["status"] == "error"
+            patch = row["patches"][0]
+            assert patch["decision"] == (decision or "interrupted")
+            expected = "interrupted" if decision in ("approved", "auto") else "not_applied"
+            assert patch["outcome"] == expected
+
+
 def test_duplicate_patch_cannot_partially_commit_event_or_modify_audit(settings):
     history = History(settings.database)
     history.create("one", "测试", "001")
