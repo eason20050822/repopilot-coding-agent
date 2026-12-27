@@ -37,6 +37,8 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 .\.venv\Scripts\python.exe -m backend --case 005 --version v1 --runner python --verbose
 ```
 
+导出后可以在目标项目的干净工作树中先执行 `git apply --check <补丁路径>`，再审阅改动。自定义目录导出的成功补丁保留 UTF-8 BOM 和原来的换行符。工作台允许下载某一轮的候选供分析，请核对该轮是否通过测试。
+
 ### 自己的仓库与模型
 
 首次使用时复制 [环境变量示例](.env.example) 为 `.env`，只填需要的项，并重启服务。
@@ -45,10 +47,10 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 |---|---|
 |`REPOPILOT_TRUSTED_REPOS`|受信任目录的完整绝对路径，以分号分隔。选择其中一个目录并描述故障，测试依赖需要预先装入 .venv。|
 |`REPOPILOT_BASE_URL`|兼容 Chat Completions 的 API 根地址，包含供应商要求的版本路径。客户端会追加 `/chat/completions`。|
-|`REPOPILOT_API_KEY`、`REPOPILOT_MODEL`|仅在服务端配置。支持兼容端点，包括 DeepSeek、Qwen、GLM、OpenAI 以及本机 Ollama 的兼容接口。|
+|`REPOPILOT_API_KEY`、`REPOPILOT_MODEL`|仅在服务端配置。可接 DeepSeek、Qwen、GLM、OpenAI 或本机 Ollama 中提供相应兼容接口的模型。|
 |`REPOPILOT_MCP_CASE`|MCP 服务独立副本的题号，默认 001。|
 
-默认使用确定性的本地规则引擎。显式选择远程模式时，问题、检索片段和重试反馈会发送给配置的服务。请先确认源码可外发，并审阅生成的代码。仓库测试使用受控的 HTTP 响应验证协议，不消耗商业模型额度。评测成绩全部来自本地模式。
+默认使用确定性的本地规则引擎。远程模型需接受 Bearer、`temperature=0` 和 `max_tokens=2048`，并通过 `choices[0].message.content` 返回 Unified Diff。显式选择远程模式后，问题、检索片段和重试反馈会发送给配置的服务。请先确认源码可外发，并审阅生成的代码。[本地 HTTP 集成测试](tests/test_model_loopback.py)验证了双轮修复、审批和 HTTP 429 错误处理。未逐家实测商业服务，评测成绩全部来自本地模式。
 
 **仅用于可信项目、可信补丁和可信客户端。** 临时副本、精确路径校验、固定 pytest 入口、环境剥离、Python 审计钩子和超时清理可以减少误操作。它们无法提供虚拟机级的恶意代码隔离，也不限制全部读取、内存和原生代码行为。日志、Diff 和本机任务历史可能包含源码，保存在忽略提交的 `.local/` 下。不要将服务暴露到公网。
 
@@ -67,7 +69,9 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 [![实测评测看板，含版本对比、按轮累计通过率和逐题补丁](docs/assets/evaluation.png)](https://eason20050822.github.io/repopilot-coding-agent/#/eval)
 
-[完整报告与五个失败复盘](docs/SWE_BENCH_REPORT.md) · [逐轮原始数据](backend/benchmark/results.json) · [六组对照记录](backend/benchmark/controls.json)
+把各策略通过的补丁按题号和内容去重后，共有 26 份。依据原项目接口另写的 31 条用例在原代码中有 30 条失败，套用归档补丁后 31 条全部通过。补充验收只复查已有成功记录，不能用来推算新题通过率。
+
+[完整报告与五个失败复盘](docs/SWE_BENCH_REPORT.md) · [逐轮原始数据](backend/benchmark/results.json) · [六组对照记录](backend/benchmark/controls.json) · [补充验收](backend/benchmark/acceptance.json)
 
 ### 复现评测与测试
 
@@ -79,6 +83,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m backend.benchmark.run_swe_eval --check
 python -m backend.benchmark.controls --check
+python -m backend.benchmark.verify_patches --check
 python -m ruff check backend scripts tests
 cd frontend
 npm run typecheck
