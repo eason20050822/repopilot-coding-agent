@@ -119,6 +119,18 @@ def test_trusted_project_does_not_prompt_or_modify_the_source(project, tmp_path,
     assert "total < cap" in (Path(project[1]) / "ledger.py").read_text(encoding="utf-8")
 
 
+def test_local_export_preserves_bom_and_windows_line_endings(project, tmp_path):
+    source = Path(project[1]) / "ledger.py"
+    pristine = b"\xef\xbb\xbfdef fits(total, cap):\r\n    return total < cap\r\n"
+    source.write_bytes(pristine)
+    patch = tmp_path / "windows.patch"
+    assert cli.main([*project, "--patch", str(patch)]) == 0
+    exported = patch.read_bytes()
+    assert b" \xef\xbb\xbfdef fits(total, cap):\r\n" in exported
+    assert b"+    return total <= cap\r\n" in exported
+    assert source.read_bytes() == pristine
+
+
 @pytest.mark.parametrize("input_text", ["", "N\n"])
 def test_rejection_and_eof_fail_closed(project, tmp_path, monkeypatch, input_text, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO(input_text))

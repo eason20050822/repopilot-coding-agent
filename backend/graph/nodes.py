@@ -18,7 +18,7 @@ from backend.engine.local import synthesize
 from backend.engine.remote import ModelFailure, Proposal, complete
 from backend.indexer import RepoIndex
 from backend.sandbox import TestResult, Workspace
-from backend.sandbox.patch import PatchError, apply_diff
+from backend.sandbox.patch import PatchError, Receipt, apply_diff
 
 from .types import Attempt, Event, Node, Report, RunRequest, Status
 
@@ -55,6 +55,7 @@ class Runtime:
     seq: int = 0
     node: Node = "INDEX_REPO"
     number: int = 0
+    provisional: Receipt | None = None
 
     @property
     def limit(self) -> int:
@@ -109,6 +110,8 @@ def reproduce_bug(state: State, rt: Runtime) -> State:
         return {"baseline": result, "status": "clean", "summary": "原始测试已通过，无需修复。"}
     if result.timed_out or result.returncode not in {1, 2} or not result.failed:
         return {"baseline": result, "status": "error", "summary": "基线超时或未能复现有效失败。"}
+    if any("::" not in name and not name.endswith(".py") for name in result.failed):
+        return {"baseline": result, "status": "error", "summary": "无法将收集失败定位到测试文件。"}
     if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v2":
         clue = analyze(result.output, result.failed, [], "v2", files=state["index"].files)
         rt.log("复现线索 · " + clue.query, evidence=clue.query)
@@ -195,16 +198,24 @@ def apply_and_verify(state: State, rt: Runtime) -> State:
         base = state["baseline"]
         attempt.failures = result.failed
         # A formerly green test that vanished or started skipping is also a regression.
-        attempt.regressions = sorted(set(base.passed) - set(result.passed))
         observed = set(result.passed)
+        attempt.regressions = sorted(set(base.passed) - observed)
+        # A collection error names a module, not a test. Require a passing item
+        # from that exact file even if pytest exits zero after a module-level skip.
+        exercised = {name.partition("::")[0] for name in observed if "::" in name}
+        missing = set(base.failed) - observed - exercised
         attempt.passed = (
             result.returncode == 0
             and not result.failed
             and not result.timed_out
             and not attempt.regressions
             and bool(observed)
-            and all(name in observed or "::" not in name for name in base.failed)
+            and not missing
         )
+        if result.returncode == 0 and missing:
+            note = f"验证未覆盖 {len(missing)} 个基线失败项，包括 {min(missing)[:200]}。"
+            rt.log(note, "line")
+            result.output += "\n" + note
         attempt.detail = "pytest timeout" if result.timed_out else result.output[-1400:]
     except (PatchError, SyntaxError, UnicodeError) as exc:
         attempt.detail = f"{type(exc).__name__}: {str(exc)[:400]}"
@@ -222,6 +233,7 @@ def apply_and_verify(state: State, rt: Runtime) -> State:
     )
     update: State = {"attempts": [*state["attempts"][:-1], attempt], "latest": result}
     if attempt.passed:
+        rt.provisional = receipt
         update.update(status="passed", summary="修复后所有测试通过，基线通过项全部保留。")
     elif rt.request.strategy != "RepoPilot-Full":
         update.update(status="failed", summary="单轮策略已完成，验证未通过。")
@@ -255,6 +267,13 @@ def final_report(state: State, rt: Runtime) -> State:
     baseline = state.get("baseline", TestResult(-1, ""))
     context = state.get("context", Context((), 0))
     attempts = state.get("attempts", [])
+    diff = export = ""
+    if state["status"] == "passed" and attempts and attempts[-1].passed:
+        # Keep the original proposal for audit. Local worktrees can contain
+        # CRLF, BOMs or relocated lines that Git requires in the exported hunk.
+        diff = attempts[-1].diff
+        if rt.request.path and rt.provisional is not None:
+            export = rt.provisional.git_diff()
     report = Report(
         status=state["status"],
         summary=state["summary"],
@@ -268,7 +287,8 @@ def final_report(state: State, rt: Runtime) -> State:
         full_tokens=context.full_tokens,
         context_tokens=context.tokens,
         duration_ms=rt.elapsed(),
-        diff=attempts[-1].diff if attempts and attempts[-1].passed else "",
+        diff=diff,
+        export_diff=export if export != diff else "",
     )
     rt.log(report.summary, "result", report=report.model_dump())
     return {"report": report}

@@ -85,3 +85,5 @@ class Report(BaseModel):
     context_tokens: int
     duration_ms: int
     diff: str = ""
+    # Only set when Git needs different context bytes than the reviewed proposal.
+    export_diff: str = Field(default="", exclude_if=lambda value: not value)

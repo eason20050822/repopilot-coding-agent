@@ -28,6 +28,7 @@ class Control:
     waiting: int | None = None
     accepted: bool | None = None
     stopped: bool = False
+    sealed: bool = False
     seq: int = 0
 
 
@@ -65,6 +66,8 @@ class Service:
 
         def emit(event: Event) -> None:
             with ctl.changed:
+                if event.node == "FINAL_REPORT":
+                    ctl.sealed = True
                 if event.kind == "approval":
                     ctl.waiting, ctl.accepted = event.attempt, None
                 self.history.record(uid, event)
@@ -100,10 +103,14 @@ class Service:
             )
         except Exception as exc:
             # No repr of credentials, remote response, paths or tracebacks in API errors.
+            with ctl.changed:
+                ctl.sealed = True
             log.error("Run %s failed with %s", uid, type(exc).__name__)
             message = f"{type(exc).__name__} · 运行中断，请检查项目结构及沙箱限制。"
+            if ctl.stopped:
+                message = "任务已取消。"
             report = Report(
-                status="error",
+                status="cancelled" if ctl.stopped else "error",
                 summary=message,
                 engine=request.engine,
                 runner=request.runner,
@@ -137,7 +144,7 @@ class Service:
         if ctl is None:
             return False
         with ctl.changed:
-            if ctl.stopped or ctl.waiting != attempt or ctl.accepted is not None:
+            if ctl.sealed or ctl.stopped or ctl.waiting != attempt or ctl.accepted is not None:
                 return False
             ctl.accepted = approved
             ctl.changed.notify_all()
@@ -149,6 +156,8 @@ class Service:
         if ctl is None:
             return False
         with ctl.changed:
+            if ctl.sealed or ctl.stopped:
+                return False
             ctl.stopped = True
             ctl.changed.notify_all()
         return True

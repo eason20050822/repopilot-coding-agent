@@ -98,7 +98,7 @@ class Results:
             self.record(report)
 
     def pytest_collectreport(self, report: pytest.CollectReport) -> None:
-        if report.failed:
+        if report.failed or report.skipped:
             self.record(report)
 
 

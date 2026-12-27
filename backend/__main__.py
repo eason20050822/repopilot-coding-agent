@@ -170,11 +170,12 @@ def run(args: argparse.Namespace) -> int:
         key,
     )
     if target and report.status == "passed" and report.diff:
-        if key and key in report.diff:
+        exported = report.export_diff or report.diff
+        if key and (key in report.diff or key in exported):
             display("补丁含有本机凭据，已阻止导出。")
             return 4
         with target.open("x", encoding="utf-8", newline="\n") as stream:
-            stream.write(report.diff)
+            stream.write(exported)
         display("补丁已导出，原项目未修改。")
     return _EXIT[report.status]
 

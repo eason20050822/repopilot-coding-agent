@@ -159,8 +159,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def events(
         uid: str,
         request: Request,
-        after: Annotated[int, Query(ge=0)] = 0,
-        last_event_id: Annotated[int | None, Header(ge=0)] = None,
+        after: Annotated[int, Query(ge=0, le=2**63 - 1)] = 0,
+        last_event_id: Annotated[int | None, Header(ge=0, le=2**63 - 1)] = None,
     ):
         history = app.state.service.history
         if not await asyncio.to_thread(history.get, uid):

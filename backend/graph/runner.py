@@ -36,6 +36,18 @@ def _invoke(state: State, *, name: Node, rt: Runtime) -> State:
     if name != "FINAL_REPORT" and rt.cancelled():
         return {"status": "cancelled", "summary": "任务已取消。"}
     rt.log(name, "enter")
+    if name == "FINAL_REPORT" and rt.cancelled():
+        # The service seals cancellation on this enter event, under the same
+        # lock as cancel(). A passing verification is provisional until then.
+        state = {**state, "status": "cancelled", "summary": "任务已取消。"}
+        if rt.provisional is not None:
+            rt.provisional.rollback()
+            rt.provisional = None
+            previous = state["attempts"]
+            last = previous[-1].model_copy(update={"passed": False, "rolled_back": True})
+            state["attempts"] = [*previous[:-1], last]
+            state["summary"] = "任务已取消，已回滚验证中的补丁。"
+            rt.log(state["summary"], rolled_back=True, regressions=last.regressions)
     return STEPS[name][0](state, rt)
 
 

@@ -324,6 +324,8 @@ def test_unknown_runs_and_invalid_cursors(api):
     assert api.post(url + "/decision", json={"attempt": 1, "approved": True}).status_code == 409
     assert api.post(url + "/cancel").status_code == 409
     assert api.get(url + "/events?after=-1").status_code == 422
+    assert api.get(url + f"/events?after={2**63}").status_code == 422
+    assert api.get(url + "/events", headers={"Last-Event-ID": str(2**63)}).status_code == 422
     assert api.get(url + "/events", headers={"Last-Event-ID": "abc"}).status_code == 422
     assert api.get("/api/runs?limit=0").status_code == 422
 

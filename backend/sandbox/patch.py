@@ -14,6 +14,7 @@ import re
 import stat
 import tempfile
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path
 from threading import RLock
 
@@ -95,7 +96,11 @@ def make_diff(path: str, before: str, after: str) -> str:
         fromfile=f"a/{path}",
         tofile=f"b/{path}",
     )
-    return "".join(line if line.endswith("\n") else f"{line}\n{_NO_EOL}\n" for line in lines)
+    return "".join(_terminated(line) for line in lines)
+
+
+def _terminated(line: str) -> str:
+    return line if line.endswith("\n") else f"{line}\n{_NO_EOL}\n"
 
 
 @dataclass(frozen=True)
@@ -178,7 +183,27 @@ def _parse(diff: str) -> dict[str, list[_Hunk]]:
     return files
 
 
-def _rewrite(data: bytes, hunks: list[_Hunk]) -> bytes:
+@dataclass(frozen=True)
+class _Window:
+    """Zero-based, half-open ranges with three extra context lines on either side."""
+
+    old_start: int
+    old_end: int
+    new_start: int
+    new_end: int
+
+    def relocate(self, header: str) -> str:
+        """Translate difflib's two window-relative line numbers to file coordinates."""
+
+        def shift(match: re.Match[str]) -> str:
+            sign, number = match.groups()
+            offset = self.old_start if sign == "-" else self.new_start
+            return f"{sign}{int(number) + offset}"
+
+        return re.sub(r"([-+])(\d+)", shift, header)
+
+
+def _rewrite(path: str, data: bytes, hunks: list[_Hunk]) -> _Edit:
     source = data.decode("utf-8-sig")
     normalized = source.replace("\r\n", "\n")
     if "\0" in source or "\r" in normalized:
@@ -188,6 +213,7 @@ def _rewrite(data: bytes, hunks: list[_Hunk]) -> bytes:
     haystack = "\n" + normalized + "\0"
     eol = "\r\n" if "\r\n" in source else "\n"
     result: list[str] = []
+    windows: list[_Window] = []
     cursor = last_start = 0
     unchanged = False
     for hunk in hunks:
@@ -205,6 +231,7 @@ def _rewrite(data: bytes, hunks: list[_Hunk]) -> bytes:
         unchanged |= any(s.strip() for s in original[cursor:index])
         result.extend(original[cursor:index])
         cursor, last_start = index, hunk.start
+        old_start, new_start = max(0, index - 3), max(0, len(result) - 3)
         for op, text in hunk.body:
             if op == "+":
                 result.append(text.replace("\n", eol))
@@ -215,6 +242,10 @@ def _rewrite(data: bytes, hunks: list[_Hunk]) -> bytes:
                     result.append(original[cursor])
                     unchanged |= bool(original[cursor].strip())
                 cursor += 1
+        if windows and windows[-1].old_end >= old_start:
+            previous = windows.pop()
+            old_start, new_start = previous.old_start, previous.new_start
+        windows.append(_Window(old_start, cursor + 3, new_start, len(result) + 3))
     if not unchanged and not any(s.strip() for s in original[cursor:]):
         raise PatchError("Whole-file replacement is forbidden")
     result.extend(original[cursor:])
@@ -225,7 +256,7 @@ def _rewrite(data: bytes, hunks: list[_Hunk]) -> bytes:
         output = codecs.BOM_UTF8 + output
     if len(output) > _MAX_SOURCE or output == data:
         raise PatchError("Patched file is too large or unchanged")
-    return output
+    return _Edit(path, data, output, tuple(windows))
 
 
 @dataclass(frozen=True)
@@ -233,9 +264,24 @@ class _Edit:
     path: str
     before: bytes
     after: bytes
+    windows: tuple[_Window, ...] = ()
 
     def reverse(self) -> _Edit:
         return _Edit(self.path, self.after, self.before)
+
+    def git_diff(self) -> str:
+        # Diff only verified regions. On long repeated files a whole-file
+        # SequenceMatcher can turn a one-line edit into thousands of deletions.
+        old = _lines(self.before.decode("utf-8"))
+        new = _lines(self.after.decode("utf-8"))
+        body = [f"--- a/{self.path}\n+++ b/{self.path}\n"]
+        for window in self.windows:
+            lines = difflib.unified_diff(
+                old[window.old_start : window.old_end], new[window.new_start : window.new_end]
+            )
+            for line in islice(lines, 2, None):  # one file header across all windows
+                body.append(window.relocate(line) if line.startswith("@@") else _terminated(line))
+        return "".join(body)
 
 
 def _check_snapshot(root: Path, edit: _Edit) -> Path:
@@ -293,6 +339,15 @@ class Receipt:
     def paths(self) -> list[str]:
         return [edit.path for edit in self._edits]
 
+    def git_diff(self) -> str:
+        """Render the applied changes against the exact original worktree bytes.
+
+        Recompute hunk offsets after relocation. Unlike the normalized proposal,
+        Git's context must include any UTF-8 BOM, CRLF and missing final newline.
+        Write the result as UTF-8 with newline translation disabled.
+        """
+        return "".join(edit.git_diff() for edit in self._edits)
+
     def rollback(self) -> None:
         with _LOCK:
             if not self._undone:
@@ -311,7 +366,7 @@ def apply_diff(root: Path, diff: str) -> Receipt:
             edits = []
             for path, hunks in _parse(diff).items():
                 before = _target(root, path).read_bytes()
-                edits.append(_Edit(path, before, _rewrite(before, hunks)))
+                edits.append(_rewrite(path, before, hunks))
             receipt = Receipt(root, tuple(edits))
             _commit(root, receipt._edits)
             return receipt
