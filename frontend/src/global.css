@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme:dark; --bg:#0b0f16; --panel:#101620; --well:#0d121b; --line:#253040;
+  --accent:#51dec1; --text:#e1e8f0; --muted:#94a4b8; --warn:#efb957; --bad:#ff7886;
+  --blue:#7dafff; --mono:'IBM Plex Mono',Consolas,'Microsoft YaHei UI',monospace;
+  --shade:#17202c; --mint:#102e2c;
+  font:14px/1.6 'Manrope Variable','Microsoft YaHei UI','PingFang SC',sans-serif;
+  background:var(--bg); color:var(--text); font-synthesis: weight;
+  -webkit-font-smoothing:antialiased;
+}
+* { scrollbar-color:#354253 transparent; scrollbar-width:thin }
+code, pre {font-family:var(--mono)}
+button,select,a {transition:background-color .14s, color .14s,border-color .14s}
+button:disabled,select:disabled {cursor:default;opacity:.5}
+:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+svg {flex-shrink:0}
+.rp-container{max-width:1616px;margin:auto;width:100%;padding-inline:clamp(16px,2.2vw,34px)}
+.rp-topbar{border-bottom:1px solid var(--line);background:#0e141d}
+.rp-top-inner,.rp-brand,.rp-top-inner nav,.rp-top-inner nav a,.rp-top-tools,.rp-mode,.rp-icon,
+.rp-primary,.rp-secondary,.rp-seg,.rp-approval,.rp-approval span,.rp-dialog header,.rp-option,
+.rp-connect h3,.rp-search,.rp-alert,.rp-outlink {display:flex;align-items:center}
+.rp-top-inner{height:68px;gap:clamp(20px,3.6vw,66px)}
+.rp-brand{gap:9px;letter-spacing:-.7px}
+.rp-brand b{font-size:21px;font-weight:800;color:#f5f8fb}
+.rp-brand span{font-size:11px;padding:1px 6px;color:var(--accent);border-radius:4px;background:#143231;letter-spacing:.2px;font-weight:700}
+.rp-top-inner nav{gap:clamp(12px,1.6vw,30px);height:100%}
+.rp-top-inner nav a{position:relative;height:100%;gap:8px;font-weight:550;color:var(--muted);font-size:14px;white-space:nowrap;padding-inline:3px}
+.rp-top-inner nav a:is(:hover,[aria-current]){color:var(--accent)}
+.rp-top-inner nav a[aria-current]::after{content:'';height:2px;background:var(--accent);position:absolute;bottom:-1px;inset-inline:0}
+.rp-top-tools{gap:7px;margin-left:auto}
+.rp-mode{gap:8px;border-radius:6px;font-size:12px;color:var(--muted);background:var(--shade);border:1px solid #2d3948;padding:6px 10px;white-space:nowrap}
+.rp-mode svg:first-child{color:var(--accent)}
+.rp-mode:hover{color:var(--text)}
+.rp-icon{justify-content:center;color:var(--muted);border-radius:5px;height:29px;width:29px;flex-shrink:0}
+.rp-icon:not(:disabled):hover{color:var(--text);background:#1d2939}
+.rp-main{padding-top:23px;padding-bottom:25px}
+.rp-primary,.rp-secondary{height:36px;border-radius:6px;justify-content:center;gap:7px;font-size:13px;font-weight:650;padding-inline:16px;white-space:nowrap}
+.rp-primary{background:var(--accent);color:#062922}
+.rp-primary:not(:disabled):hover{background:#82edd7}
+.rp-secondary{border:1px solid #354156;background:var(--shade)}
+.rp-secondary:hover{border-color:var(--muted)}
+.rp-seg{padding:2px;gap:2px;background:#0b1018;border-radius:6px;border:1px solid var(--line)}
+.rp-seg button{padding:4px 9px;font-size:12px;line-height:18px;color:var(--muted);border-radius:4px;white-space:nowrap}
+.rp-seg button:hover,.rp-seg button[aria-pressed=true]{color:var(--text);background:#202c3c}
+.rp-alert{color:var(--bad);gap:10px;padding:12px;margin-bottom:12px;background:#291b23;border-radius:6px;overflow-wrap:anywhere}
+.rp-alert button{margin-left:auto;text-decoration:underline}
+.rp-loading,.rp-hint{color:var(--muted);padding:16px}
+.rp-green{color:var(--accent)}.rp-red{color:var(--bad)}.rp-dim{color:var(--muted)}.rp-amber{color:var(--warn)}
+.rp-dialog{width:min(550px,95vw);margin:auto;background:var(--panel);color:var(--text);border:1px solid #354256;border-radius:13px;box-shadow:0 20px 80px #0006}
+.rp-dialog::backdrop{background:#03070cca;backdrop-filter:blur(3px)}
+.rp-dialog header{padding:15px 20px;border-bottom:1px solid var(--line);justify-content:space-between}
+.rp-dialog h2{font-size:16px;font-weight:650}
+.rp-dialog-content,.rp-custom,.rp-connect {display:grid;gap:13px;min-width:0}
+.rp-dialog-content{padding:20px;grid-template-columns:minmax(0,1fr)}
+.rp-dialog p{color:var(--muted);font-size:13px}
+.rp-search,.rp-custom input,.rp-custom textarea{background:var(--well);border-radius:6px;border:1px solid var(--line);gap:10px;padding:9px 12px;font-size:14px;width:100%}
+.rp-search input{outline:none;background:transparent;flex:1;min-width:0}
+.rp-search:focus-within{border-color:var(--accent)}
+.rp-case-list{max-height:min(55vh,500px);overflow:auto}
+.rp-case-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 9px;border-radius:5px;color:var(--muted)}
+.rp-case-list strong{font-size:13px;font-weight:500;color:var(--text);overflow-wrap:anywhere}
+.rp-case-list span{font:12px var(--mono)}
+.rp-case-list small{font-size:11px;white-space:nowrap;margin-left:auto}
+.rp-case-list button:hover,.rp-option:hover{background:var(--shade)}
+.rp-case-list button[aria-pressed=true],.rp-option[aria-pressed=true]{color:var(--accent);background:var(--mint)}
+.rp-option{padding:15px;gap:12px;border:1px solid var(--line);border-radius:8px;text-align:left}
+.rp-option small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.rp-option span{flex:1}
+.rp-connect{border-top:1px solid var(--line);padding-top:16px}
+.rp-connect h3,.rp-outlink{gap:8px;font-weight:600}.rp-outlink{color:var(--accent)}
+@media(max-width:1030px){.rp-brand span{display:none}.rp-top-inner{gap:20px}.rp-top-inner nav a{font-size:13px}.rp-top-tools{gap:3px}}
+@media(max-width:860px){
+  .rp-top-inner{flex-wrap:wrap;gap:0;justify-content:space-between;height:auto;padding-top:12px}
+  .rp-top-inner nav{order:3;width:100%;height:46px;justify-content:space-between;margin-top:4px;gap:4px}
+  .rp-top-inner nav a{flex:1;justify-content:center}.rp-main{padding-top:15px}
+}
+@media(max-width:520px){
+  .rp-container{padding-inline:12px}.rp-brand{gap:6px}.rp-brand b{font-size:18px}.rp-brand img{width:27px}
+  .rp-top-inner nav a{font-size:12px;padding:0;gap:4px}.rp-top-inner nav svg{width:14px}
+  .rp-top-tools{gap:1px}.rp-mode{padding:5px 7px;gap:4px}.rp-top-tools a{display:none}
+  .rp-dialog-content{padding:14px}.rp-case-list button{gap:7px;padding-inline:4px}.rp-case-list small{font-size:10px}
+  .rp-history small{white-space:normal}.rp-primary{padding-inline:12px}
+}
+@media(max-width:380px){.rp-top-inner nav a svg{display:none}.rp-mode svg:first-child{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

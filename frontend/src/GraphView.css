@@ -1,0 +1,218 @@
+.rpgraph {
+  --edge-rest: #55677e;
+  --edge-import: var(--blue);
+  --edge-active: var(--accent);
+  width: 100%;
+  max-width: 1560px;
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--text);
+  container-type: inline-size;
+}
+.rpgraph button { cursor: pointer; text-align: left; color: inherit; }
+.rpgraph button:disabled { cursor: default; }
+.rpgraph :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rpgraph svg { flex-shrink: 0; }
+.rpgraph-header, .rpgraph-metrics, .rpgraph-tools, .rpgraph-find,
+.rpgraph-tools label, .rpgraph-tools button, .rpgraph-module button, .rpgraph-foot,
+.rpgraph-legend, .rpgraph-zoom, .rpgraph-kind, .rpgraph-kind span, .rpgraph-refs h4,
+.rpgraph-refs button, .rpgraph-empty { display: flex; align-items: center; }
+.rpgraph-header, .rpgraph-foot { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.rpgraph-header { margin: 2px 0 20px; }
+.rpgraph-header h2 { font-weight: 650; font-size: 22px; line-height: 1.45; }
+.rpgraph-header p, .rpgraph-notes, .rpgraph-empty { font-size: 13px; color: var(--muted); }
+.rpgraph-header p { margin-top: 5px; overflow-wrap: anywhere; }
+.rpgraph-metrics { flex-wrap: wrap; gap: 14px 24px; color: var(--muted); font-size: 12px; }
+.rpgraph-metrics b { color: var(--text); font: 500 17px var(--mono); margin-right: 7px; }
+.rpgraph-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(260px, 23%, 338px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.rpgraph-main { min-width: 0; }
+.rpgraph-tools { gap: 12px 20px; padding: 13px 16px; flex-wrap: wrap; }
+.rpgraph-find {
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  height: 34px;
+  width: min(300px, 46%);
+  position: relative;
+  padding: 0 9px;
+  gap: 9px;
+  margin-right: auto;
+  color: var(--muted);
+}
+.rpgraph-find:focus-within { border-color: var(--accent); }
+.rpgraph-find input {
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+}
+.rpgraph-find input::placeholder { color: var(--muted); }
+.rpgraph-options {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  left: -1px;
+  width: min(440px, 100cqw - 34px);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #0004;
+  padding: 4px;
+  background: var(--panel);
+  max-height: 310px;
+  overflow: auto;
+}
+.rpgraph-options button, .rpgraph-options p {
+  font: 12px/1.6 var(--mono);
+  width: 100%;
+  padding: 8px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.rpgraph-options button:first-child, .rpgraph-options button:hover,
+.rpgraph-refs button:hover { color: var(--text); background: #1c2837; }
+.rpgraph-tools label, .rpgraph-jump { gap: 7px; cursor: pointer; font-size: 13px; }
+.rpgraph-tools input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; }
+.rpgraph-tools .rpgraph-jump { color: var(--warn); border-radius: 4px; padding: 6px; }
+.rpgraph-jump:hover { background: #efb95716; }
+.rpgraph-viewport {
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  height: clamp(448px, 58vh, 620px);
+  background: radial-gradient(circle, #253040a6 0.9px, transparent 1.1px) 0 0 / 20px 20px var(--well);
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+  cursor: grab;
+  display: grid;
+}
+.rpgraph-viewport:active { cursor: grabbing; }
+.rpgraph-space { margin: auto; overflow: clip; }
+.rpgraph-map { position: relative; transform-origin: 0 0; user-select: none; }
+.rpgraph-module {
+  position: absolute;
+  background: var(--panel);
+  border-radius: 8px;
+  outline: 1px solid #334459;
+  box-shadow: 0 6px 14px #0002;
+  overflow: hidden;
+}
+.rpgraph-module button {
+  gap: 9px;
+  width: 100%;
+  padding-right: 10px;
+  font: 12px var(--mono);
+  border-bottom: 1px solid #2530409c;
+}
+.rpgraph-module button:last-child { border-bottom: 0; }
+.rpgraph-module .rpgraph-file { background: #1a2533; font-size: 13px; font-weight: 500; }
+.rpgraph-module button > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rpgraph-module button small { margin-left: auto; color: var(--muted); font-size: 11px; }
+.rpgraph-module button svg, .rpgraph-kind svg, .rpgraph-options svg { color: var(--blue); }
+.rpgraph-module .rpgraph-file svg { color: #aebdd1; }
+.rpgraph svg.rpgraph-class { color: #c9a8ff; }
+.rpgraph-module button:hover, .rpgraph-module button[data-related="true"] { background: #192635; }
+.rpgraph-module button[aria-pressed="true"] {
+  background: #153532;
+  color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+.rpgraph-module button[data-agent="true"] {
+  color: var(--warn);
+  background: #332b20;
+  box-shadow: inset 3px 0 var(--warn);
+}
+.rpgraph-module button[data-agent="true"] svg:last-child, .rpgraph-kind span svg {
+  margin-left: auto;
+  color: var(--warn);
+}
+.rpgraph-foot { padding: 9px 14px; }
+.rpgraph-legend { flex-wrap: wrap; gap: 14px; }
+.rpgraph-legend span { color: var(--muted); font-size: 12px; }
+.rpgraph-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2px solid var(--edge-rest);
+}
+.rpgraph-legend span:nth-child(2)::before { border-top: 2px dashed var(--blue); }
+.rpgraph-legend span:last-child::before { border-color: var(--accent); }
+.rpgraph-zoom { gap: 3px; margin-left: auto; color: var(--muted); }
+.rpgraph-zoom button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; }
+.rpgraph-zoom button:hover { color: var(--text); background: var(--line); }
+.rpgraph-zoom button:disabled { opacity: .35; }
+.rpgraph-zoom output { width: 48px; color: var(--text); text-align: center; font: 12px var(--mono); }
+.rpgraph-inspector {
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  max-height: calc(clamp(448px, 58vh, 620px) + 110px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.rpgraph-info { padding: 19px 18px; }
+.rpgraph-kind, .rpgraph-kind span, .rpgraph-refs h4 { gap: 7px; color: var(--muted); font-size: 13px; }
+.rpgraph-kind span { color: var(--warn); margin-left: auto; font-size: 12px; }
+.rpgraph-info h3 { font: 500 16px/1.5 var(--mono); margin: 14px 0 5px; }
+.rpgraph-info .rpgraph-path { font: 12px/1.6 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.rpgraph-path:enabled:hover { color: var(--blue); text-decoration: underline; }
+.rpgraph-info .rpgraph-owner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 12px;
+}
+.rpgraph-owner:hover { color: var(--text); }
+.rpgraph-info pre {
+  white-space: pre-wrap;
+  padding: 10px 12px;
+  margin-top: 14px;
+  color: #aec9ed;
+  background: var(--well);
+  border-radius: 5px;
+  font: 12px/1.75 var(--mono);
+}
+.rpgraph-refs { border-top: 1px solid var(--line); padding: 12px 0; }
+.rpgraph-refs h4 { color: var(--text); margin: 3px 18px 8px; font-weight: 550; }
+.rpgraph-refs h4 svg { color: var(--accent); }
+.rpgraph-refs h4 span { margin-left: auto; font: 13px var(--mono); color: var(--muted); }
+.rpgraph-refs p { padding: 5px 18px; font-size: 12px; color: var(--muted); }
+.rpgraph-refs button { padding: 8px 18px; font: 12px/1.5 var(--mono); width: 100%; gap: 10px; }
+.rpgraph-refs button span { min-width: 0; }
+.rpgraph-refs button small { display: block; font-size: 11px; margin-top: 3px; color: var(--muted); }
+.rpgraph-refs button svg { margin-left: auto; color: var(--muted); }
+.rpgraph-notes { margin-top: 12px; font-size: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+.rpgraph-notes p { color: var(--warn); }
+.rpgraph-notes summary { cursor: pointer; }
+.rpgraph-empty { justify-content: center; padding: 120px 15px; gap: 12px; }
+@container (max-width: 955px) {
+  .rpgraph-shell { grid-template-columns: minmax(0, 1fr); }
+  .rpgraph-inspector { border-left: 0; border-top: 1px solid var(--line); max-height: none; }
+  .rpgraph-viewport { height: clamp(410px, 53vh, 530px); }
+}
+@container (max-width: 560px) {
+  .rpgraph-header { margin-bottom: 12px; }
+  .rpgraph-header h2 { font-size: 19px; }
+  .rpgraph-metrics { gap: 10px; }
+  .rpgraph-metrics b { font-size: 14px; margin-right: 4px; }
+  .rpgraph-tools { padding: 10px 12px; gap: 7px 14px; justify-content: space-between; }
+  .rpgraph-find { width: 100%; }
+  .rpgraph-find input { font-size: 16px; }
+  .rpgraph-find input::placeholder { font-size: 13px; }
+  .rpgraph-viewport { height: clamp(340px, 50vh, 500px); }
+  .rpgraph-zoom { gap: 7px; }
+  .rpgraph-zoom button { width: 36px; height: 34px; }
+  .rpgraph-foot { gap: 4px; padding: 10px; }
+}
