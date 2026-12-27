@@ -7,6 +7,7 @@ from pathlib import Path
 
 from backend.graph.types import STRATEGIES
 
+from .localization import table as location_table
 from .metrics import summarize
 
 ARMS = {
@@ -104,7 +105,9 @@ def paired(result: dict) -> list[str]:
     return lines
 
 
-def render(result: dict, *, controls_path: Path | None = None) -> str:
+def render(
+    result: dict, *, controls_path: Path | None = None, locations: dict | None = None
+) -> str:
     n = len(result["cases"])
     lines = [
         "# RepoPilot 微型 SWE-bench 评测",
@@ -132,7 +135,14 @@ def render(result: dict, *, controls_path: Path | None = None) -> str:
                 f"{m['avg_attempts']:.2f}|{m['syntax_rate']:.2f}%|{m['token_saving']:.2f}%|"
             )
     lines.extend(paired(result))
-    lines.extend(control_table(result, controls_path or Path(__file__).with_name("controls.json")))
+    controls_path = (controls_path or Path(__file__).with_name("controls.json")).resolve()
+    lines.extend(control_table(result, controls_path))
+    if locations is None:
+        path = controls_path.parents[2] / "frontend/public/data/localization.json"
+        if path.is_file():
+            locations = json.loads(path.read_bytes())
+    if locations and locations["versions"].keys() == result["versions"].keys():
+        lines.extend(location_table(result, locations))
     lines.extend(
         [
             "",

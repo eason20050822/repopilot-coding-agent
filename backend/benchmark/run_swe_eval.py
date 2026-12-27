@@ -20,6 +20,7 @@ from backend.graph.runner import run_repair
 from backend.graph.types import STRATEGIES, Attempt, Event, Report, RunRequest
 
 from .catalog import REPOS, catalog
+from .localization import score
 from .metrics import summarize
 from .report import render
 
@@ -142,10 +143,17 @@ def write(path: Path, payload: str) -> None:
 def save(result: dict, replays: dict, output: Path) -> None:
     public = output / "frontend/public/data"
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
-    report = render(result, controls_path=output / "backend/benchmark/controls.json")
+    locations = score(result, replays)
+    report = render(
+        result, controls_path=output / "backend/benchmark/controls.json", locations=locations
+    )
     write(output / "backend/benchmark/results.json", payload)
     write(output / "docs/SWE_BENCH_REPORT.md", report)
     write(public / "results.json", json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    write(
+        public / "localization.json",
+        json.dumps(locations, ensure_ascii=False, separators=(",", ":")),
+    )
     write(public / "cases.json", json.dumps(result["cases"], ensure_ascii=False, indent=2))
     for case in result["cases"]:
         traces = replays[case["id"]]
@@ -244,8 +252,16 @@ def main() -> None:
         path = reference_dir(args.output) / "results.json"
         print(f"Read-only comparison against {path}", flush=True)
         reference = json.loads(path.read_bytes())
-        result, _ = evaluate(versions, args.workers)
+        result, replays = evaluate(versions, args.workers)
         check(result, reference, versions=versions)
+        locations = path.with_name("localization.json")
+        if not locations.is_file():
+            locations = (args.output or PROJECT) / "frontend/public/data/localization.json"
+        recorded = json.loads(locations.read_bytes())
+        recorded["versions"] = {v: recorded["versions"][v] for v in versions}
+        if score(result, replays) != recorded:
+            raise RuntimeError("Recorded localization rankings changed")
+        print("All recorded localization rankings match.")
         return
     if args.output is None:
         # Single-version experiments must never replace a published comparison.
