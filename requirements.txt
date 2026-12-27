@@ -7,5 +7,7 @@ jsonschema>=4.20,<5
 httpx>=0.28,<1
 python-dotenv>=1.0,<2
 pytest>=8.3,<10
+iniconfig>=2,<3
+tomli>=2,<3 ; python_version < "3.11"
 # FastAPI on Python 3.10 still imports the pre-1.46 logs API.
 opentelemetry-api>=1.44,<1.46 ; python_version < "3.11"

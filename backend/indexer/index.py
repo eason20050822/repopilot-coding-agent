@@ -9,6 +9,8 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from backend.sandbox.collection import test_file_patterns
+
 from .analysis import Edge, IndexLimitError, Module, Symbol, link
 from .ranking import rank
 
@@ -104,6 +106,12 @@ class RepoIndex:
     imports: list[Edge] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     _references: list[tuple[str, dict]] = field(default_factory=list, repr=False)
+    _project_tests: set[str] = field(default_factory=set, repr=False)
+
+    @property
+    def candidate_files(self) -> dict[str, str]:
+        """Keep custom test suites visible in the graph and out of patch generation."""
+        return {k: v for k, v in self.files.items() if k not in self._project_tests}
 
     @classmethod
     def build(cls, root: Path, *, version: str = "v2") -> RepoIndex:
@@ -113,10 +121,13 @@ class RepoIndex:
         if not root.is_dir() or _linked(root):
             raise ValueError("Expected a repository directory, not a link")
         index = cls()
+        patterns = test_file_patterns(root)
         modules = []
         remaining = _MAX_TOTAL_NODES
         for path, text in _sources(root.resolve(strict=True), index.warnings):
             index.files[path] = text
+            if any(Path(path).match(pattern) for pattern in patterns):
+                index._project_tests.add(path)
             try:
                 module = Module(
                     path, text, version=version, node_limit=min(_MAX_MODULE_NODES, remaining)

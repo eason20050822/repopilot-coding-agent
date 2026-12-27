@@ -18,6 +18,8 @@ from itertools import islice
 from pathlib import Path
 from threading import RLock
 
+from .collection import test_file_patterns
+
 _MAX_SOURCE = 1 << 20
 _MAX_PATCH = 256 << 10
 _MAX_FILES, _MAX_HUNKS = 16, 128
@@ -364,7 +366,13 @@ def apply_diff(root: Path, diff: str) -> Receipt:
                 raise PatchError("Workspace must not be a link")
             root = root.resolve(strict=True)
             edits = []
+            try:
+                patterns = test_file_patterns(root)
+            except ValueError as exc:
+                raise PatchError(str(exc)) from exc
             for path, hunks in _parse(diff).items():
+                if any(Path(path).match(pattern) for pattern in patterns):
+                    raise PatchError(f"Project test files are read-only: {path}")
                 before = _target(root, path).read_bytes()
                 edits.append(_rewrite(path, before, hunks))
             receipt = Receipt(root, tuple(edits))

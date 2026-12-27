@@ -35,7 +35,22 @@ def _invoke(state: State, *, name: Node, rt: Runtime) -> State:
         rt.number = len(state.get("attempts", [])) + 1
     if name != "FINAL_REPORT" and rt.cancelled():
         return {"status": "cancelled", "summary": "任务已取消。"}
-    rt.log(name, "enter")
+    if name == "INDEX_REPO":
+        # A second client may join at an approval before a final report exists.
+        # Persist only the public execution choices, never the path or credentials.
+        rt.log(
+            name,
+            "enter",
+            execution={
+                "runner": rt.runner,
+                "engine": rt.engine,
+                "version": rt.request.version,
+                "strategy": rt.request.strategy,
+                "hitl": rt.request.hitl,
+            },
+        )
+    else:
+        rt.log(name, "enter")
     if name == "FINAL_REPORT" and rt.cancelled():
         # The service seals cancellation on this enter event, under the same
         # lock as cancel(). A passing verification is provisional until then.

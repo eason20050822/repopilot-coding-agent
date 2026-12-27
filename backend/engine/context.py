@@ -87,7 +87,7 @@ def select_context(
     visited: tuple[str, ...] = (),
     focus: str = "",
 ) -> Context:
-    files = {k: v for k, v in index.files.items() if production(k)}
+    files = {k: v for k, v in index.candidate_files.items() if production(k)}
     full = estimate_tokens("\n".join(f"# {k}:1\n{v}" for k, v in files.items()))
     if not files:
         return Context((), full)

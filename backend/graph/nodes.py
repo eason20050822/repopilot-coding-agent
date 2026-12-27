@@ -113,7 +113,7 @@ def reproduce_bug(state: State, rt: Runtime) -> State:
     if any("::" not in name and not name.endswith(".py") for name in result.failed):
         return {"baseline": result, "status": "error", "summary": "无法将收集失败定位到测试文件。"}
     if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v2":
-        clue = analyze(result.output, result.failed, [], "v2", files=state["index"].files)
+        clue = analyze(result.output, result.failed, [], "v2", files=state["index"].candidate_files)
         rt.log("复现线索 · " + clue.query, evidence=clue.query)
         return {"baseline": result, "evidence": clue.query}
     return {"baseline": result}
@@ -247,7 +247,7 @@ def self_heal_reflect(state: State, rt: Runtime) -> State:
         last.failures,
         last.regressions,
         rt.request.version,
-        files=state["index"].files,
+        files=state["index"].candidate_files,
     )
     if rt.request.version == "v2" and not last.rolled_back:
         ev = type(ev)(ev.query, "补丁未应用，原始快照未变。" + last.detail[-180:])
@@ -274,9 +274,12 @@ def final_report(state: State, rt: Runtime) -> State:
         diff = attempts[-1].diff
         if rt.request.path and rt.provisional is not None:
             export = rt.provisional.git_diff()
+    summary = state["summary"]
+    if rt.request.path and state["status"] in {"clean", "passed"}:
+        summary = "沙箱收集的测试已通过，请在项目原有 CI 中复验。"
     report = Report(
         status=state["status"],
-        summary=state["summary"],
+        summary=summary,
         strategy=rt.request.strategy,
         version=rt.request.version,
         runner=rt.runner,

@@ -16,6 +16,8 @@ from contextlib import suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from .collection import collection_settings
+
 _LOG_LIMIT = 64 * 1024
 
 
@@ -110,8 +112,14 @@ def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | Non
     scratch = root / ".pytest-scratch"
     scratch.mkdir(exist_ok=True)
     report = root.parent / "nodes.jsonl"
-    # Prevent addopts, testpaths or plugin imports supplied by project configs.
-    (root.parent / "pytest.ini").write_text("[pytest]\n", encoding="utf-8")
+    # Rebuild just the three validated naming rules. Never load a project's
+    # addopts, testpaths, pythonpath or plugin configuration into the worker.
+    try:
+        rules = collection_settings(root)
+    except ValueError as exc:
+        return TestResult(4, f"[sandbox] {exc}\n")
+    config = "[pytest]\n" + "".join(f"{k} = {' '.join(v)}\n" for k, v in rules.items())
+    (root.parent / "pytest.ini").write_text(config, encoding="utf-8")
     worker = Path(__file__).with_name("_worker.py").resolve()
     command = [sys.executable, "-I", "-B", "-u", "-X", "utf8", str(worker)]
     start = time.monotonic()

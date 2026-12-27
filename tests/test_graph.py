@@ -13,11 +13,13 @@ from pydantic import ValidationError
 
 from backend.benchmark.catalog import lookup
 from backend.config import Settings
+from backend.engine.context import select_context
 from backend.engine.remote import ModelFailure, Proposal, complete
 from backend.graph import nodes
 from backend.graph.runner import run_repair
 from backend.graph.types import Event, Report, RunRequest
-from backend.sandbox.patch import make_diff
+from backend.indexer import RepoIndex
+from backend.sandbox.patch import PatchError, apply_diff, make_diff
 
 ORIGINAL = "def available(n):\n    return n < 4\n"
 ACCEPTANCE = """from cinema import available
@@ -53,6 +55,30 @@ def steps(events: list[Event]) -> list[str]:
     return [e.node for e in events if e.kind == "enter"]
 
 
+def test_custom_suite_prevents_false_success_and_is_read_only(tmp_path):
+    settings = local_project(tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.pytest.ini_options]\npython_files = ["test_*.py", "*_spec.py"]\n'
+    )
+    spec = "def test_independent_invariant():\n    assert False\n"
+    (tmp_path / "billing_spec.py").write_text(spec)
+    report = run_repair(request(tmp_path), settings=settings)
+    assert "billing_spec.py::test_independent_invariant" in report.baseline_failed
+    assert report.status == "failed" and not report.diff and not report.export_diff
+    index = RepoIndex.build(tmp_path)
+    assert "billing_spec.py" in index.files
+    for version in ("v1", "v2"):
+        for strategy in ("Baseline-SingleFile", "SingleShot-AST", "RepoPilot-Full"):
+            context = select_context(index, "billing_spec independent_invariant", strategy, version)
+            assert context.snippets and all(s.path == "cinema.py" for s in context.snippets)
+    source = make_diff("cinema.py", ORIGINAL, ORIGINAL.replace("<", "<="))
+    tests = make_diff("billing_spec.py", spec, spec.replace("False", "True"))
+    with pytest.raises(PatchError, match="read-only"):
+        apply_diff(tmp_path, source + tests)
+    assert (tmp_path / "cinema.py").read_text() == ORIGINAL
+    assert (tmp_path / "billing_spec.py").read_text() == spec
+
+
 def test_real_drivers_agree_after_regressions_and_repeated_review():
     _, root = lookup("021")
     before = {p: p.read_bytes() for p in root.glob("*.py")}
@@ -73,6 +99,15 @@ def test_real_drivers_agree_after_regressions_and_repeated_review():
         )
         reports.append(report)
         assert report.runner == runner
+        assert events[0].data == {
+            "execution": {
+                "runner": runner,
+                "engine": "local",
+                "version": "v1",
+                "strategy": "RepoPilot-Full",
+                "hitl": True,
+            }
+        }
         assert report.status == "passed"
         assert steps(events) == BASE + 2 * [*ROUND, "SELF_HEAL_REFLECT"] + ROUND + ["FINAL_REPORT"]
         assert [e.seq for e in events] == list(range(1, len(events) + 1))
@@ -137,6 +172,7 @@ def test_unseen_repo_auto_selects_local_and_uses_only_a_copy(tmp_path):
     report = run_repair(request(tmp_path, engine="auto"), settings=settings)
     assert report.runner == "langgraph" and report.engine == "local"
     assert report.status == "passed" and len(report.attempts) == 1
+    assert "沙箱收集" in report.summary and "CI" in report.summary
     assert report.baseline_failed == ["test_cinema.py::test_last_ticket"]
     assert report.baseline_passed == ["test_cinema.py::test_closed"]
     assert "n <= 4" in report.diff

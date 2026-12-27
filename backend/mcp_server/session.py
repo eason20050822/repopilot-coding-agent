@@ -63,8 +63,13 @@ class Scratch:
 
     def inspector_arguments(self) -> dict:
         """Seed read-only requests from this scratch revision, including non-default cases."""
+        candidates = self.index.candidate_files
         symbol = next(
-            (s for s in self.index.symbols if production(s.path) and not s.name.startswith("_")),
+            (
+                s
+                for s in self.index.symbols
+                if s.path in candidates and production(s.path) and not s.name.startswith("_")
+            ),
             None,
         )
         if symbol is None:
