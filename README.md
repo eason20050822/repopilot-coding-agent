@@ -50,6 +50,8 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 |`REPOPILOT_API_KEY`、`REPOPILOT_MODEL`|仅在服务端配置。可接 DeepSeek、Qwen、GLM、OpenAI 或本机 Ollama 中提供相应兼容接口的模型。|
 |`REPOPILOT_MCP_CASE`|MCP 服务独立副本的题号，默认 001。|
 
+**本地项目的验收范围**取决于沙箱实际收集的用例。它从项目根目录读取 `python_files`、`python_classes`、`python_functions` 的简单名称模式，例如 `*_spec.py`。它会加入项目根目录和现有的 `src/`，但忽略项目的 `addopts`、`testpaths`、`pythonpath` 和插件自动加载设置。请在合并补丁前运行项目原有的 CI。[收集规则与复现](docs/ARCHITECTURE_AND_WALKTHROUGH.md#project-tests)
+
 默认使用确定性的本地规则引擎。远程模型需接受 Bearer、`temperature=0` 和 `max_tokens=2048`，并通过 `choices[0].message.content` 返回 Unified Diff。显式选择远程模式后，问题、检索片段和重试反馈会发送给配置的服务。请先确认源码可外发，并审阅生成的代码。[本地 HTTP 集成测试](tests/test_model_loopback.py)验证了双轮修复、审批和 HTTP 429 错误处理。未逐家实测商业服务，评测成绩全部来自本地模式。
 
 **仅用于可信项目、可信补丁和可信客户端。** 临时副本、精确路径校验、固定 pytest 入口、环境剥离、Python 审计钩子和超时清理可以减少误操作。它们无法提供虚拟机级的恶意代码隔离，也不限制全部读取、内存和原生代码行为。日志、Diff 和本机任务历史可能包含源码，保存在忽略提交的 `.local/` 下。不要将服务暴露到公网。

@@ -14,7 +14,8 @@
 * { scrollbar-color:#354253 transparent; scrollbar-width:thin }
 code, pre {font-family:var(--mono)}
 button,select,a {transition:background-color .14s, color .14s,border-color .14s}
-button:disabled,select:disabled {cursor:default;opacity:.5}
+button:disabled,button[aria-disabled=true],select:disabled {cursor:default;opacity:.5}
+.rp-approval:focus-visible {outline-offset:-3px}
 :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
 svg {flex-shrink:0}
 .rp-container{max-width:1616px;margin:auto;width:100%;padding-inline:clamp(16px,2.2vw,34px)}

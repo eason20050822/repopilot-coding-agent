@@ -31,6 +31,7 @@ export type TraceEvent = {
   seq: number; node: Stage; kind: 'enter' | 'info' | 'line' | 'approval' | 'result'
   attempt: number; message: string; elapsed_ms: number
   data: {
+    execution?: Pick<Report, 'version' | 'runner' | 'engine' | 'strategy'> & { hitl: boolean }
     graph?: RepoGraph; repo_map?: string; targets?: string[]; target?: string; rule?: string
     context_tokens?: number; full_tokens?: number; diff?: string; passed?: string[]
     failed?: string[]; skipped?: string[]; duration_ms?: number; returncode?: number

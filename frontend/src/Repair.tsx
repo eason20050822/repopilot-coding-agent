@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, CheckCheck, ChevronDown, CircleCheck, CircleX, Copy, Download,
   FileDiff, History, Pause, Play, RotateCcw, ShieldCheck, SkipForward, Square, Workflow, X } from 'lucide-react'
 import { download } from './api'
@@ -57,6 +57,8 @@ function Flow({ events, active, select, report, stopped }: {
 export default function Repair({ run, current, connection, openPicker, openHistory, openGraph, custom, changeVersion, historyRow }: Props) {
   const { events, busy, phase, hitl, source } = run
   const report = events.at(-1)?.data.report
+  const execution = events[0]?.data.execution
+  const actual = report ?? execution
   const loaded = phase !== 'loading'
   const diffs = events.filter(e => !!e.data.diff)
   const [selected, setSelected] = useState<number>()
@@ -74,6 +76,21 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const previous = events.find(e => e.node === 'SELF_HEAL_REFLECT' && e.kind === 'info' && e.attempt === attempt - 1)
   const localized = events.find(e => e.attempt === attempt && e.data.full_tokens)
   const waiting = phase === 'waiting'
+  const showHitl = source === 'history' && busy ? execution?.hitl ?? waiting : hitl
+  const reviewGroup = useRef<HTMLDivElement>(null)
+  const outcomeLabel = useRef<HTMLDivElement>(null)
+  const keyboardRun = useRef(false)
+  useLayoutEffect(() => {
+    if (!keyboardRun.current) return
+    // Never preselect a decision, or interrupt someone inspecting a diff.
+    const currentFocus = document.activeElement
+    const displaced = currentFocus === document.body || currentFocus?.matches(':disabled')
+    if (waiting && displaced) reviewGroup.current?.focus()
+    if (!busy) {
+      if (displaced) outcomeLabel.current?.focus()
+      keyboardRun.current = false
+    }
+  }, [waiting, busy])
   const demoPlaying = source === 'demo' && busy
   const final = report?.status === 'passed'
   const file = (inspect.passed && report?.export_diff) || diff?.data.diff || ''
@@ -87,7 +104,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const localHistory = !!historyRow && !historyRow.case_id
   const caption = historyRow?.title || custom?.path || current?.title || '选择项目'
   const toRun = () => run.start(connection.live ? {
-    ...(custom || {case_id: current?.id}), hitl, version:report?.version ?? run.version, engine:connection.remote ? 'remote' : 'local',
+    ...(custom || {case_id: current?.id}), hitl, version:actual?.version ?? run.version, engine:connection.remote ? 'remote' : 'local',
   } : undefined)
   const locked = busy || !loaded
   const detail = node && events.filter(e => e.node === node.node && e.attempt === node.attempt && e.kind === 'info')
@@ -101,7 +118,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   return <div className="rp-repair">
     <section className="rp-commandbar" aria-label="任务设置">
       <div className="rp-casearea">
-        <button className="rp-selector" onClick={openPicker} disabled={locked}>
+        <button className="rp-selector" onClick={locked ? undefined : openPicker} disabled={busy} aria-disabled={locked}>
           <span>{custom || localHistory ? 'LOCAL' : '#' + (current?.id ?? '…')}</span>
           <strong title={caption}>{caption}</strong><ChevronDown size={17} />
         </button>
@@ -109,8 +126,8 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         {!localHistory && <button className="rp-issue-toggle" aria-expanded={issueOpen} onClick={() => setIssueOpen(v => !v)}>问题描述</button>}
       </div>
       <div className="rp-actions">
-        {connection.live && <button className="rp-icon" onClick={openHistory} title="任务历史" aria-label="任务历史" disabled={locked}><History size={18}/></button>}
-        <button className="rp-switch" role="switch" aria-checked={hitl} disabled={locked} onClick={() => run.setHitl(!hitl)}>
+        {connection.live && <button className="rp-icon" onClick={locked ? undefined : openHistory} title="任务历史" aria-label="任务历史" disabled={busy} aria-disabled={locked}><History size={18}/></button>}
+        <button className="rp-switch" role="switch" aria-checked={showHitl} disabled={locked} onClick={() => run.setHitl(!hitl)}>
           <span/>人工审批
         </button>
         {!connection.live && <select className="rp-speed" value={run.speed} aria-label="回放速度"
@@ -120,7 +137,11 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         {demoPlaying && !waiting ? <button className="rp-primary" onClick={run.pause}>
           {phase === 'paused' ? <Play size={15}/> : <Pause size={15}/>}
           {phase === 'paused' ? '继续回放' : '暂停回放'}</button> :
-          <button className="rp-primary" disabled={locked || !current} onClick={localHistory ? openPicker : toRun}>
+          <button className="rp-primary" disabled={locked || !current} onClick={e => {
+            if (localHistory) return openPicker()
+            keyboardRun.current = e.detail === 0
+            toRun()
+          }}>
             <Play size={15} fill="currentColor"/>{localHistory ? '重新选项目' : connection.live ? '运行修复' : '回放修复'}</button>}
       </div>
     </section>
@@ -128,12 +149,12 @@ export default function Repair({ run, current, connection, openPicker, openHisto
     {run.error && <div role="alert" className="rp-alert"><AlertCircle size={16}/>{run.error}
       {!busy && <button onClick={run.restore}>重新加载回放</button>}</div>}
     <section className="rp-pipeline">
-      <div className="rp-process"><Workflow size={16}/><strong>{report?.runner === 'python' ? 'Python' : 'LangGraph'}</strong>
-        <select className="rp-version" value={report?.version ?? run.version} aria-label="算法版本"
+      <div className="rp-process"><Workflow size={16}/><strong>{actual?.runner === 'python' ? 'Python' : 'LangGraph'}</strong>
+        <select className="rp-version" value={actual?.version ?? run.version} aria-label="算法版本"
           onChange={e => changeVersion(e.target.value === 'v1' ? 'v1' : 'v2')} disabled={locked || source === 'history'}>
           <option value="v1">v1</option><option value="v2">v2</option>
         </select>
-        <div className={'rp-outcome ' + className} role="status">
+        <div ref={outcomeLabel} className={'rp-outcome ' + className} role="status" tabIndex={-1}>
           {final ? <CircleCheck size={15}/> : <i/>}{outcome}</div>
         <span className="ml-auto">{source === 'demo' ? '记录回放' : source === 'history' ? '任务历史' : '实时运行'}</span>
         <code>{((report?.duration_ms ?? events.at(-1)?.elapsed_ms ?? 0)/1000).toFixed(2)} s</code>
@@ -173,10 +194,13 @@ export default function Repair({ run, current, connection, openPicker, openHisto
           {previous && <div><b>上轮反馈</b><span title={previous.message}>{previous.message}</span>
             {!waiting && <button onClick={() => setSelected(attempt - 1)}>查看上轮</button>}</div>}
         </aside>}
-        {waiting ? <div className="rp-approval"><span><ShieldCheck size={17}/>{source === 'demo' ? '继续回放此补丁？' : '允许在临时副本验证？'}</span>
+        {waiting ? <div key="review" className="rp-approval" role="group" tabIndex={-1}
+          ref={reviewGroup} aria-label={'第 ' + attempt + ' 轮补丁审批'}
+          onClickCapture={e => { keyboardRun.current = e.detail === 0 }}>
+          <span><ShieldCheck size={17}/>{source === 'demo' ? '继续回放此补丁？' : '允许在临时副本验证？'}</span>
           <button className="rp-secondary" onClick={() => run.respond(false)}>拒绝</button>
           <button className="rp-primary" onClick={() => run.respond(true)}>批准</button></div> :
-          <div className="rp-editor-foot">
+          <div key="result" className="rp-editor-foot">
             {inspect.blocked ? <><CircleX className="rp-red" size={16}/>校验拦截 · {inspect.rollback ? '已回滚' : '未应用'}</> :
               inspect.rollback ? <><RotateCcw className="rp-amber" size={15}/>已回滚 · 新增 {inspect.regressions.length} 项回归</> :
               inspect.passed ? <><ShieldCheck size={16} className="rp-green"/>语法与测试通过</> :
@@ -187,8 +211,8 @@ export default function Repair({ run, current, connection, openPicker, openHisto
       <Terminal events={events} attempt={attempt}/>
     </div>
     <footer className="rp-summary">
-      <div><span>策略</span><code>{report?.strategy ?? 'RepoPilot-Full'}</code></div>
-      <div><span>推理引擎</span>{(report?.engine ?? (connection.remote ? 'remote' : 'local')) === 'local' ? '本地规则' : '远程模型'}</div>
+      <div><span>策略</span><code>{actual?.strategy ?? 'RepoPilot-Full'}</code></div>
+      <div><span>推理引擎</span>{(actual?.engine ?? (connection.remote ? 'remote' : 'local')) === 'local' ? '本地规则' : '远程模型'}</div>
       <div><span>修复轮次</span><code>{diffs.length}</code></div>
       <div><span>上下文估算</span><code>{localized?.data.full_tokens ?? '–'} → {localized?.data.context_tokens ?? '–'} tokens</code></div>
       <div className="rp-statusnote">{report?.summary || '仅修改临时副本'}</div>

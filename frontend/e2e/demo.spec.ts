@@ -50,6 +50,49 @@ async function fitsWindow(page: Page) {
   )).toBeLessThanOrEqual(1)
 }
 
+test('键盘关闭弹窗、选题后保留触发位置', async ({ page }) => {
+  await openCase(page)
+  const settings = button(page, '连接设置')
+  await settings.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(settings).toBeFocused()
+  const selector = page.locator('.rp-selector')
+  await selector.focus()
+  await page.keyboard.press('Space')
+  const alternate = archive.cases.find(c => c.id !== solved.id)!
+  const search = page.getByLabel('搜索用例')
+  await search.fill(alternate.id)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(selector).toContainText('#' + alternate.id)
+  await expect(button(page,'回放修复')).toBeEnabled()
+  await expect(selector).toBeFocused()
+})
+
+test('键盘逐轮审批先聚焦审批区，按回车不会自动批准', async ({ page }) => {
+  await openCase(page, review.id)
+  await page.getByLabel('回放速度').selectOption('4')
+  await page.getByRole('switch').press('Space')
+  await button(page, '回放修复').press('Enter')
+  for (const n of [1, 2]) {
+    const group = page.getByRole('group', { name: '第 ' + n + ' 轮补丁审批' })
+    await expect(group).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(group).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(button(page,'拒绝')).toBeFocused()
+    if (n === 1) {
+      await page.keyboard.press('Tab')
+      await expect(button(page,'批准')).toBeFocused()
+    }
+    await page.keyboard.press('Enter')
+  }
+  await expect(page.locator('.rp-outcome')).toHaveText('已拒绝')
+  await expect(page.locator('.rp-outcome')).toBeFocused()
+})
+
 test('选择项目、重新载入深链接、查看问题描述与真实节点', async ({ page }) => {
   const alternate = archive.cases.find(c => c.id !== solved.id)!
   await openCase(page, alternate.id)

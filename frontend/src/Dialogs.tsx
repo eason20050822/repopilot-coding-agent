@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Check, ChevronRight, CircleDot, ExternalLink, HardDrive, MonitorPlay, Search, X } from 'lucide-react'
 import { API, health, localOrigin, remoteRepo } from './api'
@@ -7,10 +7,15 @@ import { CATEGORIES } from './types'
 
 export function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current!
+    const opener = document.activeElement
     el.showModal()
-    return () => el.close()
+    // Close while the dialog is still mounted so focus can return to its opener.
+    return () => {
+      el.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({preventScroll:true})
+    }
   }, [])
   return <dialog ref={ref} aria-label={title} className="rp-dialog" onCancel={close}
     onClick={e => { if (e.target === ref.current) close() }}>

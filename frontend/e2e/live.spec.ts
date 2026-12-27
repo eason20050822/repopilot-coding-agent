@@ -69,6 +69,38 @@ test('在受信任的非题库目录上完成真实修复', async ({page,request
   expect((await exported).suggestedFilename()).toBe('repopilot-local-r1.patch')
 })
 
+test('重新连接待审批任务时显示实际版本、执行器与当前轮次', async ({page,request}) => {
+  const created = await request.post(API + '/api/runs', { data: {
+    case_id:'021', version:'v1', runner:'python', hitl:true,
+  } })
+  expect(created.ok()).toBeTruthy()
+  const {id} = await created.json()
+  const url = API + '/api/runs/' + id
+  const read = async () => (await request.get(url)).json()
+  try {
+    await expect.poll(async () => (await read()).status).toBe('waiting')
+    const decision = await request.post(url + '/decision', { data:{ attempt:1, approved:true } })
+    expect(decision.ok()).toBeTruthy()
+    await expect.poll(async () => {
+      const row = await read()
+      return row.status === 'waiting' && row.patches.length === 2
+    }).toBe(true)
+    await button(page,'任务历史').click()
+    await page.locator('.rp-history button').first().click()
+    await expect(button(page,'第 2 轮补丁')).toHaveAttribute('aria-pressed','true')
+    await expect(page.locator('.rp-outcome')).toHaveText('等待审批')
+    await expect(page.getByLabel('算法版本')).toHaveValue('v1')
+    await expect(page.locator('.rp-process strong')).toHaveText('Python')
+    await expect(page.getByRole('switch')).toBeChecked()
+    await button(page,'拒绝').click()
+    await expect(page.locator('.rp-outcome')).toHaveText('已拒绝')
+    expect((await read()).patches.map((p:{decision:string})=>p.decision)).toEqual(['approved','rejected'])
+    await expect(page.getByRole('switch')).not.toBeChecked()
+  } finally {
+    if ((await read()).status === 'waiting') await request.post(url + '/cancel', {data:{}})
+  }
+})
+
 test('重跑历史版本时保留原题及版本', async ({page,request}) => {
   const created = await request.post(API + '/api/runs', { data: { case_id:'021', version:'v1' } })
   const {id} = await created.json()

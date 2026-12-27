@@ -298,9 +298,23 @@ curl.exe -N "$runUrl/events"
 
 **为什么能断线重连？** 默认数据库 `.local/audit.sqlite3` 里，`runs` 保存任务，`events` 用 `(run_id, seq)` 标识事件，`patches` 用 `(run_id, attempt)` 标识候选。客户端传入 `Last-Event-ID` 请求头或 `?after=40`，服务端只返回大于两者较大值的序号。前端也会丢弃已处理的旧事件。
 
+如果在等待审批时关闭了网页，可以重新连接本机服务，打开「任务历史」，选中仍在等待的任务。第一条索引事件记录了实际执行器、推理引擎、版本、策略和审批开关。即使还没有终态报告，重新连接的页面也能还原这次运行的配置。审批只对当前轮次有效，不会在重连后自动批准。
+
 这里持久化的是历史记录，活动工作区和审批条件驻留在单个服务进程。服务重启时 `History.recover` 把遗留的运行中和等待中任务标为错误。请以单进程方式运行本地服务。数据库可能保留源码片段和日志，按项目源代码的敏感级别保管。
 
+<a id="project-tests"></a>
 ### 换成自己的可信 Python 项目
+
+先确认这个项目怎样发现测试。假设一个项目有 6 条普通测试，另有一条放在 `legacy_spec.py` 的规则。只跑默认文件名就会漏掉最后一条，修复器可能据此误判成功。在项目的 `pyproject.toml` 中，下面的配置可以让 pytest 收集两种文件名。
+
+```toml
+[tool.pytest.ini_options]
+python_files = ["test_*.py", "*_spec.py"]
+```
+
+[collection.py](../backend/sandbox/collection.py) 从根目录的 pytest 配置中仅读取 `python_files`、`python_classes` 和 `python_functions`。[runner.py](../backend/sandbox/runner.py) 校验后在副本外重新生成配置。只接受简单名称和通配符，拒绝路径或命令行参数。沙箱扫描整个副本，自动把根目录和现有的 `src/` 加入导入路径，忽略项目的 `testpaths`、`pythonpath` 与 `addopts`。项目依赖特殊插件或目录布局时，实际收集集合可能不同，需要在原有 CI 中复验。
+
+自定义测试文件仍会出现在调用图中，检索器会将它们排除在候选代码片段之外。补丁引擎还会独立核对文件名，防止通过修改测试取得成功。运行 `python -m pytest -q tests/test_collection_patterns.py tests/test_graph.py::test_custom_suite_prevents_false_success_and_is_read_only`，可以看到额外失败会阻止导出，连带改动源码和测试的补丁也会整体被拒绝。
 
 1. 先审查项目、测试和 `conftest.py`。在后端 Python 环境中安装项目需要的依赖。请留意插件自动加载和项目的 pytest 配置受到限制，依赖这些设置才能运行的测试可能无法复现。
 2. 在 RepoPilot 根目录的 `.env` 中填写 `REPOPILOT_TRUSTED_REPOS`，多项用分号分隔。例如 `REPOPILOT_TRUSTED_REPOS=D:\code\freight`。换成自己确认可信的本地项目绝对路径。路径按目录精确匹配，登记父目录不会自动允许子项目。
@@ -343,6 +357,8 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 ```
 
 检查回复中的 `result.isError` 和 `result.structuredContent`。修订号过期时，重新读取当前内容并重新审查补丁。MCP 工具把补丁应用和 pytest 验证拆成两次显式调用。调用方负责处理测试失败，图里的自动重试不会在此处自行触发。完整的握手、基线、补丁、复验和过期修订拒绝可运行 [test_mcp.py](../tests/test_mcp.py) 中的集成测试。
+
+要看 Python SDK 如何连上 HTTP 服务，运行 `python -m pytest -q tests/test_mcp_http_client.py`。[这个例子](../tests/test_mcp_http_client.py)在随机本机端口启动 Uvicorn，使用 SDK 的 `ClientSession` 完成初始化、列出六种工具，读取 021 题后应用一份经过审查的补丁。旧修订号被拒绝，新修订号运行真实 pytest，最后逐项核对工具审计。该测试的补丁由客户端提供，不计入修复器的成功率。
 
 ## 7. 浏览器里的四个视图
 
