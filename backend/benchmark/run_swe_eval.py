@@ -144,10 +144,43 @@ def save(result: dict, replays: dict, output: Path) -> None:
         )
 
 
+def check(result: dict, reference: dict) -> None:
+    """Validate deterministic repair decisions, not clocks or traceback formatting."""
+    if result["source_sha256"] != reference["source_sha256"]:
+        raise RuntimeError("Fixture corpus differs from published evidence")
+    for version, exp in result["versions"].items():
+        expected = reference["versions"][version]
+        for case_id, outcomes in exp["runs"].items():
+            for strategy, actual in outcomes.items():
+                original = expected["runs"][case_id][strategy]
+                location = f"{version}/{case_id}/{strategy}"
+                for key in (
+                    "status",
+                    "baseline_failed",
+                    "baseline_passed",
+                    "diff",
+                    "context_tokens",
+                    "full_tokens",
+                ):
+                    if original[key] != actual[key]:
+                        raise RuntimeError(f"{location}: {key} changed")
+                for key in ("target", "rule", "diff", "syntax_ok", "passed", "regressions"):
+                    if [a[key] for a in actual["attempts"]] != [
+                        a[key] for a in original["attempts"]
+                    ]:
+                        raise RuntimeError(f"{location}: attempted {key} changed")
+        if exp["metrics"] != expected["metrics"]:
+            raise RuntimeError(f"{version} aggregate mismatch")
+    print("All repair outcomes match the published experiment.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", choices=("v1", "v2", "both"), default="v1")
     parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1))
+    parser.add_argument(
+        "--check", action="store_true", help="Reproduce outcomes without writing files"
+    )
     parser.add_argument(
         "--output", type=Path, default=PROJECT, help="Alternative root for a fresh run"
     )
@@ -156,7 +189,11 @@ def main() -> None:
         parser.error("workers should be between 1 and 12")
     versions = ["v1", "v2"] if args.version == "both" else [args.version]
     result, replays = evaluate(versions, args.workers)
-    save(result, replays, args.output)
+    if args.check:
+        reference = json.loads((args.output / "backend/benchmark/results.json").read_bytes())
+        check(result, reference)
+    else:
+        save(result, replays, args.output)
 
 
 if __name__ == "__main__":
