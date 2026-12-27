@@ -19,6 +19,7 @@ class Proposal:
     rule: str
     target: str
     reason: str
+    candidates: tuple[dict, ...] = ()
 
 
 class ModelFailure(RuntimeError):

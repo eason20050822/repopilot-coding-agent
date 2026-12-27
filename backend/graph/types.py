@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Strategy = Literal["Baseline-SingleFile", "SingleShot-AST", "RepoPilot-Full"]
 STRATEGIES: tuple[Strategy, ...] = ("Baseline-SingleFile", "SingleShot-AST", "RepoPilot-Full")
-Version = Literal["v1", "v2"]
+Version = Literal["v1", "v2", "v3"]
 Status = Literal["passed", "failed", "rejected", "clean", "error", "cancelled"]
 Node = Literal[
     "INDEX_REPO",
@@ -31,7 +31,7 @@ class RunRequest(BaseModel):
     issue: str = Field(default="", max_length=2000)
     hitl: bool = False
     strategy: Strategy = "RepoPilot-Full"
-    version: Version = "v2"
+    version: Version = "v3"
     engine: Literal["local", "remote", "auto"] = "local"
     runner: Literal["langgraph", "python", "auto"] = "auto"
     max_attempts: int = Field(default=3, ge=1, le=5)

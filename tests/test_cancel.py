@@ -35,7 +35,7 @@ def test_cancel_during_final_verification_rolls_back(tmp_path, monkeypatch, runn
     monkeypatch.setattr(Receipt, "rollback", audit_rollback)
     service = Service(Settings(database=tmp_path / "history.db"))
     try:
-        uid = service.submit(RunRequest(case_id="001", runner=runner))
+        uid = service.submit(RunRequest(case_id="001", version="v2", runner=runner))
         assert verifying.wait(15)
         assert service.cancel(uid)
         assert not service.cancel(uid)

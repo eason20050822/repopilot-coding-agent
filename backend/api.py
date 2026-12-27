@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from .benchmark.catalog import catalog
+from .benchmark.catalog import available
 from .config import Settings
 from .graph.types import RunRequest
 from .mcp_server import audit_log, build_mcp, tools_catalog
@@ -123,7 +123,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/api/cases")
     def cases():
-        return [case for case, _ in catalog().values()]
+        return [case for case, _ in available().values()]
 
     @app.get("/api/tools")
     async def tools():

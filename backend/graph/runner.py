@@ -67,6 +67,8 @@ def _invoke(state: State, *, name: Node, rt: Runtime) -> State:
 
 
 def _route(state: State, *, name: Node) -> Node:
+    if name == "PLAN_PATCH" and state.get("refetch") and not state.get("status"):
+        return "LOCALIZE"
     return "FINAL_REPORT" if state.get("status") else STEPS[name][1]
 
 
@@ -89,9 +91,10 @@ def _langgraph(rt: Runtime, graph: Any) -> Report:
         if name == "FINAL_REPORT":
             builder.add_edge(name, graph.END)
         else:
-            builder.add_conditional_edges(
-                name, partial(_route, name=name), [following, "FINAL_REPORT"]
-            )
+            destinations = [following, "FINAL_REPORT"]
+            if name == "PLAN_PATCH":
+                destinations.append("LOCALIZE")
+            builder.add_conditional_edges(name, partial(_route, name=name), destinations)
     app = builder.compile()
     result = app.invoke({"attempts": []}, {"recursion_limit": 10 + 7 * rt.limit})
     return result["report"]

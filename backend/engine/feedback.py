@@ -37,7 +37,7 @@ def analyze(
             continue
         if production(path) and (files is None or path in files):
             source.append(f"{path}:{number}")
-    if version == "v2":
+    if version in {"v2", "v3"}:
         # Ignore fresh regressions as possible root causes. The next round runs
         # on the pristine snapshot, so an error created by a bad edit is stale.
         original = [name for f, name in zip(failed, names, strict=True) if f not in regressions]
@@ -46,7 +46,8 @@ def analyze(
         hints = [] if regressions else list(dict.fromkeys(paths))[-3:]
         classes = re.findall(r"(?m)^E\s+([a-zA-Z]+(?:Error|Exception))\b", output)
         reason = list(dict.fromkeys(classes))[:2] if not regressions else []
-        query = " ".join([*useful, *reason, *hints])[:600]
+        # v3 never tokenizes test identifiers for ranking or synthesis.
+        query = " ".join([*(useful if version == "v2" else []), *reason, *hints])[:600]
         location = hints[-1] if hints else (useful or ["pytest"])[0]
         if regressions:
             new = regressions[0].split("::")[-1].split("[")[0]

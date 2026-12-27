@@ -6,9 +6,21 @@ import re
 import shlex
 import stat
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import iniconfig
+
+
+def production(path: str) -> bool:
+    """Also filter conventional suites when a project specifies custom globs."""
+    p = PurePosixPath(path.lower())
+    return not (
+        {"test", "tests"} & set(p.parts)
+        or p.name.startswith("test_")
+        or p.name.endswith(("_test.py", "_tests.py"))
+        or p.name in {"test.py", "tests.py", "conftest.py"}
+    )
+
 
 if sys.version_info >= (3, 11):
     import tomllib

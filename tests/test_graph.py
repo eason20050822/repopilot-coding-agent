@@ -67,7 +67,7 @@ def test_custom_suite_prevents_false_success_and_is_read_only(tmp_path):
     assert report.status == "failed" and not report.diff and not report.export_diff
     index = RepoIndex.build(tmp_path)
     assert "billing_spec.py" in index.files
-    for version in ("v1", "v2"):
+    for version in ("v1", "v2", "v3"):
         for strategy in ("Baseline-SingleFile", "SingleShot-AST", "RepoPilot-Full"):
             context = select_context(index, "billing_spec independent_invariant", strategy, version)
             assert context.snippets and all(s.path == "cinema.py" for s in context.snippets)
@@ -393,7 +393,7 @@ def test_full_retry_budget_survives_five_malformed_diffs(tmp_path, monkeypatch, 
         {"case_id": "001", "strategy": "unknown"},
         {"case_id": "001", "engine": "custom"},
         {"case_id": "001", "runner": "shell"},
-        {"case_id": "001", "version": "v3"},
+        {"case_id": "001", "version": "unknown"},
         {"path": "foo", "issue": "a" * 2001},
     ],
 )

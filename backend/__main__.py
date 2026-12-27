@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from .benchmark.catalog import REPOS, catalog, lookup
+from .benchmark.catalog import BLIND, REPOS, available, lookup
 from .config import Settings
 from .graph.runner import run_repair
 from .graph.types import STRATEGIES, Event, RunRequest
@@ -41,7 +41,9 @@ def parser() -> argparse.ArgumentParser:
     source.add_argument("--case", dest="case_id", metavar="ID", help="三位项目编号，例如 021")
     source.add_argument("--path", help="在 REPOPILOT_TRUSTED_REPOS 中登记的绝对路径")
     cli.add_argument("--issue", default="", help="故障描述，本地项目必填")
-    cli.add_argument("--version", choices=("v1", "v2"), default="v2", help="算法版本，默认 v2")
+    cli.add_argument(
+        "--version", choices=("v1", "v2", "v3"), default="v3", help="算法版本，默认 v3"
+    )
     cli.add_argument(
         "--runner",
         choices=("auto", "langgraph", "python"),
@@ -74,7 +76,7 @@ def destination(path: Path, source: Path) -> Path:
         target = path.parent.resolve(strict=True) / path.name
         if not target.parent.is_dir():
             raise UsageError("导出目录不存在。")
-        if target.is_relative_to(source.resolve(strict=True)) or target.is_relative_to(REPOS):
+        if any(target.is_relative_to(base) for base in (source.resolve(strict=True), REPOS, BLIND)):
             raise UsageError("补丁必须保存到原项目和题库之外。")
         if os.path.lexists(target):
             raise UsageError("导出目标已存在，请选择新文件。")
@@ -103,7 +105,7 @@ def review(attempt: int, diff: str) -> bool:
 
 def run(args: argparse.Namespace) -> int:
     if args.list:
-        for case, _ in catalog().values():
+        for case, _ in available().values():
             display(f"{case.id}  {case.category:10}  {case.title}")
         return 0
 

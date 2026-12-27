@@ -6,10 +6,11 @@ import ast
 import textwrap
 from collections.abc import Collection, Iterator
 
+from backend.graph.types import Attempt
 from backend.indexer import RepoIndex
 from backend.sandbox.patch import make_diff
 
-from .context import Context, Slice
+from .context import Context, Slice, production
 from .operators import Edit, edits
 from .remote import Proposal
 from .scoring import score
@@ -64,7 +65,33 @@ def synthesize(
     tried: Collection[str],
     *,
     evidence: str = "",
+    history: tuple[Attempt, ...] = (),
+    baseline_failed: tuple[str, ...] = (),
 ) -> Proposal | None:
+    if version == "v3":
+        from .v3.search import Observation, propose
+
+        # Give the renderer just the selected production files. Pass only
+        # booleans about previous outcomes across the synthesis boundary.
+        allowed = index.candidate_files
+        if any(s.path not in allowed or not production(s.path) for s in ctx.snippets):
+            return None
+        files = {s.path: allowed[s.path] for s in ctx.snippets}
+        observations = tuple(
+            Observation(
+                a.target,
+                a.rule,
+                a.diff,
+                bool(a.regressions),
+                a.syntax_ok
+                and a.rolled_back
+                and not a.regressions
+                and bool(a.failures)
+                and set(a.failures) < set(baseline_failed),
+            )
+            for a in history
+        )
+        return propose(files, ctx, issue, evidence, tried, observations)
     ranked = sorted(_candidates(ctx, issue, version, evidence), key=lambda p: -p[0])
     for _, snippet, source, edit in ranked:
         before = index.files[snippet.path]

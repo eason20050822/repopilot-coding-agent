@@ -19,7 +19,7 @@ from backend.config import PROJECT, Settings
 from backend.graph.runner import run_repair
 from backend.graph.types import STRATEGIES, Attempt, Event, Report, RunRequest
 
-from .catalog import REPOS, catalog
+from .catalog import BLIND, REPOS, available, catalog
 from .localization import score
 from .metrics import summarize
 from .report import render
@@ -80,20 +80,21 @@ def _one(job: tuple[str, str, str]) -> tuple[dict, list[dict]]:
     return _clean(report.model_dump()), _clean(replay)
 
 
-def fingerprint() -> str:
+def fingerprint(*, extended: bool = False) -> str:
     digest = hashlib.sha256()
-    for path in sorted(REPOS.rglob("*")):
-        if path.is_file() and (path.suffix == ".py" or path.name == "case.json"):
-            digest.update(path.relative_to(REPOS).as_posix().encode() + b"\0")
-            digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
+    for root in (REPOS, BLIND) if extended else (REPOS,):
+        for path in sorted(root.rglob("*"), key=lambda p: p.as_posix().casefold()):
+            if path.is_file() and (path.suffix == ".py" or path.name == "case.json"):
+                digest.update(path.relative_to(root).as_posix().encode() + b"\0")
+                digest.update(path.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return digest.hexdigest()
 
 
-def evaluate(versions: list[str], workers: int) -> tuple[dict, dict]:
-    cases = [c.model_dump() for c, _ in catalog().values()]
+def evaluate(versions: list[str], workers: int, *, extended: bool = False) -> tuple[dict, dict]:
+    cases = [c.model_dump() for c, _ in (available() if extended else catalog()).values()]
     if not cases:
         raise RuntimeError("No fixtures found")
-    sha = fingerprint()
+    sha = fingerprint(extended=extended)
     env = {
         "Python": platform.python_version(),
         "pytest": package_version("pytest"),
@@ -101,7 +102,7 @@ def evaluate(versions: list[str], workers: int) -> tuple[dict, dict]:
         "OS": platform.system(),
     }
     result = {
-        "schema": 1,
+        "schema": 3 if extended else 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source_sha256": sha,
         "environment": env,
@@ -126,7 +127,7 @@ def evaluate(versions: list[str], workers: int) -> tuple[dict, dict]:
         metrics = summarize(runs)
         result["versions"][version] = {"metrics": metrics, "runs": runs}
         print(json.dumps(metrics, indent=2), flush=True)
-    if sha != fingerprint():
+    if sha != fingerprint(extended=extended):
         raise RuntimeError("The fixture corpus changed during evaluation")
     return result, replays
 
@@ -191,10 +192,11 @@ def check(result: dict, reference: dict, *, versions: list[str] | None = None) -
     if not cases or len(cases) != len(result["cases"]) or result["cases"] != reference["cases"]:
         raise RuntimeError("Case manifest differs from published evidence")
     selected = set(reference["versions"] if versions is None else versions)
+    valid = {"v1", "v2", "v3"} if result["schema"] == 3 else {"v1", "v2"}
     if (
         not selected
         or selected != result["versions"].keys()
-        or not selected <= reference["versions"].keys() <= {"v1", "v2"}
+        or not selected <= reference["versions"].keys() <= valid
     ):
         raise RuntimeError("Evaluation versions differ from the requested comparison")
     for version, exp in result["versions"].items():
@@ -238,7 +240,12 @@ def reference_dir(output: Path | None) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--version", choices=("v1", "v2", "both"), default="both")
+    parser.add_argument(
+        "--version",
+        choices=("v1", "v2", "both", "v3", "all"),
+        default="all",
+        help="all (default): v1/v2/v3, both: historical v1/v2, v3: latest only",
+    )
     parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1))
     parser.add_argument(
         "--check", action="store_true", help="Reproduce outcomes without writing files"
@@ -247,6 +254,11 @@ def main() -> None:
     args = parser.parse_args()
     if not 1 <= args.workers <= 12:
         parser.error("workers should be between 1 and 12")
+    if args.version in {"v3", "all"}:
+        from .generalization import run
+
+        run(args.version, args.workers, args.check, args.output)
+        return
     versions = ["v1", "v2"] if args.version == "both" else [args.version]
     if args.check:
         path = reference_dir(args.output) / "results.json"

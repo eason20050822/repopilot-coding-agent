@@ -12,7 +12,7 @@ from time import perf_counter
 from typing import Any, TypedDict
 
 from backend.config import Settings
-from backend.engine.context import Context, select_context
+from backend.engine.context import Context, production, select_context
 from backend.engine.feedback import analyze
 from backend.engine.local import synthesize
 from backend.engine.remote import ModelFailure, Proposal, complete
@@ -26,6 +26,8 @@ Approval = Callable[[int, str], bool]
 
 
 class State(TypedDict, total=False):
+    searches: int
+    refetch: bool
     visited: tuple[str, ...]
     index: RepoIndex
     baseline: TestResult
@@ -78,9 +80,11 @@ class Runtime:
             )
         )
 
-    def tests(self) -> TestResult:
+    def tests(self, trace_files: tuple[str, ...] = ()) -> TestResult:
         result = self.workspace.run_pytest(
-            timeout=self.request.timeout, on_line=lambda line: self.log(line, "line")
+            timeout=self.request.timeout,
+            on_line=lambda line: self.log(line, "line"),
+            **({"trace_files": trace_files} if trace_files else {}),
         )
         self.log(
             f"{len(result.passed)} passed · {len(result.failed)} failed",
@@ -105,16 +109,33 @@ def index_repo(state: State, rt: Runtime) -> State:
 
 
 def reproduce_bug(state: State, rt: Runtime) -> State:
-    result = rt.tests()
+    trace_files = ()
+    if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v3":
+        trace_files = tuple(path for path in state["index"].candidate_files if production(path))
+    result = rt.tests(trace_files)
     if result.returncode == 0 and result.passed and not result.failed:
         return {"baseline": result, "status": "clean", "summary": "原始测试已通过，无需修复。"}
     if result.timed_out or result.returncode not in {1, 2} or not result.failed:
         return {"baseline": result, "status": "error", "summary": "基线超时或未能复现有效失败。"}
     if any("::" not in name and not name.endswith(".py") for name in result.failed):
         return {"baseline": result, "status": "error", "summary": "无法将收集失败定位到测试文件。"}
-    if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v2":
-        clue = analyze(result.output, result.failed, [], "v2", files=state["index"].candidate_files)
-        rt.log("复现线索 · " + clue.query, evidence=clue.query)
+    if rt.request.strategy == "RepoPilot-Full" and rt.request.version != "v1":
+        clue = analyze(
+            result.output,
+            result.failed,
+            [],
+            rt.request.version,
+            files=state["index"].candidate_files,
+        )
+        if rt.request.version == "v3":
+            n = sum(len(lines) for lines in result.spectrum.values())
+            rt.log(
+                f"基线覆盖 {n} 行生产代码 · " + (clue.query or "无生产栈帧"),
+                evidence=clue.query,
+                covered_lines=n,
+            )
+        else:
+            rt.log("复现线索 · " + clue.query, evidence=clue.query)
         return {"baseline": result, "evidence": clue.query}
     return {"baseline": result}
 
@@ -128,7 +149,11 @@ def localize(state: State, rt: Runtime) -> State:
         rt.request.version,
         state.get("evidence", ""),
         visited=visited,
-        focus=state["attempts"][-1].target if state["attempts"] else "",
+        focus=state["attempts"][-1].target
+        if state["attempts"] and not state.get("refetch")
+        else "",
+        spectrum=state["baseline"].spectrum,
+        failed_count=len(state["baseline"].failed),
     )
     rt.log(
         "定位 " + " · ".join(s.key for s in ctx.snippets),
@@ -136,7 +161,12 @@ def localize(state: State, rt: Runtime) -> State:
         context_tokens=ctx.tokens,
         full_tokens=ctx.full_tokens,
     )
-    return {"context": ctx, "visited": (*visited, *(s.key for s in ctx.snippets))}
+    return {
+        "context": ctx,
+        "visited": (*visited, *(s.key for s in ctx.snippets)),
+        "searches": state.get("searches", 0) + 1,
+        "refetch": False,
+    }
 
 
 def plan_patch(state: State, rt: Runtime) -> State:
@@ -148,11 +178,43 @@ def plan_patch(state: State, rt: Runtime) -> State:
         return {}
     tried = {a.diff for a in state["attempts"]}
     proposal = synthesize(
-        state["index"], ctx, rt.issue, rt.request.version, tried, evidence=state.get("evidence", "")
+        state["index"],
+        ctx,
+        rt.issue,
+        rt.request.version,
+        tried,
+        evidence=state.get("evidence", ""),
+        **(
+            {
+                "history": tuple(state["attempts"]),
+                "baseline_failed": tuple(state["baseline"].failed),
+            }
+            if rt.request.version == "v3"
+            else {}
+        ),
     )
     if proposal is None:
+        files = state["index"].candidate_files
+        if (
+            rt.request.version == "v3"
+            and state["searches"] < rt.limit
+            and any(
+                symbol.id not in state["visited"]
+                and symbol.kind != "class"
+                and production(symbol.path)
+                and symbol.path in files
+                for symbol in state["index"].symbols
+            )
+        ):
+            rt.log("当前片段无可用修改，使用剩余定位轮次检查其他函数。")
+            return {"refetch": True, "proposal": None}
         return {"status": "failed", "summary": "已有规则未找到新的补丁候选。"}
-    rt.log(proposal.reason, rule=proposal.rule, target=proposal.target)
+    rt.log(
+        proposal.reason,
+        rule=proposal.rule,
+        target=proposal.target,
+        **({"candidates": list(proposal.candidates)} if proposal.candidates else {}),
+    )
     return {"proposal": proposal}
 
 
@@ -249,16 +311,22 @@ def self_heal_reflect(state: State, rt: Runtime) -> State:
         rt.request.version,
         files=state["index"].candidate_files,
     )
-    if rt.request.version == "v2" and not last.rolled_back:
+    if rt.request.version != "v1" and not last.rolled_back:
         ev = type(ev)(ev.query, "补丁未应用，原始快照未变。" + last.detail[-180:])
     last.reflection = ev.summary
     rt.log(ev.summary, evidence=ev.query, regressions=last.regressions)
     update: State = {
         "attempts": [*state["attempts"][:-1], last],
-        "evidence": ev.query,
+        # All retries target the restored baseline. A failing mutant can introduce
+        # unrelated stack frames, so retain original production locations in v3.
+        "evidence": state.get("evidence", "") if rt.request.version == "v3" else ev.query,
         "previous": ev.summary + "\n" + last.diff,
     }
-    if rt.number >= rt.limit:
+    if rt.request.version == "v3" and state.get("searches", 0) >= rt.limit > rt.number:
+        update.update(
+            status="failed", summary=f"已用完 {rt.limit} 轮检索，共验证 {rt.number} 个补丁。"
+        )
+    elif rt.number >= rt.limit:
         update.update(status="failed", summary=f"已达到 {rt.limit} 轮上限。")
     return update
 

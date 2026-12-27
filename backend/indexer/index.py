@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from backend.sandbox.collection import test_file_patterns
+from backend.sandbox.collection import production, test_file_patterns
 
 from .analysis import Edge, IndexLimitError, Module, Symbol, link
 from .ranking import rank
@@ -115,7 +115,7 @@ class RepoIndex:
 
     @classmethod
     def build(cls, root: Path, *, version: str = "v2") -> RepoIndex:
-        if version not in {"v1", "v2"}:
+        if version not in {"v1", "v2", "v3"}:
             raise ValueError("Unknown index version")
         root = Path(root)
         if not root.is_dir() or _linked(root):
@@ -126,7 +126,9 @@ class RepoIndex:
         remaining = _MAX_TOTAL_NODES
         for path, text in _sources(root.resolve(strict=True), index.warnings):
             index.files[path] = text
-            if any(Path(path).match(pattern) for pattern in patterns):
+            if (version == "v3" and not production(path)) or any(
+                Path(path).match(pattern) for pattern in patterns
+            ):
                 index._project_tests.add(path)
             try:
                 module = Module(
@@ -144,6 +146,18 @@ class RepoIndex:
             remaining -= module.node_count
             index.symbols.extend(module.symbols)
         index.imports, index.calls, index._references = link(modules)
+        if version == "v3" and index._project_tests:
+            # A suite may import a shadowing module or re-export a symbol. Keep
+            # its graph edges for display only and relink all production callers
+            # without using test scopes to resolve their targets.
+            source_modules = [m for m in modules if m.path not in index._project_tests]
+            _, calls, _ = link(source_modules)
+            from_tests = [
+                edge
+                for edge in index.calls
+                if edge.source.partition(":")[0] in index._project_tests
+            ]
+            index.calls = sorted([*calls, *from_tests])
         return index
 
     def as_dict(self) -> dict:

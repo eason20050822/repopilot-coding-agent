@@ -84,7 +84,7 @@ def test_service_close_wakes_waiters_and_releases_capacity(settings):
 def test_only_one_concurrent_approval_can_win(settings):
     service = Service(settings)
     try:
-        uid = service.submit(RunRequest(case_id="001", runner="python", hitl=True))
+        uid = service.submit(RunRequest(case_id="001", version="v2", runner="python", hitl=True))
         wait_for(service.history, uid, "waiting")
         gate = Barrier(2, timeout=5)
 

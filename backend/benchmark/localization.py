@@ -8,9 +8,9 @@ from pathlib import Path
 from backend.graph.types import STRATEGIES
 
 
-def annotations() -> dict:
+def annotations(folder: str = "locations") -> dict:
     labels = {}
-    for file in sorted(Path(__file__).with_name("locations").glob("*.json")):
+    for file in sorted(Path(__file__).with_name(folder).glob("*.json")):
         batch = json.loads(file.read_bytes())
         if labels.keys() & batch.keys():
             raise ValueError("Multiple reference locations for one case")
@@ -20,6 +20,11 @@ def annotations() -> dict:
 
 def score(result: dict, replays: dict) -> dict:
     labels = annotations()
+    if result.get("schema") == 3:
+        held_out = annotations("blind_locations")
+        if labels.keys() & held_out.keys():
+            raise ValueError("Overlapping reference locations")
+        labels.update(held_out)
     if labels.keys() != {c["id"] for c in result["cases"]}:
         raise ValueError("Reference functions must cover the current corpus")
     versions = {}
@@ -40,7 +45,7 @@ def score(result: dict, replays: dict) -> dict:
                 for event in events
                 if event["node"] == "LOCALIZE" and "targets" in event["data"]
             ]
-            if not rankings or any(len(ranking) > 3 for ranking in rankings):
+            if not rankings or len(rankings) > 3 or any(len(ranking) > 3 for ranking in rankings):
                 raise ValueError(f"{version}/{case_id} missing or oversized retrieval")
             records[case_id] = {
                 "rankings": rankings,
@@ -56,6 +61,8 @@ def from_replays(public: Path, result: dict) -> dict:
     traces = {case["id"]: {} for case in result["cases"]}
     for version in versions:
         folder = "runs" if version == next(reversed(versions)) else f"runs-{version}"
+        if result.get("schema") == 3:
+            folder = f"runs-{version}"
         for case_id, by_version in traces.items():
             by_version[version] = json.loads((public / folder / f"{case_id}.json").read_bytes())[
                 "events"

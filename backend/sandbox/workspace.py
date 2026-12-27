@@ -201,7 +201,11 @@ class Workspace:
         return self.run_pytest(timeout, on_line)
 
     def run_pytest(
-        self, timeout: float = 15, on_line: Callable[[str], None] | None = None
+        self,
+        timeout: float = 15,
+        on_line: Callable[[str], None] | None = None,
+        *,
+        trace_files: tuple[str, ...] = (),
     ) -> TestResult:
         self._ensure_open()
         if (
@@ -214,4 +218,4 @@ class Workspace:
         with Workspace(
             self.root, max_files=self.max_files, max_bytes=self.max_bytes
         ) as verification:
-            return run_in_copy(verification.root, timeout, on_line)
+            return run_in_copy(verification.root, timeout, on_line, trace_files=trace_files)

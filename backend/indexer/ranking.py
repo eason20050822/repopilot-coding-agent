@@ -46,7 +46,7 @@ def rank(
     query: str,
     version: str,
 ) -> list[Symbol]:
-    if version not in ("v1", "v2"):
+    if version not in ("v1", "v2", "v3"):
         raise ValueError("Unknown ranking version")
     if not symbols:
         return []
@@ -62,7 +62,7 @@ def rank(
     for sym in symbols:
         if sym.name.casefold() in words:
             scores[sym.id] += 8.0
-    if version == "v2":
+    if version in {"v2", "v3"}:
         frames = re.findall(r"([\w./-]+\.py):(\d{1,8})\b", query)
         for sym in symbols:
             if sym.kind == "class":
@@ -80,7 +80,7 @@ def rank(
         for a, b in ((edge.source, edge.target), (edge.target, edge.source)):
             if a != b and a in scores and b in scores:
                 decay = 0.30
-                if version == "v2":
+                if version in {"v2", "v3"}:
                     decay = 0.52 if a == edge.source else 0.19
                 bonus[b] = max(bonus.get(b, 0.0), decay * scores[a])
     return sorted(

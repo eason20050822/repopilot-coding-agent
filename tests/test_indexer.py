@@ -107,7 +107,7 @@ def e(): return 0
     assert index.search("totals", limit=0) == []
     assert index.search("totals", version="v1") == index.search("totals")
     with pytest.raises(ValueError):
-        index.search("totals", version="v3")
+        index.search("totals", version="unknown")
 
 
 def test_repo_map_and_budget(index):

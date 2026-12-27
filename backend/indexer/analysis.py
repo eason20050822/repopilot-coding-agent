@@ -186,7 +186,9 @@ class Module(ast.NodeVisitor):
 
     def __init__(self, path: str, source: str, *, version: str = "v1", node_limit: int = 100_000):
         self.path = path
-        self.typed = version == "v2"
+        self.typed = version in {"v2", "v3"}
+        self.track_fields = version == "v3"
+        self.field_types: dict[str, set[str]] = {}
         self.name = module_name(path)
         self.package = self.name if path.endswith("/__init__.py") else self.name.rpartition(".")[0]
         self.scope = Scope()
@@ -320,10 +322,32 @@ class Module(ast.NodeVisitor):
                 self.scope.bind(name, target)
                 self._site(item, name, "import", target)
 
+    def _remember_field(
+        self, target: ast.expr, value: ast.expr | None, annotation: ast.expr | None = None
+    ) -> None:
+        if not self.track_fields or not isinstance(target, ast.Attribute):
+            return
+        if not isinstance(target.value, ast.Name) or target.value.id != "self":
+            return
+        owner = self.scope.lookup("self")
+        if not owner:
+            return
+        candidates = self.field_types.setdefault(_join(owner, target.attr), set())
+        if annotation is not None:
+            candidates.add(_named_type(annotation, self.scope))
+        if isinstance(value, ast.Call):
+            ctor = value.func.value if isinstance(value.func, ast.Subscript) else value.func
+            candidates.add(self.scope.lookup(_dotted(ctor)))
+        elif isinstance(value, ast.Name):
+            candidates.add(self.scope.lookup(value.id))
+        elif value is not None:
+            candidates.add("")
+
     def visit_Assign(self, node: ast.Assign) -> None:
         # Infer the receiver in 'client = Client()' and simple local aliases.
         self.visit(node.value)
         for target in node.targets:
+            self._remember_field(target, node.value)
             if isinstance(target, ast.Name):
                 src = (
                     self.scope.binding_scope(node.value.id)
@@ -349,6 +373,7 @@ class Module(ast.NodeVisitor):
         if node.value:
             self.visit(node.value)
         self.visit(node.annotation)
+        self._remember_field(node.target, node.value, node.annotation)
         if isinstance(node.target, ast.Name):
             direct, element = _typed_binding(node.annotation, self.scope)
             self.scope.bind(node.target.id, direct, element, instance=bool(direct))
@@ -474,6 +499,14 @@ def link(modules: list[Module]) -> tuple[list[Edge], list[Edge], list[tuple[str,
     }
     imports: set[Edge] = set()
     calls: set[Edge] = set()
+    receivers = {}
+    for module in modules:
+        for field_name, candidates in module.field_types.items():
+            if len(candidates) != 1:
+                continue
+            resolved = _resolve_export(next(iter(candidates)), exports, True)
+            if resolved in symbols and symbols[resolved].kind == "class":
+                receivers[field_name] = resolved
     references = []
     for module in modules:
         for candidate, fallback, line in module.imports:
@@ -483,6 +516,10 @@ def link(modules: list[Module]) -> tuple[list[Edge], list[Edge], list[tuple[str,
         for site in module.sites:
             name = site.target if site.target is not None else site.scope.lookup(site.spelling)
             name = _resolve_export(name, exports, module.typed)
+            if module.track_fields and site.kind == "call":
+                owner, _, method = name.rpartition(".")
+                if owner in receivers:
+                    name = _join(receivers[owner], method)
             symbol = symbols.get(name)
             owner = site.scope.owner
             if site.kind == "call" and symbol and owner:

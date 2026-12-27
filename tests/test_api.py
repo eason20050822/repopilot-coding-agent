@@ -127,7 +127,10 @@ def live_http(settings):
 
 def test_live_disconnect_at_approval_and_resume_from_last_event_id(settings):
     with live_http(settings) as client:
-        url = submit(client, case_id="001", hitl=True, runner="langgraph", engine="local")
+        # Pin the single-approval transcript to its original solver.
+        url = submit(
+            client, case_id="001", version="v2", hitl=True, runner="langgraph", engine="local"
+        )
         seen = []
         with client.stream("GET", url + "/events") as stream:
             for event in parse_sse(stream):
@@ -179,8 +182,23 @@ def test_live_disconnect_at_approval_and_resume_from_last_event_id(settings):
         assert reopened.post(url + "/cancel").status_code == 409
 
 
+def test_v3_retried_patch_requires_a_new_approval(api):
+    url = submit(api, case_id="001", hitl=True, runner="langgraph")
+    endpoint = url + "/decision"
+    first = wait_status(api, url, "waiting", min_patches=1)
+    assert api.post(endpoint, json={"attempt": 1, "approved": True}).status_code == 200
+    second = wait_status(api, url, "waiting", min_patches=2)
+    assert second["patches"][0]["outcome"] == "rolled_back"
+    assert first["patches"][0]["diff"] != second["patches"][1]["diff"]
+    assert api.post(endpoint, json={"attempt": 1, "approved": True}).status_code == 409
+    assert api.post(endpoint, json={"attempt": 2, "approved": True}).status_code == 200
+    final = wait_status(api, url, "passed")
+    assert final["report"]["version"] == "v3"
+    assert final["report"]["diff"] == second["patches"][1]["diff"]
+
+
 def test_parallel_approvals_do_not_leak_across_tasks_or_exceed_capacity(api):
-    urls = [submit(api, case_id="001", hitl=True, runner="python") for _ in range(3)]
+    urls = [submit(api, case_id="001", version="v2", hitl=True, runner="python") for _ in range(3)]
     for url in urls:
         wait_status(api, url, "waiting")
     assert api.post("/api/runs", json={"case_id": "001"}).status_code == 429

@@ -19,6 +19,7 @@ from pathlib import Path
 from .collection import collection_settings
 
 _LOG_LIMIT = 64 * 1024
+Spectrum = dict[str, dict[int, tuple[int, int]]]
 
 
 @dataclass
@@ -30,9 +31,13 @@ class TestResult:
     failed: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     duration_ms: int = 0
+    spectrum: Spectrum = field(default_factory=dict)
 
     def as_dict(self) -> dict:
-        return asdict(self)
+        payload = asdict(self)
+        if not self.spectrum:
+            payload.pop("spectrum")
+        return payload
 
 
 def _environment(scratch: Path) -> dict[str, str]:
@@ -103,7 +108,27 @@ def _outcomes(report: Path) -> dict[str, str]:
     return results
 
 
-def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | None) -> TestResult:
+def _read_spectrum(path: Path, permitted: tuple[str, ...]) -> Spectrum:
+    if not permitted or not path.is_file() or path.stat().st_size > 8_000_000:
+        return {}
+    try:
+        allowed = set(permitted)
+        return {
+            key: {int(row): (int(f), int(p)) for row, (f, p) in hits.items()}
+            for key, hits in json.loads(path.read_bytes()).items()
+            if key in allowed
+        }
+    except (ValueError, AttributeError, TypeError, OverflowError, RecursionError):
+        return {}
+
+
+def run_in_copy(
+    root: Path,
+    timeout: float,
+    on_line: Callable[[str], None] | None,
+    *,
+    trace_files: tuple[str, ...] = (),
+) -> TestResult:
     """Run pytest in a disposable copy. The optional line sink must return.
 
     The subprocess deadline is enforced independently of the sink. Once the
@@ -112,6 +137,8 @@ def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | Non
     scratch = root / ".pytest-scratch"
     scratch.mkdir(exist_ok=True)
     report = root.parent / "nodes.jsonl"
+    if trace_files:
+        (root.parent / "trace.json").write_text(json.dumps(trace_files), encoding="utf-8")
     # Rebuild just the three validated naming rules. Never load a project's
     # addopts, testpaths, pythonpath or plugin configuration into the worker.
     try:
@@ -172,4 +199,5 @@ def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | Non
         failed=[node for node, status in outcomes.items() if status == "failed"],
         skipped=[node for node, status in outcomes.items() if status == "skipped"],
         duration_ms=round((time.monotonic() - start) * 1000),
+        spectrum=_read_spectrum(root.parent / "spectrum.json", trace_files),
     )
