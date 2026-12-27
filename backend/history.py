@@ -54,6 +54,16 @@ class History:
                 "INSERT INTO runs VALUES(?,?,?,?,'running',NULL)", (uid, title, case_id, now)
             )
 
+    def record_lines(self, uid: str, lines: list[Event]) -> None:
+        """Commit plain log lines together, preserving an SSE row for every sequence number."""
+        if not lines:
+            return
+        if any(line.kind != "line" or line.data for line in lines):
+            raise ValueError("Only plain log lines may bypass the audit handlers")
+        rows = [(uid, line.seq, line.model_dump_json()) for line in lines]
+        with self.open() as db:
+            db.executemany("INSERT INTO events VALUES(?,?,?)", rows)
+
     def record(self, uid: str, event: Event) -> None:
         with self.open() as db:
             db.execute(

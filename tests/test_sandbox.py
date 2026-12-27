@@ -250,6 +250,24 @@ def test_log_cap_preserves_failure_tail_when_client_disconnects(tmp_path):
     assert len(result.output) <= 65536 + 64
 
 
+def test_slow_output_sink_must_finish_before_returning(tmp_path):
+    # A local SQLite commit can outlive a short pytest process. Pausing once
+    # past the old two-second join reproduces a callback racing a closed pipe.
+    (tmp_path / "test_small.py").write_text("def test_small():\n    assert True\n")
+    messages = []
+
+    def slow_sink(line):
+        if not messages:
+            time.sleep(2.6)
+        messages.append(line)
+
+    with Workspace(tmp_path) as ws:
+        result = ws.run_pytest(timeout=10, on_line=slow_sink)
+    assert result.returncode == 0
+    assert "1 passed" in result.output
+    assert messages == result.output.splitlines()
+
+
 def test_infinite_loop_is_terminated_and_cleaned_up(tmp_path):
     (tmp_path / "test_stuck.py").write_text("def test_spin():\n    while True:\n        pass\n")
     start = time.monotonic()

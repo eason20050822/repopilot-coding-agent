@@ -102,7 +102,11 @@ def _outcomes(report: Path) -> dict[str, str]:
 
 
 def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | None) -> TestResult:
-    """Internal. The caller manages the throwaway directory containing root."""
+    """Run pytest in a disposable copy. The optional line sink must return.
+
+    The subprocess deadline is enforced independently of the sink. Once the
+    process is reaped, deliver the bounded output before publishing the result.
+    """
     scratch = root / ".pytest-scratch"
     scratch.mkdir(exist_ok=True)
     report = root.parent / "nodes.jsonl"
@@ -145,7 +149,10 @@ def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | Non
             _kill_tree(process)
             raise
         finally:
-            reader.join(timeout=2)
+            # Popen.__exit__ closes stdout. A timed join can close it while
+            # the reader is still inside a callback, lose the tail and emit
+            # stale log events into the next repair round.
+            reader.join()
         if timed_out:
             log.append(f"\n[sandbox] pytest timeout after {timeout:g}s, process tree terminated\n")
     outcomes = _outcomes(report)

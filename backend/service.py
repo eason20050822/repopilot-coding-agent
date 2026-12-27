@@ -66,9 +66,38 @@ class Service:
 
     def _work(self, uid: str, request: RunRequest, ctl: Control) -> None:
         started = perf_counter()
+        pending: list[Event] = []
+        pending_bytes = 0
+        flushed_ms: int | None = None
+
+        def flush_lines() -> None:
+            nonlocal pending_bytes, flushed_ms
+            if pending:
+                self.history.record_lines(uid, pending)
+                flushed_ms = pending[-1].elapsed_ms
+                pending.clear()
+                pending_bytes = 0
 
         def emit(event: Event) -> None:
+            nonlocal pending_bytes, flushed_ms
             with ctl.changed:
+                # Publish the first line immediately. During a burst, check the
+                # elapsed time on arrival rather than running per-job timers.
+                if event.kind == "line" and not event.data:
+                    pending.append(event)
+                    pending_bytes += len(event.message.encode("utf-8"))
+                    ctl.seq = event.seq
+                    if (
+                        flushed_ms is None
+                        or event.elapsed_ms - flushed_ms >= 80
+                        or len(pending) >= 32
+                        or pending_bytes >= 32 * 1024
+                    ):
+                        flush_lines()
+                    return
+                # A status change, patch or final report must never overtake logs.
+                flush_lines()
+                flushed_ms = None
                 if event.node == "FINAL_REPORT":
                     ctl.sealed = True
                 if event.kind == "approval":
