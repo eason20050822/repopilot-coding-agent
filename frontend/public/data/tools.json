@@ -1,0 +1,733 @@
+{
+  "case_id": "001",
+  "tools": [
+    {
+      "name": "get_repo_map",
+      "description": "List indexed Python files, symbol line ranges, imports and call edges.",
+      "inputSchema": {
+        "properties": {
+          "max_chars": {
+            "default": 6000,
+            "maximum": 12000,
+            "minimum": 100,
+            "title": "Max Chars",
+            "type": "integer"
+          }
+        },
+        "title": "get_repo_mapArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "repo_map": {
+            "title": "Repo Map",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "repo_map",
+          "files"
+        ],
+        "title": "MapResult",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "read_code_slice",
+      "description": "Read up to 200 lines from an indexed path. Both endpoints are 1-based, inclusive.",
+      "inputSchema": {
+        "properties": {
+          "path": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          },
+          "start": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Start",
+            "type": "integer"
+          },
+          "end": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "End",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "path",
+          "start",
+          "end"
+        ],
+        "title": "read_code_sliceArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "integer"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "path",
+          "start",
+          "end",
+          "code"
+        ],
+        "title": "SourceSlice",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search_symbol_refs",
+      "description": "Find static references to a symbol id, qualified name or short name.",
+      "inputSchema": {
+        "properties": {
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "search_symbol_refsArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$defs": {
+          "Reference": {
+            "properties": {
+              "path": {
+                "title": "Path",
+                "type": "string"
+              },
+              "line": {
+                "title": "Line",
+                "type": "integer"
+              },
+              "column": {
+                "title": "Column",
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "definition",
+                  "import",
+                  "call",
+                  "read",
+                  "write"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "symbol": {
+                "title": "Symbol",
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "line",
+              "column",
+              "kind",
+              "symbol"
+            ],
+            "title": "Reference",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/$defs/Reference"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "name",
+          "refs",
+          "total"
+        ],
+        "title": "SearchResult",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "apply_unified_diff",
+      "description": "Apply a reviewed Python diff to the copy, check syntax and rebuild the index.",
+      "inputSchema": {
+        "properties": {
+          "diff": {
+            "maxLength": 262144,
+            "minLength": 1,
+            "title": "Diff",
+            "type": "string"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Revision"
+          }
+        },
+        "required": [
+          "diff"
+        ],
+        "title": "apply_unified_diffArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "applied": {
+            "title": "Applied",
+            "type": "boolean"
+          },
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Paths",
+            "type": "array"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "applied",
+          "paths"
+        ],
+        "title": "PatchResult",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "run_pytest_sandbox",
+      "description": "Run real pytest in another temporary copy. Use only with trusted Python code.",
+      "inputSchema": {
+        "properties": {
+          "timeout": {
+            "default": 15,
+            "maximum": 30,
+            "minimum": 0.2,
+            "title": "Timeout",
+            "type": "number"
+          },
+          "expected_revision": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Expected Revision"
+          }
+        },
+        "title": "run_pytest_sandboxArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "returncode": {
+            "title": "Returncode",
+            "type": "integer"
+          },
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "timed_out": {
+            "title": "Timed Out",
+            "type": "boolean"
+          },
+          "passed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Passed",
+            "type": "array"
+          },
+          "failed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Failed",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "duration_ms": {
+            "title": "Duration Ms",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "returncode",
+          "output",
+          "timed_out",
+          "passed",
+          "failed",
+          "skipped",
+          "duration_ms"
+        ],
+        "title": "Verification",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "git_diff_summary",
+      "description": "Count net added and deleted lines per file against the original snapshot.",
+      "inputSchema": {
+        "properties": {},
+        "title": "git_diff_summaryArguments",
+        "type": "object",
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$defs": {
+          "Change": {
+            "properties": {
+              "path": {
+                "title": "Path",
+                "type": "string"
+              },
+              "added": {
+                "title": "Added",
+                "type": "integer"
+              },
+              "removed": {
+                "title": "Removed",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "added",
+              "removed"
+            ],
+            "title": "Change",
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "title": "Case Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/$defs/Change"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "case_id",
+          "revision",
+          "files",
+          "added",
+          "removed"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "audit": [
+    {
+      "time": "2026-12-27T07:36:14.734092+00:00",
+      "tool": "get_repo_map",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 13,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.734092+00:00",
+      "tool": "read_code_slice",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 0,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.734594+00:00",
+      "tool": "search_symbol_refs",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 0,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.740245+00:00",
+      "tool": "apply_unified_diff",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 6,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.964948+00:00",
+      "tool": "run_pytest_sandbox",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 225,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.964948+00:00",
+      "tool": "git_diff_summary",
+      "status": "ok",
+      "message": "Completed",
+      "duration_ms": 0,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.964948+00:00",
+      "tool": "read_code_slice",
+      "status": "blocked",
+      "message": "Path must match an indexed, relative Python file.",
+      "duration_ms": 0,
+      "case_id": "001"
+    },
+    {
+      "time": "2026-12-27T07:36:14.964948+00:00",
+      "tool": "run_pytest_sandbox",
+      "status": "blocked",
+      "message": "Unexpected arguments. Use the published tool schema.",
+      "duration_ms": 0,
+      "case_id": "001"
+    }
+  ],
+  "examples": {
+    "get_repo_map": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/call",
+        "params": {
+          "name": "get_repo_map",
+          "arguments": {
+            "max_chars": 2000
+          }
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 0,
+        "repo_map": "freight.py\n  imports tariffs.py\n  7-14 class Parcel\n  11-14 def Parcel.gross_grams(self) -> int\n  17-22 def book_freight(zone: str, parcels: list[Parcel], offers: list[Offer]) -> str -> tariffs.py:cheapest\ntariffs.py\n  5-14 class Offer\n  11-14 def Offer.accepts(self, zone: str, weight: int) -> bool\n  17-21 def cheapest(offers: list[Offer], zone: str, weight: int) -> Offer\ntest_freight.py\n  imports freight.py, tariffs.py\n  13-15 def test_full_box_uses_the_economy_rate() -> freight.py:Parcel, freight.py:book_freight\n  18-19 def test_largest_supported_load() -> freight.py:Parcel, freight.py:book_freight\n  22-23 def test_wrapping_can_bump_the_shipment_up_a_tier() -> freight.py:Parcel, freight.py:book_freight\n  26-27 def test_small_parcel_stays_in_zone() -> freight.py:Parcel, freight.py:book_freight\n  30-32 def test_no_matching_route() -> freight.py:Parcel, freight.py:book_freight\n  35-37 def test_overloaded() -> freight.py:Parcel, freight.py:book_freight\n  40-42 def test_negative_weight_is_rejected() -> freight.py:Parcel, freight.py:book_freight",
+        "files": [
+          "freight.py",
+          "tariffs.py",
+          "test_freight.py"
+        ]
+      }
+    },
+    "read_code_slice": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "read_code_slice",
+          "arguments": {
+            "path": "tariffs.py",
+            "start": 9,
+            "end": 15
+          }
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 0,
+        "path": "tariffs.py",
+        "start": 9,
+        "end": 15,
+        "code": "    cents: int\n\n    def accepts(self, zone: str, weight: int) -> bool:\n        if zone != self.zone:\n            return False\n        return weight < self.limit_grams\n"
+      }
+    },
+    "search_symbol_refs": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "search_symbol_refs",
+          "arguments": {
+            "name": "cheapest"
+          }
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 0,
+        "name": "cheapest",
+        "refs": [
+          {
+            "path": "freight.py",
+            "line": 3,
+            "column": 28,
+            "kind": "import",
+            "symbol": "tariffs.py:cheapest"
+          },
+          {
+            "path": "freight.py",
+            "line": 21,
+            "column": 5,
+            "kind": "write",
+            "symbol": "tariffs.py:cheapest"
+          },
+          {
+            "path": "freight.py",
+            "line": 21,
+            "column": 16,
+            "kind": "call",
+            "symbol": "tariffs.py:cheapest"
+          },
+          {
+            "path": "freight.py",
+            "line": 22,
+            "column": 12,
+            "kind": "read",
+            "symbol": "tariffs.py:cheapest"
+          },
+          {
+            "path": "tariffs.py",
+            "line": 17,
+            "column": 1,
+            "kind": "definition",
+            "symbol": "tariffs.py:cheapest"
+          }
+        ],
+        "total": 5
+      }
+    },
+    "apply_unified_diff": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "apply_unified_diff",
+          "arguments": {
+            "diff": "--- a/tariffs.py\n+++ b/tariffs.py\n@@ -11,7 +11,7 @@\n     def accepts(self, zone: str, weight: int) -> bool:\n         if zone != self.zone:\n             return False\n-        return weight < self.limit_grams\n+        return weight <= self.limit_grams\n \n \n def cheapest(offers: list[Offer], zone: str, weight: int) -> Offer:\n",
+            "expected_revision": 0
+          }
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 1,
+        "applied": true,
+        "paths": [
+          "tariffs.py"
+        ]
+      }
+    },
+    "run_pytest_sandbox": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "run_pytest_sandbox",
+          "arguments": {
+            "timeout": 15,
+            "expected_revision": 1
+          }
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 1,
+        "returncode": 0,
+        "output": "============================= test session starts =============================\ncollecting ... collected 7 items\n\ntest_freight.py::test_full_box_uses_the_economy_rate PASSED              [ 14%]\ntest_freight.py::test_largest_supported_load PASSED                      [ 28%]\ntest_freight.py::test_wrapping_can_bump_the_shipment_up_a_tier PASSED    [ 42%]\ntest_freight.py::test_small_parcel_stays_in_zone PASSED                  [ 57%]\ntest_freight.py::test_no_matching_route PASSED                           [ 71%]\ntest_freight.py::test_overloaded PASSED                                  [ 85%]\ntest_freight.py::test_negative_weight_is_rejected PASSED                 [100%]\n\n============================== 7 passed in 0.01s ==============================\n",
+        "timed_out": false,
+        "passed": [
+          "test_freight.py::test_full_box_uses_the_economy_rate",
+          "test_freight.py::test_largest_supported_load",
+          "test_freight.py::test_wrapping_can_bump_the_shipment_up_a_tier",
+          "test_freight.py::test_small_parcel_stays_in_zone",
+          "test_freight.py::test_no_matching_route",
+          "test_freight.py::test_overloaded",
+          "test_freight.py::test_negative_weight_is_rejected"
+        ],
+        "failed": [],
+        "skipped": [],
+        "duration_ms": 218
+      }
+    },
+    "git_diff_summary": {
+      "request": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "git_diff_summary",
+          "arguments": {}
+        }
+      },
+      "result": {
+        "case_id": "001",
+        "revision": 1,
+        "files": [
+          {
+            "path": "tariffs.py",
+            "added": 1,
+            "removed": 1
+          }
+        ],
+        "added": 1,
+        "removed": 1
+      }
+    }
+  }
+}
