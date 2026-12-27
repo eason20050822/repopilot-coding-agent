@@ -1,0 +1,37 @@
+## 五个 Bad Case 复盘
+
+完整流程在自建的 25 道开发题上从 11 题提升到 25 题，新增的 15 题只从 0 题提升到 1 题。唯一修好的新增题是 033。下面选两对业务规则接近、实现不同的案例，再看一个异步缓存故障，解释为什么不能把开发题的通过率当作泛化能力。每轮回归数均与原始基线比较，同一个测试多次变红只代表多次误改。
+
+### 005 · 会议室交接，排序的第二个字段决定峰值
+
+[`test_reuse_between_adjacent_slots`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/005_room_overlap/test_rooms.py#L6-L18) 中，前一场第 60 分钟结束，后一场同一分钟开始。只需 1 间会议室，程序却报 2 间。基线 4 项通过、3 项失败。
+
+[v1 的三次尝试](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=005&version=v1) 分别放宽零时长校验、将整段追加改成逐项展开、将峰值改成最小值，新增回归依次为 1、3、2 项。第二轮把时间段拆成了两个整数，下游解包时报错。这个新错误来自补丁，回滚后继续追它会偏离最初的房间数问题。
+
+[v2 第一轮](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=005&version=v2) 把结束时刻算成开始时刻减时长，新增 2 项回归。回滚后，检索结果首次包含 [`occupancy_events`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/005_room_overlap/occupancy.py#L4-L11)。第二轮的 `tie-order` 修改了次排序键，让同刻的释放事件（−1）先于占用事件（+1），7 项全部通过。下一步可以对输入顺序做排列测试，检查同一批会议的峰值是否稳定。
+
+### 026 · 租赁交接，同一业务规则换了写法就失效
+
+[`test_same_day_handover_in_either_import_order`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/026_gear_rental/test_rental_calendar.py#L30-L35) 已经做了这个排列测试。库存 10 台，相邻两单分别占 6 台、4 台，无论先录哪一单，都应剩 4 台。[原实现](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/026_gear_rental/rental_ledger.py#L20-L34) 只按日期稳定排序。后单先录时，同日取走 4 台排在归还 6 台之前，瞬时占用被算成 10 台。
+
+基线 4 项通过、2 项失败。[v2 的三轮补丁](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=026&version=v2) 都改在正确函数 `peak_usage` 里，却分别放宽非空区间判断、颠倒起点和终点的截取函数。三轮都额外破坏了 `test_bookings_touching_only_the_query_endpoints`，三次都回滚。005 的规则能翻转 `sorted` 中现成的次排序键，这里用的是原地 `sort`，还缺少次排序键。下一步应检验“同日变动合并后再统计峰值”的候选，保留查询端点用例作为约束。
+
+### 023 · 镜像标签，两个相同的分隔符承担不同职责
+
+[`test_explicit_port_is_part_of_repository`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/023_release_label/test_releases.py#L6-L10) 是基线唯一的失败项，另有 6 项通过。输入 `infra:registry.local:5000/tools/builder:v3` 中，团队是 `infra`，端口属于仓库名，标签只有 `v3`。
+
+[v1](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=023&version=v1) 先后误改列表追加、去重判断和团队字段的切分方向，每轮都新增 3 项回归。[v2](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=023&version=v2) 第一轮直接命中 [`parse_release`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/023_release_label/image_reference.py#L13-L18)，却也先改了第一处切分，连 `test_ordinary_tagged_image` 都失败。回滚后第二轮保留团队字段的左切，只把剩余引用改为从右切一次，7 项全过。函数命中率掩盖了同一函数内选错表达式的问题，可以再记录首次正确修改所在行。
+
+### 035 · 标签可省略时，右切一次也无法处理所有输入
+
+新增工程的 [三条失败用例](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/035_image_reference/test_deploy_queue.py#L30-L45) 分别包含端口加显式标签、只有端口、端口加摘要。另有 4 项基线通过。`localhost:8081/web` 应追加默认标签，已用摘要固定的引用则应保持原样。
+
+[`parse_image_ref`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/035_image_reference/image_reference.py#L23-L33) 在第一个冒号切分。[v2 第一轮](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=035&version=v2) 改了仓库名的空白校验，没有新增回归，原来 3 项仍失败。第二、三轮分别改了默认标签条件和摘要校验，新增 2、3 项回归，均破坏了 `test_digest_pin_does_not_gain_a_default_tag`。三轮都没有改变端口识别。改进时应先隔离摘要，再比较最后一个冒号和最后一个斜杠的位置，同时保留空标签拒绝测试。这个输入契约比 023 多了“标签缺省”这一种状态。
+
+### 034 · 异步缓存，旧任务完成时还拥有写入权吗
+
+[`test_old_success_arriving_last_cannot_undo_a_policy_change`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/034_policy_cache/test_upload_guard.py#L88-L130) 让新查询先返回限额 50，再让旧查询返回 100。原请求可以收到旧结果，但后续大小为 70 的上传仍应被拒绝。基线 3 项通过、3 项失败。[`PolicyCache._refresh`](https://github.com/eason20050822/repopilot-coding-agent/blob/79d27baef8b384e85025c64230989fda55aeea1c/backend/benchmark/repos/034_policy_cache/policy_cache.py#L11-L28) 无条件写回，且在退出时按键清理进行中的任务。旧请求成功会覆盖新策略，旧请求失败也可能移除新任务的登记。
+
+初次评测时，[v1 第三轮](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v1) 给自定义 `get` 多传了一个参数。调用在发出启动信号前就抛出 `TypeError`，等待信号的测试挂起，触发进程超时。本次报告采用[为信号和场景分别设置 1 秒、2 秒上限](https://github.com/eason20050822/repopilot-coding-agent/commit/79d27baef8b384e85025c64230989fda55aeea1c)后两版重跑的结果。正式记录中该轮 2 项报 `TypeError`，4 项报测试级 `TimeoutError`，共新增 3 项回归。进程正常返回测试失败，沙箱的 `timed_out` 为假。
+
+[v2](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v2) 第一轮把限额相等也判为超限，破坏了 `test_reuses_team_limits_and_invalidates_only_the_named_team`。第二轮改了零字节校验，没有新增回归，仍有 3 项失败。两轮均回滚，第三次定位后无新候选。下一步应围绕任务身份或代次同时约束写回与清理，并分别验证旧任务迟到成功和迟到失败两种顺序。

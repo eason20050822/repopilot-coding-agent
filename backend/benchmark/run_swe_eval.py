@@ -26,6 +26,11 @@ from .report import render
 
 def sanitize(text: str) -> str:
     """Normalize machine-specific paths and object addresses in public evidence."""
+    text = re.sub(
+        r"(?i)(?:\.\.[\\/]){2,}(?:[^\\/\n\"<>:]+[\\/])*?lib[\\/]asyncio[\\/]",
+        "<stdlib>/asyncio/",
+        text,
+    )
     text = re.sub(r"(?i)[a-z]:[\\/][^\n\"<>|]*?[\\/](?=[^\\/\s]+\.py\b)", "<local>/", text)
     text = re.sub(r"/(?:home|Users|tmp|opt|usr)/[^\"'\n]+?/(?=[^/\s]+\.py\b)", "<local>/", text)
     text = re.sub(r"0x[0-9a-fA-F]{7,}", "0x…", text)
@@ -109,7 +114,7 @@ def evaluate(versions: list[str], workers: int) -> tuple[dict, dict]:
                 if baselines.setdefault(case_id, baseline) != baseline:
                     raise RuntimeError(f"Inconsistent test results in case {case_id}")
                 if events:
-                    replays[case_id] = events
+                    replays.setdefault(case_id, {})[version] = events
                 print(*job, report["status"], len(report["attempts"]), flush=True)
         metrics = summarize(runs)
         result["versions"][version] = {"metrics": metrics, "runs": runs}
@@ -137,11 +142,14 @@ def save(result: dict, replays: dict, output: Path) -> None:
     write(public / "results.json", json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     write(public / "cases.json", json.dumps(result["cases"], ensure_ascii=False, indent=2))
     for case in result["cases"]:
-        replay = {"case": case, "events": replays[case["id"]]}
-        write(
-            public / "runs" / (case["id"] + ".json"),
-            json.dumps(replay, ensure_ascii=False, separators=(",", ":")),
-        )
+        traces = replays[case["id"]]
+        for version, events in traces.items():
+            folder = "runs" if version == next(reversed(traces)) else f"runs-{version}"
+            replay = {"case": case, "events": events}
+            write(
+                public / folder / (case["id"] + ".json"),
+                json.dumps(replay, ensure_ascii=False, separators=(",", ":")),
+            )
 
 
 def check(result: dict, reference: dict) -> None:

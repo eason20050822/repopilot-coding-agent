@@ -153,10 +153,11 @@ def _check_replay(events: list[Event], report: Report) -> None:
             )
 
 
-def test_all_replays_match_latest_full_strategy_and_have_resolved_graphs(evidence):
-    latest = evidence["versions"].get("v2") or evidence["versions"]["v1"]
+@pytest.mark.parametrize(("folder", "version"), [("runs-v1", "v1"), ("runs", "v2")])
+def test_all_replays_match_full_strategy_and_have_resolved_graphs(evidence, folder, version):
+    latest = evidence["versions"][version]
     for case_id, (case, root) in catalog().items():
-        replay = json.loads((PUBLIC / "runs" / f"{case_id}.json").read_bytes())
+        replay = json.loads((PUBLIC / folder / f"{case_id}.json").read_bytes())
         assert replay["case"] == case.model_dump()
         events = [Event.model_validate(event) for event in replay["events"]]
         expected = latest["runs"][case_id][STRATEGIES[-1]]

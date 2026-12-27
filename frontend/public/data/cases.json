@@ -148,5 +148,95 @@
     "category": "regression",
     "title": "审阅摘录丢失末行",
     "issue": "The review mode of export_excerpt omits the last line selected by a reviewer. The editor reports zero-based line numbers and includes both endpoints. Existing batch jobs use the same line numbers but expect the stop line to be excluded."
+  },
+  {
+    "id": "026",
+    "category": "boundary",
+    "title": "同日归还和取件导致可租数量偏低",
+    "issue": "RentalCalendar.available sometimes reports fewer cameras available after we import the same bookings in a different order. A camera is free again on its return date, even if someone else picks it up that morning. The result should be the number of units a new customer could keep for the entire requested period."
+  },
+  {
+    "id": "027",
+    "category": "boundary",
+    "title": "分块接收电表读数时中文表名偶发解码失败",
+    "issue": "The same UTF-8 meter export works from a file but sometimes raises UnicodeDecodeError when passed to iter_readings in network chunks. All readings and their original labels should survive arbitrary chunk boundaries. We need complete rows as soon as they arrive because the feed can stay open indefinitely. Invalid UTF-8 should still raise an error."
+  },
+  {
+    "id": "028",
+    "category": "boundary",
+    "title": "换乘次数受限时漏报可行低价路线",
+    "issue": "TransitPlanner.quote has been returning None or quoting an expensive nonstop ticket on some routes where a cheaper itinerary meets the passenger's transfer limit. It should return the lowest total fare in cents among all qualifying trips, and None only when none qualifies. With zero transfers the passenger can still take one direct ride."
+  },
+  {
+    "id": "029",
+    "category": "state",
+    "title": "换班后调度台仍显示上一班人员",
+    "issue": "The dispatch console stays open through shift changes. After ShiftRoster.replace_shift succeeds, an existing DispatchBoard still lists people from the previous shift and can even send a badge lookup to the wrong operator. Both the directory and badge lookup should reflect the new crew immediately, including when nobody is on duty. A rejected handover should leave the current shift intact."
+  },
+  {
+    "id": "030",
+    "category": "state",
+    "title": "照片重新打标后旧标签仍命中",
+    "issue": "Editors use Gallery.publish to replace the metadata for an existing photo ID. After a change, searches for removed labels still return that photo and the sidebar counts are wrong. Only the latest labels should apply, even if the editor clears them all. Other photos sharing a label must stay searchable, and withdrawing a photo after several edits should leave no trace of it."
+  },
+  {
+    "id": "031",
+    "category": "state",
+    "title": "座位预订被拒后余票与订单不符",
+    "issue": "The box office sees seats disappear after a rejected group booking. When an existing group changes its request, a failed change can also put its original seats back on sale. HoldDesk.reserve should either accept the entire request or leave both the group's previous hold and availability in every section unchanged. A successful replacement can reuse that group's own seats. Sold-out and unknown sections should still report their usual errors."
+  },
+  {
+    "id": "032",
+    "category": "async",
+    "title": "异步通知中途变更订阅导致漏发或多发",
+    "issue": "IncidentFeed.report sometimes skips a watcher when another watcher unsubscribes during delivery. A newly registered watcher can also receive an incident that was already being announced. Each report should reach exactly the subscriptions active for its team when delivery began, in registration order. Changes should apply to subsequent reports."
+  },
+  {
+    "id": "033",
+    "category": "async",
+    "title": "并发查询运费时承运商与报价错配",
+    "issue": "ShippingDesk.options sometimes shows one carrier's price next to another name. If one provider doesn't serve the destination, a different carrier can disappear from checkout. The available carriers should appear in configured order with their own prices regardless of response timing. Requests still need to run concurrently."
+  },
+  {
+    "id": "034",
+    "category": "async",
+    "title": "旧的上传限额查询在失效后干扰新策略",
+    "issue": "After UploadGuard.policy_changed, uploads sometimes use the old team limit again, even after a check has already seen the new limit. We also see duplicate policy reads if an earlier lookup fails while the replacement is running. Existing checks may finish with their original result or error. Later checks must use only the updated policy and share one outstanding lookup per team."
+  },
+  {
+    "id": "035",
+    "category": "parsing",
+    "title": "私有镜像仓库的端口被误认成标签",
+    "issue": "The deployment worker rejects images from our internal registry. For example, pull_queue(['registry.intra:5000/ops/agent:canary']) raises an invalid tag error. A registry port should remain part of the repository name. References from these hosts need the same tag and digest handling as public images, including the default tag when neither is specified."
+  },
+  {
+    "id": "036",
+    "category": "parsing",
+    "title": "订阅关键词中的标点导致工单误报和漏报",
+    "issue": "The support digest sends alerts for workerXv2 when I subscribe to worker.v2, and subscriptions like [ops] miss the actual marker. KeywordWatch should treat each supplied phrase as literal text, including punctuation. Keep case-insensitive matching, the existing word boundaries and the preference for longer phrases at the same position."
+  },
+  {
+    "id": "037",
+    "category": "parsing",
+    "title": "分页链接中的标点使同步任务中断",
+    "issue": "Our sync job stops in page_links when a Link header contains a cursor such as </items?after=a,b> or a title like \"North; sales, Q1\". Commas and semicolons are valid data inside a link target or a quoted parameter, including titles with escaped quotes. parse_links should preserve those values and still return each link and its parameters separately so pagination can follow the correct URL."
+  },
+  {
+    "id": "038",
+    "category": "regression",
+    "title": "派送线路无法关闭默认选项",
+    "issue": "Since the route settings importer changed, build_dispatch_job keeps booking retries even when a route sets retry_count to 0. The route should also be able to turn off signature_required with false or clear the label_prefix with an empty string. Missing settings and nulls from the importer should still inherit the account's values."
+  },
+  {
+    "id": "039",
+    "category": "regression",
+    "title": "多装卸口停用报告重复计算重叠时段",
+    "issue": "After we started sending all loading docks in one feed, build_outage_report sometimes lists the same closure twice. A dock closed from 08:00 to 10:00 and again from 09:00 to 11:00 should have one 180-minute entry, even if another dock closes at 08:30. Overlapping or back-to-back closures count as continuous only for the same dock. The dispatch screen still needs the combined report in start-time order, with dock code breaking ties."
+  },
+  {
+    "id": "040",
+    "category": "regression",
+    "title": "工单通知仍发送给已取消的订阅",
+    "issue": "Since switching the ticket board to batched notifications, TicketBoard.move still calls a watcher that an earlier watcher just cancelled. Cancellation should take effect immediately for pending calls. New subscriptions, including a fresh subscription for the same callback, should only see subsequent changes. Each subscription should remain independent, and notifications should keep their registration order."
   }
 ]
