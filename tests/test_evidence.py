@@ -6,6 +6,7 @@ import json
 import re
 from collections import Counter
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 import pytest
 
@@ -21,6 +22,21 @@ from backend.sandbox.patch import apply_diff
 PUBLIC = PROJECT / "frontend" / "public" / "data"
 RESULTS = PROJECT / "backend" / "benchmark" / "results.json"
 MARKDOWN = PROJECT / "docs" / "SWE_BENCH_REPORT.md"
+
+
+def test_repository_links_resolve_in_source_and_rendered_notes():
+    for doc in [
+        PROJECT / "README.md",
+        RESULTS.with_name("case_notes.md"),
+        *MARKDOWN.parent.glob("*.md"),
+    ]:
+        text = doc.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)\n]+)\)", text):
+            link = urlsplit(target)
+            if link.scheme or link.netloc or not link.path:
+                continue
+            path = (doc.parent / unquote(link.path)).resolve()
+            assert path.is_relative_to(PROJECT) and path.exists(), (doc.name, target)
 
 
 @pytest.fixture(scope="module")

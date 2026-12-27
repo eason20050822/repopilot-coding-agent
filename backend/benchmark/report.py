@@ -191,5 +191,8 @@ def render(
         lines.append(f"|{case['id']}|{case['category']}|{case['title']}|" + "|".join(cells) + "|")
     notes = Path(__file__).with_name("case_notes.md")
     if notes.is_file() and "v2" in versions:
-        lines.extend(["", notes.read_text(encoding="utf-8").strip()])
+        # Notes live alongside the raw results. Rebase their relative links
+        # when embedding them in docs/SWE_BENCH_REPORT.md.
+        body = notes.read_text(encoding="utf-8").strip()
+        lines.extend(["", body.replace("](./", "](../backend/benchmark/")])
     return "\n".join(lines) + "\n"
