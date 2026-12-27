@@ -11,8 +11,10 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,6 +166,14 @@ def wait_ready(vite: subprocess.Popen, stop: threading.Event) -> bool:
             health = json.loads(fetch(API, "/api/health"))
             if "version" not in health or b'id="root"' not in fetch(UI, "/"):
                 raise RuntimeError("Unexpected response. Check ports 8765 and 5173.")
+            # An unresolved Vite module can return raw TSX or the HTML shell
+            # with HTTP 200. The dev client must be usable before claiming readiness.
+            client = fetch(UI, "/@vite/client")
+            entry = fetch(UI, "/src/main.tsx")
+            if b"createHotContext" not in client or b"createRoot" not in entry or b"<App" in entry:
+                raise RuntimeError(
+                    "Vite did not serve its client and transformed application entry."
+                )
             return True
         except (OSError, http.client.HTTPException) as exc:
             if time.monotonic() > deadline:
@@ -186,6 +196,56 @@ def api_server(app):
     return LocalServer(config)
 
 
+@contextmanager
+def dev_frontend(node: str):
+    """Give Vite a temporary path without URL fragment/query delimiters if needed."""
+    if not any(c in str(FRONT) for c in "#?"):
+        yield FRONT
+        return
+    parent = Path(tempfile.mkdtemp(prefix="repopilot-vite-"))
+    link = parent / "project"
+    try:
+        if any(c in str(parent) for c in "#?"):
+            raise RuntimeError("Vite needs a project or temporary path without # or ?.")
+        if os.name == "nt":
+            # A local directory junction needs no developer mode or elevated rights.
+            subprocess.run(
+                [
+                    node,
+                    "-e",
+                    "require('node:fs').symlinkSync(process.argv[1], process.argv[2], 'junction')",
+                    str(ROOT),
+                    str(link),
+                ],
+                check=True,
+            )
+        else:
+            link.symlink_to(ROOT, target_is_directory=True)
+        if not link.samefile(ROOT):
+            raise RuntimeError("Unexpected temporary Vite directory.")
+        yield link / "frontend"
+    finally:
+        # Remove only our directory entry, never recursively remove a link target.
+        if os.path.lexists(link):
+            if os.name == "nt":
+                link.rmdir()
+            else:
+                link.unlink()
+        parent.rmdir()
+
+
+def start_vite(node: str, front: Path) -> subprocess.Popen:
+    env = os.environ.copy()
+    command = [node]
+    if front != FRONT:
+        command += ["--preserve-symlinks", "--preserve-symlinks-main"]
+        env["REPOPILOT_VITE_ALIAS"] = "1"
+    # On POSIX the working directory can resolve back to the physical path.
+    # Keep the explicit root as well as the Node entry point under the alias.
+    command += [str(front / VITE.relative_to(FRONT)), str(front), "--host", HOST, "--strictPort"]
+    return subprocess.Popen(command, cwd=front, env=env)
+
+
 def serve(node: str, smoke: bool) -> None:
     # Run FastAPI in this foreground interpreter. This avoids orphaning the
     # Python process behind a virtualenv launcher when a console is stopped.
@@ -206,7 +266,6 @@ def serve(node: str, smoke: bool) -> None:
                     raise RuntimeError("No benchmark fixtures found.")
                 if len(json.loads(fetch(API, "/api/tools"))["tools"]) != 6:
                     raise RuntimeError("Expected six MCP tools.")
-                fetch(UI, "/src/main.tsx")
                 fetch(UI, "/src/App.tsx")
                 print("Smoke test passed.", flush=True)
                 return
@@ -220,7 +279,7 @@ def serve(node: str, smoke: bool) -> None:
             server.should_exit = True
 
     # Launch Vite directly so cleanup never depends on a shell or npm wrapper.
-    with subprocess.Popen([node, str(VITE), "--host", HOST, "--strictPort"], cwd=FRONT) as vite:
+    with dev_frontend(node) as front, start_vite(node, front) as vite:
         watch = threading.Thread(target=monitor, daemon=True)
         watch.start()
         try:

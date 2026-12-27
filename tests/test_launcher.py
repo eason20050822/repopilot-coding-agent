@@ -2,6 +2,8 @@
 
 import json
 import multiprocessing
+import os
+import shutil
 import socket
 import sys
 from pathlib import Path
@@ -217,6 +219,76 @@ def test_failed_vite_and_wrong_server_are_detected(monkeypatch):
     running.poll.return_value = None
     with pytest.raises(RuntimeError, match="Unexpected response"):
         launcher.wait_ready(running, Event())
+
+
+@pytest.mark.parametrize(
+    ("client", "entry", "ready"),
+    [
+        (b"<!doctype html>", b"createRoot(app)", False),
+        (b"export function createHotContext() {}", b"createRoot(el).render(<App />)", False),
+        (b"export function createHotContext() {}", b"createRoot(el).render(jsx(App, {}))", True),
+    ],
+)
+def test_launcher_verifies_vite_modules_not_just_success_status(monkeypatch, client, entry, ready):
+    responses = {
+        (launcher.API, "/api/health"): b'{"version": "test"}',
+        (launcher.UI, "/"): b'<div id="root"></div>',
+        (launcher.UI, "/@vite/client"): client,
+        (launcher.UI, "/src/main.tsx"): entry,
+    }
+    monkeypatch.setattr(launcher, "fetch", lambda port, path: responses[port, path])
+    running = Mock()
+    running.poll.return_value = None
+    if ready:
+        assert launcher.wait_ready(running, Event())
+    else:
+        with pytest.raises(RuntimeError, match="transformed application"):
+            launcher.wait_ready(running, Event())
+
+
+def test_frontend_without_delimiters_starts_directly(tmp_path, monkeypatch):
+    front = tmp_path / "项目 1" / "frontend"
+    monkeypatch.setattr(launcher, "FRONT", front)
+    monkeypatch.setattr(launcher, "VITE", front / "bin/vite.js")
+    monkeypatch.delenv("REPOPILOT_VITE_ALIAS", raising=False)
+    spawn = Mock()
+    monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
+    with launcher.dev_frontend("node") as root:
+        assert root == front
+        launcher.start_vite("node", root)
+    (args,), options = spawn.call_args
+    assert args[:3] == ["node", str(front / "bin/vite.js"), str(front)]
+    assert options["cwd"] == front
+    assert "REPOPILOT_VITE_ALIAS" not in options["env"]
+
+
+@pytest.mark.skipif(
+    os.name == "nt" and not shutil.which("node"), reason="Windows junction uses Node"
+)
+def test_hash_in_project_path_uses_temporary_link_and_keeps_source(tmp_path, monkeypatch):
+    project = tmp_path / "项目 #1"
+    front = project / "frontend"
+    front.mkdir(parents=True)
+    entry = front / "index.html"
+    entry.write_bytes(b"original content")
+    node = shutil.which("node") or "node"
+    monkeypatch.setattr(launcher, "ROOT", project)
+    monkeypatch.setattr(launcher, "FRONT", front)
+    monkeypatch.setattr(launcher, "VITE", front / "bin/vite.js")
+    with pytest.raises(RuntimeError, match="startup interrupted"):
+        with launcher.dev_frontend(node) as safe:
+            assert "#" not in str(safe)
+            assert safe.samefile(front) and (safe / "index.html").samefile(entry)
+            spawn = Mock()
+            monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
+            launcher.start_vite(node, safe)
+            (args,), options = spawn.call_args
+            assert options["cwd"] == safe and options["env"]["REPOPILOT_VITE_ALIAS"] == "1"
+            assert "--preserve-symlinks" in args and "--preserve-symlinks-main" in args
+            assert str(safe / "bin/vite.js") in args
+            raise RuntimeError("startup interrupted")
+    assert not os.path.lexists(safe.parent.parent)
+    assert entry.read_bytes() == b"original content"
 
 
 def _run_local_api(listener, database, stop):
