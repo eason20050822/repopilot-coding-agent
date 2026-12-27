@@ -26,6 +26,12 @@ from .report import render
 
 def sanitize(text: str) -> str:
     """Normalize machine-specific paths and object addresses in public evidence."""
+    # The bounded tail of pytest output can start halfway through a stdlib path.
+    text = re.sub(
+        r"""(?im)^[^\n:'"<>]{0,512}?[\\/]lib[\\/]asyncio[\\/](?=[\w.]+\.py:\d+)""",
+        "<stdlib>/asyncio/",
+        text,
+    )
     text = re.sub(
         r"(?i)(?:\.\.[\\/]){2,}(?:[^\\/\n\"<>:]+[\\/])*?lib[\\/]asyncio[\\/]",
         "<stdlib>/asyncio/",
@@ -136,7 +142,7 @@ def write(path: Path, payload: str) -> None:
 def save(result: dict, replays: dict, output: Path) -> None:
     public = output / "frontend/public/data"
     payload = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
-    report = render(result)
+    report = render(result, controls_path=output / "backend/benchmark/controls.json")
     write(output / "backend/benchmark/results.json", payload)
     write(output / "docs/SWE_BENCH_REPORT.md", report)
     write(public / "results.json", json.dumps(result, ensure_ascii=False, separators=(",", ":")))
@@ -213,6 +219,15 @@ def check(result: dict, reference: dict, *, versions: list[str] | None = None) -
     print("All repair outcomes match the published experiment.")
 
 
+def reference_dir(output: Path | None) -> Path:
+    """Explicit paths always win. Never edit a recorded outcome during comparison."""
+    if output is not None:
+        return output / "backend/benchmark"
+    default = PROJECT / "backend/benchmark"
+    runtime = default / "references" / f"{sys.version_info.major}.{sys.version_info.minor}"
+    return runtime if runtime.is_dir() else default
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", choices=("v1", "v2", "both"), default="both")
@@ -225,19 +240,20 @@ def main() -> None:
     if not 1 <= args.workers <= 12:
         parser.error("workers should be between 1 and 12")
     versions = ["v1", "v2"] if args.version == "both" else [args.version]
+    if args.check:
+        path = reference_dir(args.output) / "results.json"
+        print(f"Read-only comparison against {path}", flush=True)
+        reference = json.loads(path.read_bytes())
+        result, _ = evaluate(versions, args.workers)
+        check(result, reference, versions=versions)
+        return
     if args.output is None:
         # Single-version experiments must never replace a published comparison.
-        args.output = (
-            PROJECT if args.check or args.version == "both" else PROJECT / ".local" / args.version
-        )
-    elif not args.check and args.version != "both" and args.output.resolve() == PROJECT:
+        args.output = PROJECT if args.version == "both" else PROJECT / ".local" / args.version
+    elif args.version != "both" and args.output.resolve() == PROJECT:
         parser.error("Use a separate output directory for single-version experiments.")
     result, replays = evaluate(versions, args.workers)
-    if args.check:
-        reference = json.loads((args.output / "backend/benchmark/results.json").read_bytes())
-        check(result, reference, versions=versions)
-    else:
-        save(result, replays, args.output)
+    save(result, replays, args.output)
 
 
 if __name__ == "__main__":

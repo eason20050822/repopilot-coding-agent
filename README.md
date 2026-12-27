@@ -77,6 +77,8 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 激活项目虚拟环境后运行以下命令。直接运行不带参数的评测命令会更新结果、报告及前端回放。加入 `--check` 可重新执行并比对已有数据。单版本试验默认单独写到 `.local/v1` 或 `.local/v2`。
 
+公开看板使用 Python 3.11 的记录。3.10 至 3.13 可逐项复现。3.14 的延迟注解求值会改变两道题的回归记录，主实验与消融的 `--check` 会自动选择[单独的实测参考](backend/benchmark/references/3.14/)。两套记录的补丁和最终通过率一致。自行归档时，可给主实验与消融命令依次加上同样的 `--output .local/my-run`，把结果保留在独立目录。
+
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt

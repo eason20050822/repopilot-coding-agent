@@ -19,8 +19,7 @@ ARMS = {
 }
 
 
-def control_table(result: dict) -> list[str]:
-    path = Path(__file__).with_name("controls.json")
+def control_table(result: dict, path: Path) -> list[str]:
     if not path.is_file() or "v2" not in result["versions"]:
         return []
     data = json.loads(path.read_bytes())
@@ -105,7 +104,7 @@ def paired(result: dict) -> list[str]:
     return lines
 
 
-def render(result: dict) -> str:
+def render(result: dict, *, controls_path: Path | None = None) -> str:
     n = len(result["cases"])
     lines = [
         "# RepoPilot 微型 SWE-bench 评测",
@@ -133,7 +132,7 @@ def render(result: dict) -> str:
                 f"{m['avg_attempts']:.2f}|{m['syntax_rate']:.2f}%|{m['token_saving']:.2f}%|"
             )
     lines.extend(paired(result))
-    lines.extend(control_table(result))
+    lines.extend(control_table(result, controls_path or Path(__file__).with_name("controls.json")))
     lines.extend(
         [
             "",

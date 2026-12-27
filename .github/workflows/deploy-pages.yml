@@ -41,7 +41,7 @@ jobs:
           python -m ruff check backend tests scripts
           python -m pytest -q
       - name: Reproduce recorded patches and metrics
-        if: matrix.python == '3.11'
+        if: matrix.python == '3.11' || matrix.python == '3.14'
         run: |
           python -m backend.benchmark.run_swe_eval --check --workers 4
           python -m backend.benchmark.verify_patches --check

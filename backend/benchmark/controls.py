@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import partial
@@ -25,7 +26,7 @@ from backend.sandbox import Workspace
 from .catalog import lookup
 from .metrics import aggregate
 from .report import ARMS, render
-from .run_swe_eval import fingerprint, write
+from .run_swe_eval import fingerprint, reference_dir, write
 
 HERE = Path(__file__).resolve().parent
 
@@ -88,11 +89,12 @@ def project(report: Report) -> dict:
     }
 
 
-def evaluate_controls(workers: int) -> dict:
-    published = json.loads((HERE / "results.json").read_bytes())
+def evaluate_controls(workers: int, directory: Path = HERE) -> dict:
+    published = json.loads((directory / "results.json").read_bytes())
     if published["source_sha256"] != fingerprint():
         raise RuntimeError("Regenerate the main experiment before running controls")
     data = {
+        "python": platform.python_version(),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "source_sha256": fingerprint(),
         "arms": {},
@@ -127,18 +129,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=min(6, os.cpu_count() or 1))
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--output", type=Path, help="Root of the matching main experiment")
     args = parser.parse_args()
     if not 1 <= args.workers <= 12:
         parser.error("workers should be between 1 and 12")
-    data = evaluate_controls(args.workers)
-    output = HERE / "controls.json"
+    directory = reference_dir(args.output) if args.check or args.output else HERE
+    output = directory / "controls.json"
+    if args.check:
+        print(f"Read-only comparison against {output}", flush=True)
+    data = evaluate_controls(args.workers, directory)
     if args.check:
         if data["arms"] != json.loads(output.read_bytes())["arms"]:
             raise RuntimeError("Control results changed")
     else:
         write(output, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-        result = json.loads((HERE / "results.json").read_bytes())
-        write(HERE.parents[1] / "docs/SWE_BENCH_REPORT.md", render(result))
+        result = json.loads((directory / "results.json").read_bytes())
+        write(
+            directory.parents[1] / "docs/SWE_BENCH_REPORT.md", render(result, controls_path=output)
+        )
 
 
 if __name__ == "__main__":
