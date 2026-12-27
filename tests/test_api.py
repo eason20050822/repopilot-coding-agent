@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
+import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -14,11 +17,18 @@ import pytest
 import uvicorn
 from fastapi.testclient import TestClient
 
+from backend.api import create_app
 from backend.config import Settings
 from backend.engine.remote import Proposal
 from backend.graph.types import Event, Report
-from backend.main import create_app
 from backend.sandbox.patch import make_diff
+
+
+def test_isolated_entry_points_do_not_load_the_desktop_project(tmp_path):
+    # A user's old .env may reference a directory which has since moved.
+    env = dict(os.environ, REPOPILOT_TRUSTED_REPOS=str(tmp_path / "missing"))
+    code = "import backend.api, scripts.approval_soak, scripts.browser_server"
+    subprocess.run([sys.executable, "-c", code], env=env, check=True, timeout=30)
 
 
 @pytest.fixture

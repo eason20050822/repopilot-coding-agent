@@ -75,6 +75,10 @@ def test_service_close_wakes_waiters_and_releases_capacity(settings):
     assert row["status"] == "cancelled"
     assert row["patches"][0]["decision"] == "cancelled"
     assert row["patches"][0]["outcome"] == "not_applied"
+    with pytest.raises(Busy):
+        service.submit(request)
+    assert len(service.history.recent()) == 1
+    assert not service.active
 
 
 def test_only_one_concurrent_approval_can_win(settings):

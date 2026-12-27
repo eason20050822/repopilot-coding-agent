@@ -42,6 +42,7 @@ class Service:
         self.pool = ThreadPoolExecutor(max_workers=capacity, thread_name_prefix="repair")
         self.lock = Lock()
         self.active: dict[str, Control] = {}
+        self.closing = False
 
     def submit(self, request: RunRequest) -> str:
         if request.case_id:
@@ -54,6 +55,8 @@ class Service:
             self.settings.check_endpoint()
         uid, ctl = uuid4().hex, Control()
         with self.lock:
+            if self.closing:
+                raise Busy("服务正在关闭。")
             if len(self.active) >= self.capacity:
                 raise Busy("有任务正在运行或等待审批，请稍后重试。")
             self.history.create(uid, title, request.case_id)
@@ -162,9 +165,14 @@ class Service:
             ctl.changed.notify_all()
         return True
 
-    def close(self) -> None:
+    def cancel_all(self) -> None:
+        """Begin shutdown before the ASGI server drains still-open SSE requests."""
         with self.lock:
+            self.closing = True
             ids = list(self.active)
         for uid in ids:
             self.cancel(uid)
+
+    def close(self) -> None:
+        self.cancel_all()
         self.pool.shutdown(wait=True)

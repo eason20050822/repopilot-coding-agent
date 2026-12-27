@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import http.client
 import json
 import os
@@ -69,7 +70,7 @@ def python_ready() -> bool:
     return True
 
 
-def frontend_ready() -> bool:
+def frontend_ready(node: str) -> bool:
     packages = json.loads((FRONT / "package-lock.json").read_bytes())["packages"]
     for group in ("dependencies", "devDependencies"):
         for name in packages[""].get(group, {}):
@@ -80,10 +81,28 @@ def frontend_ready() -> bool:
                 return False
             if installed.get("version") != packages[folder]["version"]:
                 return False
-    return VITE.is_file()
+    if not VITE.is_file():
+        return False
+    # npm classifies the platform binaries as optional. Vite loads Rolldown
+    # immediately, but Lightning CSS only when the first stylesheet needs it.
+    try:
+        probe = subprocess.run(
+            [
+                node,
+                "--input-type=module",
+                "--eval",
+                "import 'vite'; import '@vitejs/plugin-react'; import 'lightningcss'",
+            ],
+            cwd=FRONT,
+            capture_output=True,
+            timeout=15,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("Timed out loading Vite and its native dependencies.") from exc
+    return probe.returncode == 0
 
 
-def prepare(install: bool) -> None:
+def prepare(install: bool, node: str) -> None:
     if not python_ready():
         if not install:
             raise RuntimeError("Missing Python dependencies. Run with --install-only first.")
@@ -92,19 +111,32 @@ def prepare(install: bool) -> None:
             cwd=ROOT,
             check=True,
         )
-    if not frontend_ready():
+        if not python_ready():
+            raise RuntimeError("Installed Python dependency versions do not match the project.")
+    if not frontend_ready(node):
         if not install:
-            raise RuntimeError("Missing frontend dependencies. Run with --install-only first.")
+            raise RuntimeError(
+                "Missing frontend dependencies or unusable native bindings. "
+                "Run with --install-only first."
+            )
         npm = shutil.which("npm.cmd" if os.name == "nt" else "npm")
         if not npm:
             raise RuntimeError("Install npm with Node.js first.")
         subprocess.run(
-            [npm, "ci", "--include=dev", "--prefer-offline", "--no-audit", "--no-fund"],
+            [
+                npm,
+                "ci",
+                "--include=dev",
+                "--include=optional",
+                "--prefer-offline",
+                "--no-audit",
+                "--no-fund",
+            ],
             cwd=FRONT,
             check=True,
         )
-    if not (python_ready() and frontend_ready()):
-        raise RuntimeError("Installed dependency versions do not match the project.")
+        if not frontend_ready(node):
+            raise RuntimeError("Check installed frontend versions and native bindings for Vite.")
 
 
 def fetch(port: int, path: str) -> bytes:
@@ -137,13 +169,27 @@ def wait_ready(vite: subprocess.Popen, stop: threading.Event) -> bool:
     return False
 
 
-def serve(node: str, smoke: bool) -> None:
+def api_server(app):
     import uvicorn
 
+    class LocalServer(uvicorn.Server):
+        async def shutdown(self, sockets=None):
+            # Uvicorn drains responses before lifespan shutdown. Wake approvals
+            # now so connected browsers receive the final event and release SSE.
+            await asyncio.to_thread(app.state.service.cancel_all)
+            await super().shutdown(sockets=sockets)
+
+    config = uvicorn.Config(app, host=HOST, port=API, timeout_graceful_shutdown=3)
+    return LocalServer(config)
+
+
+def serve(node: str, smoke: bool) -> None:
     # Run FastAPI in this foreground interpreter. This avoids orphaning the
     # Python process behind a virtualenv launcher when a console is stopped.
     sys.path.insert(0, str(ROOT))
-    server = uvicorn.Server(uvicorn.Config("backend.main:app", host=HOST, port=API))
+    from backend.main import app
+
+    server = api_server(app)
     stop = threading.Event()
     errors: list[Exception] = []
 
@@ -216,7 +262,7 @@ def main() -> int:
             [str(PYTHON), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]]
         )
     node = node_binary()
-    prepare(install)
+    prepare(install, node)
     print("RepoPilot dependencies verified.", flush=True)
     if not (args.check_only or args.install_only):
         serve(node, args.smoke_test)

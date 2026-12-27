@@ -16,8 +16,8 @@ from threading import Thread
 import httpx
 import uvicorn
 
+from backend.api import create_app
 from backend.config import Settings
-from backend.main import create_app
 
 
 def exercise(client: httpx.Client) -> None:

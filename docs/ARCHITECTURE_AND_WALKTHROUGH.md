@@ -264,7 +264,7 @@ v2 依次选出 `cheapest`、`book_freight`、`Offer.accepts`，输出 `211 302`
 
 ## 5. 从点击「运行修复」追到历史记录
 
-前面的 Python 示例把事件放进内存列表。走 HTTP 时，[main.py](../backend/main.py) 提供接口，[service.py](../backend/service.py) 管理任务与人工决策，[history.py](../backend/history.py) 写 SQLite。图节点依旧使用同一个 `run_repair`。
+前面的 Python 示例把事件放进内存列表。走 HTTP 时，[main.py](../backend/main.py) 创建默认应用，[api.py](../backend/api.py) 提供接口，[service.py](../backend/service.py) 管理任务与人工决策，[history.py](../backend/history.py) 写 SQLite。图节点依旧使用同一个 `run_repair`。独立测试服务直接导入应用工厂并传入临时配置，不读取个人的环境文件或审计库。
 
 在本机服务启动后，用另一个 PowerShell 窗口跑一次不需人工审批的 001。`curl.exe -N` 会边收到数据边显示。最后一行命令只取任务状态。
 
