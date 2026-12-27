@@ -21,7 +21,7 @@ def test_reuses_team_limits_and_invalidates_only_the_named_team():
         assert await guard.allows("ops", 60)
         assert await guard.allows("media", 20)
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
     assert reads == ["media", "ops", "media"]
 
 
@@ -40,7 +40,7 @@ def test_lookup_failure_can_be_retried():
             await guard.allows("media", 10)
         assert await guard.allows("media", 10)
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
 
 
 class PolicySource:
@@ -60,12 +60,12 @@ def test_concurrent_checks_share_one_read():
         source = PolicySource()
         guard = UploadGuard(source.fetch)
         checks = asyncio.gather(guard.allows("ops", 40), guard.allows("ops", 70))
-        await source.started.wait()
+        await asyncio.wait_for(source.started.wait(), timeout=1.0)
         source.reply.set_result(50)
         assert await checks == [True, False]
         assert source.reads == ["ops"]
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
 
 
 def test_invalidated_response_cannot_refill_an_empty_cache():
@@ -73,7 +73,7 @@ def test_invalidated_response_cannot_refill_an_empty_cache():
         source = PolicySource()
         guard = UploadGuard(source.fetch)
         original = asyncio.create_task(guard.allows("ops", 70))
-        await source.started.wait()
+        await asyncio.wait_for(source.started.wait(), timeout=1.0)
         guard.policy_changed("ops")
         source.reply.set_result(100)
         assert await original
@@ -82,7 +82,7 @@ def test_invalidated_response_cannot_refill_an_empty_cache():
         source.reply.set_result(50)
         assert not await guard.allows("ops", 70)
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
 
 
 def test_old_success_arriving_last_cannot_undo_a_policy_change():
@@ -90,7 +90,7 @@ def test_old_success_arriving_last_cannot_undo_a_policy_change():
         source = PolicySource()
         guard = UploadGuard(source.fetch)
         original = asyncio.create_task(guard.allows("ops", 70))
-        await source.started.wait()
+        await asyncio.wait_for(source.started.wait(), timeout=1.0)
         old_reply = source.reply
         guard.policy_changed("ops")
         source.reply = asyncio.get_running_loop().create_future()
@@ -102,7 +102,7 @@ def test_old_success_arriving_last_cannot_undo_a_policy_change():
         assert not await guard.allows("ops", 70)
         assert len(source.reads) == 2
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
 
 
 def test_old_failure_does_not_split_the_replacement_lookup():
@@ -110,13 +110,13 @@ def test_old_failure_does_not_split_the_replacement_lookup():
         source = PolicySource()
         guard = UploadGuard(source.fetch)
         original = asyncio.create_task(guard.allows("ops", 70))
-        await source.started.wait()
+        await asyncio.wait_for(source.started.wait(), timeout=1.0)
         old_reply = source.reply
         guard.policy_changed("ops")
         source.started.clear()
         source.reply = asyncio.get_running_loop().create_future()
         replacement = asyncio.create_task(guard.allows("ops", 70))
-        await source.started.wait()
+        await asyncio.wait_for(source.started.wait(), timeout=1.0)
 
         old_reply.set_exception(ConnectionError("Previous read failed"))
         with pytest.raises(ConnectionError):
@@ -127,4 +127,4 @@ def test_old_failure_does_not_split_the_replacement_lookup():
         assert await asyncio.gather(replacement, follower) == [False, True]
         assert source.reads == ["ops", "ops"]
 
-    asyncio.run(scenario())
+    asyncio.run(asyncio.wait_for(scenario(), timeout=2.0))
