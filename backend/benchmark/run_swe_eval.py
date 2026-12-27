@@ -17,7 +17,7 @@ from pathlib import Path
 
 from backend.config import PROJECT, Settings
 from backend.graph.runner import run_repair
-from backend.graph.types import STRATEGIES, Event, RunRequest
+from backend.graph.types import STRATEGIES, Attempt, Event, Report, RunRequest
 
 from .catalog import REPOS, catalog
 from .metrics import summarize
@@ -152,32 +152,63 @@ def save(result: dict, replays: dict, output: Path) -> None:
             )
 
 
-def check(result: dict, reference: dict) -> None:
-    """Validate deterministic repair decisions, not clocks or traceback formatting."""
+# Test logs, reflections and the human-readable summary can vary by platform.
+# New structured fields enter the comparison by default.
+_REPORT_FIELDS = Report.model_fields.keys() - {"attempts", "duration_ms", "summary", "export_diff"}
+_ATTEMPT_FIELDS = Attempt.model_fields.keys() - {"detail", "reflection"}
+
+
+def _compare(actual: dict, expected: dict, fields: set[str], location: str) -> None:
+    for key in sorted(fields):
+        if key not in actual or key not in expected:
+            raise RuntimeError(f"{location}: missing {key}")
+        # Equality alone treats a JSON boolean as an integer.
+        if type(actual[key]) is not type(expected[key]) or actual[key] != expected[key]:
+            raise RuntimeError(f"{location}: {key} changed")
+
+
+def check(result: dict, reference: dict, *, versions: list[str] | None = None) -> None:
+    """Require the full requested matrix and compare each deterministic decision."""
+    if result["schema"] != reference["schema"]:
+        raise RuntimeError("Benchmark schema changed")
     if result["source_sha256"] != reference["source_sha256"]:
         raise RuntimeError("Fixture corpus differs from published evidence")
+    cases = {case["id"] for case in result["cases"]}
+    if not cases or len(cases) != len(result["cases"]) or result["cases"] != reference["cases"]:
+        raise RuntimeError("Case manifest differs from published evidence")
+    selected = set(reference["versions"] if versions is None else versions)
+    if (
+        not selected
+        or selected != result["versions"].keys()
+        or not selected <= reference["versions"].keys() <= {"v1", "v2"}
+    ):
+        raise RuntimeError("Evaluation versions differ from the requested comparison")
     for version, exp in result["versions"].items():
         expected = reference["versions"][version]
+        if exp["runs"].keys() != cases or expected["runs"].keys() != cases:
+            raise RuntimeError(f"{version}: case set differs from manifest")
         for case_id, outcomes in exp["runs"].items():
+            originals = expected["runs"][case_id]
+            if outcomes.keys() != set(STRATEGIES) or originals.keys() != set(STRATEGIES):
+                raise RuntimeError(f"{version}/{case_id}: strategy set changed")
             for strategy, actual in outcomes.items():
-                original = expected["runs"][case_id][strategy]
+                original = originals[strategy]
                 location = f"{version}/{case_id}/{strategy}"
-                for key in (
-                    "status",
-                    "baseline_failed",
-                    "baseline_passed",
-                    "diff",
-                    "context_tokens",
-                    "full_tokens",
-                ):
-                    if original[key] != actual[key]:
-                        raise RuntimeError(f"{location}: {key} changed")
-                for key in ("target", "rule", "diff", "syntax_ok", "passed", "regressions"):
-                    if [a[key] for a in actual["attempts"]] != [
-                        a[key] for a in original["attempts"]
-                    ]:
-                        raise RuntimeError(f"{location}: attempted {key} changed")
-        if exp["metrics"] != expected["metrics"]:
+                _compare(actual, original, _REPORT_FIELDS, location)
+                if "export_diff" in actual or "export_diff" in original:
+                    raise RuntimeError(f"{location}: unexpected local worktree export")
+                attempts = actual.get("attempts")
+                saved = original.get("attempts")
+                if not isinstance(attempts, list) or not isinstance(saved, list):
+                    raise RuntimeError(f"{location}: missing attempt list")
+                if len(attempts) != len(saved):
+                    raise RuntimeError(f"{location}: attempt count changed")
+                for number, attempt in enumerate(attempts, 1):
+                    step = f"{location}/attempt {number}"
+                    _compare(attempt, saved[number - 1], _ATTEMPT_FIELDS, step)
+                    if attempt["number"] != number:
+                        raise RuntimeError(f"{step}: nonconsecutive number")
+        if exp["metrics"] != expected["metrics"] or exp["metrics"] != summarize(exp["runs"]):
             raise RuntimeError(f"{version} aggregate mismatch")
     print("All repair outcomes match the published experiment.")
 
@@ -204,7 +235,7 @@ def main() -> None:
     result, replays = evaluate(versions, args.workers)
     if args.check:
         reference = json.loads((args.output / "backend/benchmark/results.json").read_bytes())
-        check(result, reference)
+        check(result, reference, versions=versions)
     else:
         save(result, replays, args.output)
 
