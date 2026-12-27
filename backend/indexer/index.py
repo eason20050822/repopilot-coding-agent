@@ -9,13 +9,18 @@ from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from .analysis import Edge, Module, Symbol, link
+from .analysis import Edge, IndexLimitError, Module, Symbol, link
 from .ranking import rank
 
 _IGNORE = {"__pycache__", "env", "venv", "node_modules", "dist", "build", "site-packages"}
 _MAX_FILE_SIZE = 1_048_576
 _MAX_TOTAL_SIZE = 16 * _MAX_FILE_SIZE
 _MAX_FILES = 2_000
+_MAX_DIRECTORIES = 4_096
+_MAX_ENTRIES = 60_000
+_MAX_DEPTH = 64
+_MAX_MODULE_NODES = 100_000
+_MAX_TOTAL_NODES = 500_000
 
 
 def _linked(path: Path) -> bool:
@@ -25,46 +30,70 @@ def _linked(path: Path) -> bool:
     return stat.S_ISLNK(info.st_mode) or bool(attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+def _python_paths(root: Path, warnings: list[str]) -> Iterator[Path]:
+    """Bound the walk even in a deep tree or a directory full of non-Python files."""
+    pending = [(root, 0)]
+    folders = entries = 0
+    while pending:
+        folder, depth = pending.pop()
+        folders += 1
+        if folders > _MAX_DIRECTORIES:
+            warnings.append("Directory index limit reached")
+            return
+        files: list[Path] = []
+        dirs: list[Path] = []
+        try:
+            if _linked(folder):
+                continue
+            with os.scandir(folder) as items:
+                for item in items:
+                    entries += 1
+                    if entries > _MAX_ENTRIES:
+                        warnings.append("Directory entry limit reached")
+                        return
+                    if item.name.startswith(".") or not item.name.isprintable():
+                        continue
+                    if item.is_dir(follow_symlinks=False):
+                        if item.name.casefold() not in _IGNORE:
+                            dirs.append(Path(item.path))
+                    elif item.name.endswith(".py"):
+                        files.append(Path(item.path))
+        except OSError:
+            warnings.append(f"Unreadable directory: {folder.relative_to(root).as_posix()}")
+            continue
+        yield from sorted(files, key=lambda p: p.name)
+        if dirs and depth >= _MAX_DEPTH:
+            warnings.append(f"Depth limit reached: {folder.relative_to(root).as_posix()}")
+            continue
+        for path in sorted(dirs, key=lambda p: p.name, reverse=True):
+            pending.append((path, depth + 1))
+
+
 def _sources(root: Path, warnings: list[str]) -> Iterator[tuple[str, str]]:
     total = count = 0
-    for folder, dirs, files in os.walk(root, followlinks=False):
-        keep = []
-        for name in sorted(dirs):
-            if name.startswith(".") or name.casefold() in _IGNORE:
+    for path in _python_paths(root, warnings):
+        rel = path.relative_to(root).as_posix()
+        try:
+            info = path.lstat()
+            if _linked(path) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                warnings.append(f"Skipped linked or special file: {rel}")
                 continue
-            path = Path(folder) / name
-            try:
-                if not _linked(path):
-                    keep.append(name)
-            except OSError:
-                warnings.append(f"Unreadable directory: {path.relative_to(root).as_posix()}")
-        dirs[:] = keep
-        for name in sorted(files):
-            if name.startswith(".") or not name.endswith(".py"):
+            if not path.resolve(strict=True).is_relative_to(root):
+                warnings.append(f"Skipped path outside repository: {rel}")
                 continue
-            path = Path(folder) / name
-            rel = path.relative_to(root).as_posix()
-            try:
-                info = path.lstat()
-                if _linked(path) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-                    warnings.append(f"Skipped linked or special file: {rel}")
-                    continue
-                if not path.resolve(strict=True).is_relative_to(root):
-                    warnings.append(f"Skipped path outside repository: {rel}")
-                    continue
-                if info.st_size > _MAX_FILE_SIZE:
-                    warnings.append(f"Skipped large file: {rel}")
-                    continue
-                if total + info.st_size > _MAX_TOTAL_SIZE or count >= _MAX_FILES:
-                    warnings.append("Repository index size limit reached")
-                    return
-                text = path.read_text(encoding="utf-8-sig")
-            except (OSError, UnicodeError, RuntimeError) as exc:
-                warnings.append(f"{rel}: {type(exc).__name__}")
+            if info.st_size > _MAX_FILE_SIZE:
+                warnings.append(f"Skipped large file: {rel}")
                 continue
-            total += info.st_size
-            count += 1
-            yield rel, text
+            if total + info.st_size > _MAX_TOTAL_SIZE or count >= _MAX_FILES:
+                warnings.append("Repository index size limit reached")
+                return
+            text = path.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError, RuntimeError) as exc:
+            warnings.append(f"{rel}: {type(exc).__name__}")
+            continue
+        total += info.st_size
+        count += 1
+        yield rel, text
 
 
 @dataclass(slots=True)
@@ -77,20 +106,31 @@ class RepoIndex:
     _references: list[tuple[str, dict]] = field(default_factory=list, repr=False)
 
     @classmethod
-    def build(cls, root: Path) -> RepoIndex:
+    def build(cls, root: Path, *, version: str = "v2") -> RepoIndex:
+        if version not in {"v1", "v2"}:
+            raise ValueError("Unknown index version")
         root = Path(root)
-        if _linked(root) or not root.is_dir():
+        if not root.is_dir() or _linked(root):
             raise ValueError("Expected a repository directory, not a link")
         index = cls()
         modules = []
+        remaining = _MAX_TOTAL_NODES
         for path, text in _sources(root.resolve(strict=True), index.warnings):
             index.files[path] = text
             try:
-                module = Module(path, text)
+                module = Module(
+                    path, text, version=version, node_limit=min(_MAX_MODULE_NODES, remaining)
+                )
+            except IndexLimitError:
+                index.warnings.append(f"{path}: AST node budget exceeded")
+                if remaining <= _MAX_MODULE_NODES:
+                    break
+                continue
             except (SyntaxError, ValueError, RecursionError) as exc:
                 index.warnings.append(f"{path}:{getattr(exc, 'lineno', '?')} {type(exc).__name__}")
                 continue
             modules.append(module)
+            remaining -= module.node_count
             index.symbols.extend(module.symbols)
         index.imports, index.calls, index._references = link(modules)
         return index
