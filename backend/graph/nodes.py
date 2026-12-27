@@ -110,7 +110,7 @@ def reproduce_bug(state: State, rt: Runtime) -> State:
     if result.timed_out or result.returncode not in {1, 2} or not result.failed:
         return {"baseline": result, "status": "error", "summary": "基线超时或未能复现有效失败。"}
     if rt.request.strategy == "RepoPilot-Full" and rt.request.version == "v2":
-        clue = analyze(result.output, result.failed, [], "v2")
+        clue = analyze(result.output, result.failed, [], "v2", files=state["index"].files)
         rt.log("复现线索 · " + clue.query, evidence=clue.query)
         return {"baseline": result, "evidence": clue.query}
     return {"baseline": result}
@@ -230,7 +230,13 @@ def apply_and_verify(state: State, rt: Runtime) -> State:
 
 def self_heal_reflect(state: State, rt: Runtime) -> State:
     last = state["attempts"][-1].model_copy()
-    ev = analyze(state["latest"].output, last.failures, last.regressions, rt.request.version)
+    ev = analyze(
+        state["latest"].output,
+        last.failures,
+        last.regressions,
+        rt.request.version,
+        files=state["index"].files,
+    )
     if rt.request.version == "v2" and not last.rolled_back:
         ev = type(ev)(ev.query, "补丁未应用，原始快照未变。" + last.detail[-180:])
     last.reflection = ev.summary

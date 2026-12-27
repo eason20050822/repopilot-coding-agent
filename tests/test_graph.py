@@ -202,7 +202,7 @@ def test_automatic_fallback_is_limited_to_missing_dependency(tmp_path, monkeypat
 def test_no_second_run_after_a_node_exception(tmp_path, monkeypatch):
     settings = local_project(tmp_path)
 
-    def fail(*args):
+    def fail(*args, evidence=""):
         raise RuntimeError("synthesis unavailable")
 
     events: list[Event] = []

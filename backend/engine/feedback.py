@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from .context import production
@@ -14,14 +15,28 @@ class Evidence:
     summary: str
 
 
-def analyze(output: str, failed: list[str], regressions: list[str], version: str) -> Evidence:
+def analyze(
+    output: str,
+    failed: list[str],
+    regressions: list[str],
+    version: str,
+    *,
+    files: Collection[str] | None = None,
+) -> Evidence:
     names = [f.split("::")[-1].split("[")[0].removeprefix("test_") for f in failed]
     frames = re.findall(r"(?m)^([\w./\\-]+\.py):(\d+):(?: in )?([^\n]*)", output)
     errors = re.findall(r"(?m)^E\s+(.+)", output)
     detail = (errors or [output.strip().split("\n")[-1]])[0].strip()[:240]
-    if version == "v2":
-        frames = [(p.replace("\\", "/"), n, label) for p, n, label in frames]
-    source = [f"{p}:{n}" for p, n, _ in frames if production(p)]
+    # A stdlib frame may be printed as an absolute path, a relative path with
+    # "..", or omitted, depending on pytest, interpreter version and platform.
+    # Never let the local install path change a retrieval score.
+    source = []
+    for raw_path, number, _ in frames:
+        path = raw_path.replace("\\", "/").removeprefix("./")
+        if path.startswith("/") or ".." in path.split("/"):
+            continue
+        if production(path) and (files is None or path in files):
+            source.append(f"{path}:{number}")
     if version == "v2":
         # Ignore fresh regressions as possible root causes. The next round runs
         # on the pristine snapshot, so an error created by a bad edit is stale.

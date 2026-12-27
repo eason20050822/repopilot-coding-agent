@@ -23,6 +23,20 @@ ISSUE = "临界订单 eligible should accept the exact limit"
 KEY = "unit-test-only-placeholder"
 
 
+@pytest.mark.parametrize("version", ["v1", "v2"])
+def test_external_stack_paths_cannot_change_retrieval(version):
+    report = "src\\orders.py:9: in checkout\nE   AssertionError: missing item\n"
+    external = (
+        r"..\..\Programs\Python\Lib\asyncio\base_events.py:654: in run_until_complete"
+        "\n/usr/lib/python3.11/asyncio/tasks.py:489: in wait_for\n"
+        "lib/asyncio/tasks.py:477: in wait_for\n"
+    )
+    args = (["tests/test_app.py::test_purchase"], [], version)
+    base = analyze(report, *args, files={"src/orders.py"})
+    assert "src/orders.py:9" in base.query
+    assert analyze(external + report, *args, files={"src/orders.py"}) == base
+
+
 @pytest.mark.parametrize(
     ("text", "count"),
     [
