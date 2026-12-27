@@ -7,15 +7,18 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
-import { expect, chromium } from '@playwright/test'
+import { expect, chromium, firefox, webkit } from '@playwright/test'
 import { preview } from 'vite'
 
 const { values } = parseArgs({ options: {
+  browser: { type: 'string', default: 'chromium' },
   width: { type: 'string', default: '1440' },
   speed: { type: 'string', default: '4' },
   approve: { type: 'boolean', default: false },
 }})
 const width = Number(values.width)
+const engines = { chromium, firefox, webkit }
+assert(Object.hasOwn(engines, values.browser), 'Choose chromium, firefox or webkit')
 assert(Number.isInteger(width) && width >= 320 && width <= 3840)
 assert(['0.5', '1', '2', '4'].includes(values.speed))
 const data = async name => JSON.parse(await readFile('dist/data/' + name + '.json', 'utf8'))
@@ -30,7 +33,7 @@ let current = ''
 const errors = []
 const started = Date.now()
 try {
-  browser = await chromium.launch({ headless:true })
+  browser = await engines[values.browser].launch({ headless:true })
   const page = await browser.newPage({
     viewport:{width, height:width < 600 ? 844 : 900},
     locale:'zh-CN',
@@ -98,7 +101,7 @@ try {
       if (completed % 5 === 0) console.log(new Date().toISOString(), {current,completed,rounds,approvals})
     }
   }
-  console.log('PASS', {width,speed:values.speed,completed,rounds,approvals,seconds:(Date.now()-started)/1000})
+  console.log('PASS', {browser:values.browser,width,speed:values.speed,completed,rounds,approvals,seconds:(Date.now()-started)/1000})
 } catch (error) {
   console.error('Replay failed',current,errors)
   throw error

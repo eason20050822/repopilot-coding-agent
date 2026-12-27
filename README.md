@@ -77,6 +77,8 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 [完整报告与五个失败复盘](docs/SWE_BENCH_REPORT.md) · [逐轮原始数据](backend/benchmark/results.json) · [六组对照记录](backend/benchmark/controls.json) · [补充验收](backend/benchmark/acceptance.json)
 
+**中文报障里需要写函数名吗？** 我们在同一批项目上另跑了 160 组[配对实验](backend/benchmark/issue_variants.json)。v2 只看中文现象和加上入口名时都通过 22/40，但有 2 题从失败转为成功，另有 2 题从成功转为失败。工作台的「问题描述」可对照中文转述与英文原题，项目选择器和看板都支持中文内容检索。内置回放与默认修复仍使用英文原题。
+
 ### 复现评测与测试
 
 激活项目虚拟环境后运行以下命令。直接运行不带参数的评测命令会更新结果、报告及前端回放。加入 `--check` 可重新执行并比对已有数据。单版本试验默认单独写到 `.local/v1` 或 `.local/v2`。
@@ -89,6 +91,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 python -m backend.benchmark.run_swe_eval --check
 python -m backend.benchmark.controls --check
+python -m backend.benchmark.issue_variants --check
 python -m backend.benchmark.verify_patches --check
 python -m ruff check backend scripts tests
 cd frontend
@@ -105,6 +108,7 @@ npm run test:e2e
 
 - 在项目根目录运行 `python -m scripts.approval_soak`，通过随机端口实际等待 600 秒，核对两次 SSE 重连、审批超时和过期批准。
 - 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 80 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
+- 默认浏览器为 Chromium。需要跨浏览器检查时，先执行 `npx playwright install firefox webkit`，再运行 `npm run test:replays -- --browser webkit --width 390 --speed 1 --approve` 或 `npm run test:replays -- --browser firefox --width 768 --speed 0.5`。这些是浏览器引擎和视口测试，未覆盖真机输入法与系统浏览器。
 - 在 `frontend` 运行 `npm run test:matrix` 会启动使用独立数据库的本机服务和 Chromium，逐一选择 40 个项目、两个版本。它会实跑 pytest，下载每轮候选并批准，再核对 SSE 序号、日志结尾、回滚记录和最终结果。只想验证几个项目时，在 PowerShell 里先设置 `$env:REPOPILOT_MATRIX_CASES='021,026,030'`。运行后用 `$env:REPOPILOT_MATRIX_CASES=$null` 恢复完整范围。
 
 ## 从源码理解系统

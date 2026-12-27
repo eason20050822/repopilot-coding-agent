@@ -9,6 +9,7 @@ import type { Connection } from './Dialogs'
 import DiffView from './DiffView'
 import Explorer from './Explorer'
 import Terminal from './Terminal'
+import { IssueText } from './IssueText'
 import './repair.css'
 
 type Props = {
@@ -145,7 +146,9 @@ export default function Repair({ run, current, connection, openPicker, openHisto
             <Play size={15} fill="currentColor"/>{localHistory ? '重新选项目' : connection.live ? '运行修复' : '回放修复'}</button>}
       </div>
     </section>
-    {issueOpen && !localHistory && <div className="rp-issue">{custom?.issue || current?.issue}</div>}
+    {issueOpen && !localHistory && <div className="rp-issue">
+      {custom ? custom.issue : current && <IssueText info={current}/>}
+    </div>}
     {run.error && <div role="alert" className="rp-alert"><AlertCircle size={16}/>{run.error}
       {!busy && <button onClick={run.restore}>重新加载回放</button>}</div>}
     <section className="rp-pipeline">

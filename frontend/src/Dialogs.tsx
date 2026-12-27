@@ -4,6 +4,7 @@ import { Check, ChevronRight, CircleDot, ExternalLink, HardDrive, MonitorPlay, S
 import { API, health, localOrigin, remoteRepo } from './api'
 import type { CaseInfo, Health, RunRow } from './types'
 import { CATEGORIES } from './types'
+import { chineseIssues } from './IssueText'
 
 export function Dialog({ title, children, close }: { title: string; children: ReactNode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -35,7 +36,7 @@ export function Picker({ cases, active, select, live, custom }: {
   const [path, setPath] = useState('')
   const [issue, setIssue] = useState('')
   const filtered = cases.filter(c =>
-    [c.title, c.issue, c.id, CATEGORIES[c.category]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+    [c.title, c.issue, chineseIssues[c.id], c.id, CATEGORIES[c.category]].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="rp-dialog-content">
     {live && <div className="rp-seg">
       <button aria-pressed={!local} onClick={() => setLocal(false)}>内置项目</button>

@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { dataPath, loadData } from './api'
 import { STRATEGIES } from './evaluation'
+import { chineseIssues, IssueText } from './IssueText'
 import type { Evaluation, Experiment, Metrics } from './evaluation'
 import { CATEGORIES } from './types'
 import type { Attempt, CaseInfo, Report, Strategy } from './types'
@@ -266,7 +267,7 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect, mat
         回放 {version} 完整流程 <ArrowRight size={14} /></button>
     </header>
     <details><summary>问题描述与基线 · {report.baseline_failed.length} 项失败</summary>
-      <p lang="en">{info.issue}</p><code>{report.baseline_failed.join('\n')}</code>
+      <IssueText info={info}/><code>{report.baseline_failed.join('\n')}</code>
     </details>
     <div className="rp-eval-row">
       <div className="rp-eval-switch" role="group" aria-label="复盘策略">
@@ -309,7 +310,7 @@ function Cases({ cases, version, exp, onSelect, matches: references }: {
   const inspector = useRef<HTMLDivElement>(null)
   const matches = cases.filter(c =>
     (!category || c.category === category) && filters[filter](exp.runs[c.id][full]) &&
-    ('#' + c.id + ' ' + c.title + ' ' + c.issue).toLowerCase().includes(query.toLowerCase().trim()))
+    [('#' + c.id), c.title, c.issue, chineseIssues[c.id]].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
   const current = matches.find(c => c.id === choice) ??
     matches.slice(0, 5).find(c => successful(exp.runs[c.id][full]) && exp.runs[c.id][full].attempts.length > 1) ?? matches[0]
   const select = (id: string) => {

@@ -113,6 +113,27 @@ test('选择项目、重新载入深链接、查看问题描述与真实节点',
   await expect(page.locator('.rp-node-info')).toHaveCount(0)
 })
 
+test('中英文问题可检索，回放保留英文报障原文和中文说明', async ({page}) => {
+  await page.setViewportSize({width:320,height:800})
+  await openCase(page)
+  await page.locator('.rp-selector').click()
+  await page.getByLabel('搜索用例').fill('交接时刻')
+  await page.getByRole('dialog').getByRole('button',{name:/#021/}).click()
+  await expect(page.locator('.rp-selector')).toContainText('#021')
+  await button(page,'问题描述').click()
+  await expect(page.locator('.rp-issue p[lang="zh-CN"]')).toContainText('发车屏')
+  await expect(page.locator('.rp-issue p[lang=en]')).toContainText('departure_board')
+  await fitsWindow(page)
+  await page.goto('/#/eval')
+  await page.getByLabel('搜索评测题目').fill('转义的引号')
+  await expect(page.locator('.rp-eval-case')).toHaveCount(1)
+  await page.locator('.rp-eval-case').click()
+  await page.getByText('问题描述与基线',{exact:false}).first().click()
+  await expect(page.locator('.rp-issue-text p[lang="zh-CN"]')).toContainText('</items?after=a,b>')
+  await expect(page.locator('.rp-issue-text p[lang=en]')).toContainText('page_links')
+  await fitsWindow(page)
+})
+
 test('补丁并排与统一视图，逐字节校验下载内容', async ({ page }) => {
   await openCase(page)
   const split = button(page, '并排比较')
