@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import json
 import os
 import signal
@@ -70,10 +71,10 @@ class _Log:
 
     def append(self, line: str) -> None:
         self.lines.append(line)
-        self.size += len(line)
+        self.size += len(line.encode("utf-8"))
         while self.size > _LOG_LIMIT:
             self.truncated = True
-            self.size -= len(self.lines.popleft())
+            self.size -= len(self.lines.popleft().encode("utf-8"))
         if self.callback is not None and not self.truncated:
             try:
                 self.callback(line.rstrip("\r\n"))
@@ -125,8 +126,13 @@ def run_in_copy(root: Path, timeout: float, on_line: Callable[[str], None] | Non
 
         def drain() -> None:
             assert process.stdout is not None
+            # readline(size) bounds allocation for arbitrarily long lines, but
+            # its chunk boundary need not coincide with a Unicode code point.
+            decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
             while raw := process.stdout.readline(4096):
-                log.append(raw.decode("utf-8", "replace"))
+                log.append(decoder.decode(raw))
+            if tail := decoder.decode(b"", final=True):
+                log.append(tail)
 
         reader = threading.Thread(target=drain, daemon=True)
         reader.start()

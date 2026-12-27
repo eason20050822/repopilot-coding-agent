@@ -22,19 +22,36 @@ _SKIP = {
     "venv",
     ".local",
     ".ssh",
+    ".aws",
+    ".azure",
+    ".kube",
+    ".gnupg",
+    ".cache",
+    ".hypothesis",
     ".mypy_cache",
     ".pytest_cache",
+    ".pytest-scratch",
     ".ruff_cache",
     "__pycache__",
+    "__pypackages__",
     "node_modules",
     "dist",
     "build",
     ".idea",
     ".vscode",
     ".env",
+    ".envrc",
     ".netrc",
     ".pypirc",
+    ".npmrc",
+    ".yarnrc",
+    ".yarnrc.yml",
+    ".git-credentials",
+    "id_rsa",
+    "id_ed25519",
 }
+_VENV = re.compile(r"^(?:\.venv|venv(?:[._-]|\d))")
+_SKIP_SUFFIXES = (".pyc", ".pyo", ".env", ".pem", ".key", ".pfx", ".p12", ".jks")
 _DEVICE = re.compile(r"^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9¹²³]) *(?:\.|$)", re.I)
 _INVALID = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
@@ -92,16 +109,19 @@ def _snapshot(source: Path, destination: Path, max_files: int, max_bytes: int) -
                 lower = entry.name.lower()
                 if (
                     lower in _SKIP
-                    or lower.startswith(".env.")
-                    or lower.endswith((".pyc", ".pyo", ".pem", ".key"))
+                    or (_VENV.match(lower) and entry.is_dir(follow_symlinks=False))
+                    or lower.startswith((".env.", ".env-", ".env_"))
+                    or lower.endswith(_SKIP_SUFFIXES)
                 ):
                     continue
                 _check_part(entry.name)
                 max_files -= 1
                 if max_files < 0:
                     raise SandboxError("Repository entry limit exceeded")
-                info = entry.stat(follow_symlinks=False)
                 src, dst = Path(entry.path), target / entry.name
+                # Windows DirEntry.stat() may report st_nlink=0 even for hard
+                # links. Query the path itself without following reparse points.
+                info = src.lstat()
                 _check_kind(src, info)
                 if stat.S_ISDIR(info.st_mode):
                     pending.append((src, dst, depth + 1))
@@ -185,7 +205,8 @@ class Workspace:
     ) -> TestResult:
         self._ensure_open()
         if (
-            not isinstance(timeout, (float, int))
+            isinstance(timeout, bool)
+            or not isinstance(timeout, (float, int))
             or not math.isfinite(timeout)
             or not 0 < timeout <= 300
         ):
