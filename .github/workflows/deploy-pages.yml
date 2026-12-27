@@ -46,6 +46,7 @@ jobs:
           python -m backend.benchmark.run_swe_eval --check --workers 4
           python -m backend.benchmark.verify_patches --check
           python -m backend.benchmark.controls --check --workers 4
+          python -m backend.benchmark.issue_variants --check --workers 4
 
   console:
     runs-on: ubuntu-latest
