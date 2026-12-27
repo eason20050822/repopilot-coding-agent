@@ -64,6 +64,13 @@
 .rp-reason span{color:#c2d0e0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .rp-reason button{margin-left:auto;color:var(--accent)}
 .rp-reason button:hover{text-decoration:underline}
+.rp-candidates ol{display:grid;gap:10px}
+.rp-candidates li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:12px 14px;color:#c8d7eb;background:var(--well);border-radius:8px;border:1px solid var(--line);overflow-wrap:anywhere;font-size:13px}
+.rp-candidates li:first-child{border-color:#34756a;background:#102927}
+.rp-candidates li:first-child span{color:var(--accent)}
+.rp-candidates li :is(p,small,code){grid-column:1/-1}
+.rp-candidates li code{font-size:12px;color:var(--blue)}
+.rp-candidates li small{color:var(--muted);font-size:12px}
 .rp-approval{gap:8px;flex-wrap:wrap;padding:10px 14px;background:var(--mint);font-size:13px}
 .rp-approval span{gap:7px;flex:1;min-width:160px}
 .rp-tree{flex:1;overflow:auto;padding:10px 8px;font:12.5px/1.5 var(--mono)}

@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { API, cancelRun, decide, loadData, postRun } from './api'
-import type { Replay, RunParams, TraceEvent } from './types'
+import type { Replay, RunParams, TraceEvent, Version } from './types'
 
 type Phase = 'loading' | 'ready' | 'playing' | 'paused' | 'waiting' | 'rejected' | 'cancelled' | 'error'
 
 /** Both drivers consume the same append-only stream. Demo pacing never changes recorded durations. */
-export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
+export function useRun(caseId: string, version: Version, live: boolean) {
   const trace = useRef<TraceEvent[]>([])
   const current = useRef(0)
   const generation = useRef(0)
@@ -43,7 +43,7 @@ export function useRun(caseId: string, version: 'v1' | 'v2', live: boolean) {
       setPhase('ready')
       return () => { generation.current++; stream.current?.close() }
     }
-    loadData<Replay>((version === 'v1' ? 'runs-v1/' : 'runs/') + caseId).then(data => {
+    loadData<Replay>('runs-' + version + '/' + caseId).then(data => {
       if (gen !== generation.current) return
       trace.current = data.events
       setEvents(data.events)

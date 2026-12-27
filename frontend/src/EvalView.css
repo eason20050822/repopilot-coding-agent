@@ -277,6 +277,7 @@
   .rp-eval-steps button { font-size: 11px; gap: 4px; padding: 5px; }
   .rp-eval-filters .rp-eval-find { flex-basis: 100%; }
   .rp-eval-filters label:not(.rp-eval-find) { flex: 1; }
+  .rp-eval-filters label:last-child { flex-grow: 1.5; }
   .rp-eval-filters select { width: 100%; }
   .rp-eval-head, .rp-eval .rp-eval-case { gap: 2px; padding-inline: 7px; }
   .rp-eval-head { font-size: 11px; }

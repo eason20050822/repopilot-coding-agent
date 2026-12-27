@@ -8,15 +8,19 @@ import {
   ListChecks, LocateFixed, RotateCcw, Search, Table2, Terminal, X,
 } from 'lucide-react'
 import { resultsUrl, loadData } from './api'
-import { STRATEGIES } from './evaluation'
+import { ModelStudy, ModelExample } from './ModelStudy'
+import { CandidateReview, PoolSummary, TransferStudy } from './ExtraStudy'
+import { STRATEGIES, pairedDiagnostics } from './evaluation'
 import { chineseIssues, IssueText } from './IssueText'
 import type { Evaluation, Experiment, Metrics } from './evaluation'
-import { CATEGORIES } from './types'
+import { CATEGORIES, parseVersion, VERSIONS, type Version } from './types'
+import type { Diagnostics } from './evaluation'
+import { CaseReview, Experiments, Headline, groupKeys, groupNote, groups, partition, type Group } from './Study'
 import type { Attempt, CaseInfo, Report, Strategy } from './types'
 import './EvalView.css'
 
 type Props = { onSelect: (id: string, version: string) => void }
-type Versions = [string, Experiment][]
+type Versions = [Version, Experiment][]
 type Label = { target: string; why: string }
 type Retrieval = { rankings: string[][]; edited: boolean }
 export type Localization = {
@@ -36,8 +40,17 @@ const compactLabels: Record<string, string> = { '补丁合法率': '合法率', 
 const percentage = (v: number) => Number(v.toFixed(2)) + '%'
 const successful = (r: Report) => r.status === 'passed'
 const regressed = (r: Report) => r.attempts.some(a => a.regressions.length > 0)
-const groups = ['全部', '开发题', '新增题'] as const
-type Group = (typeof groups)[number]
+const params = () => new URLSearchParams(location.hash.split('?')[1])
+const initialGroup = (data: Evaluation): Group => {
+  const explicit = groupKeys.find(g => g === params().get('group'))
+  const id = params().get('case') || ''
+  return explicit ?? (data.splits.extension.includes(id) ? 'extension'
+    : data.splits.foundation.includes(id) ? 'foundation' : 'blind')
+}
+const link = (group: Group, version: Version, id?: string) => {
+  const next = '#/eval?group=' + group + '&version=' + version + (id ? '&case=' + id : '')
+  if (location.hash !== next) history.replaceState(null, '', next)
+}
 
 // Keep the denominators in sync with backend/benchmark/metrics.py. A report
 // without proposals is still one case, but contributes no patch to syntax_rate.
@@ -133,10 +146,12 @@ function Comparison({ experiment }: { experiment: Experiment }) {
 }
 
 function Recovery({ versions, selected }: { versions: Versions; selected: string }) {
-  const first = versions[0][1].metrics[full]
+  const first = versions.find(([v]) => v === 'v2')![1].metrics[full]
   const latest = versions[versions.length - 1][1].metrics[full]
   const stats = versions.find(([v]) => v === selected)![1].metrics[full]
   const change = 100 * (latest.solved - first.solved) / stats.total
+  const maxRate = Math.max(...versions.map(([, item]) => item.metrics[full].pass3))
+  const ceiling = [12, 20, 40, 60, 80, 100].find(limit => limit >= maxRate) ?? 100
   const curve: Record<string, number | string>[] = [1, 2, 3].map(round => ({
     round: '第 ' + round + ' 轮',
     ...Object.fromEntries(versions.map(([v, exp]) => {
@@ -154,7 +169,7 @@ function Recovery({ versions, selected }: { versions: Versions; selected: string
         <i style={{ background: i === versions.length - 1 ? colors[2] : colors[i % 2] }} />
         {v} · {percentage(exp.metrics[full].pass3)}</span>)}
       {versions.length > 1 && <b className={change < 0 ? 'rp-eval-failed' : ''}>
-        {change > 0 ? '+' : ''}{Number(change.toFixed(2))} 个百分点</b>}
+        v2 → v3 {change > 0 ? '+' : ''}{Number(change.toFixed(2))} 个百分点</b>}
     </div>
     <div className="sr-only" role="group" aria-label="各轮累计通过率">
       {versions.map(([v]) => <p key={v}>{v} {curve.map(point => percentage(Number(point[v]))).join(' / ')}</p>)}
@@ -163,7 +178,8 @@ function Recovery({ versions, selected }: { versions: Versions; selected: string
       margin={{ left: 0, top: 9, right: 32, bottom: 0 }}>
       <CartesianGrid stroke="#263446" vertical={false} strokeDasharray="3 4" />
       <XAxis {...axis} dataKey="round" interval={0} tickMargin={9} />
-      <YAxis {...axis} domain={[0, 100]} width={38} tickFormatter={percentage} tickCount={5} />
+      <YAxis {...axis} domain={[0, ceiling]} width={38} tickFormatter={percentage}
+        ticks={[0, 1, 2, 3, 4].map(n => n * ceiling / 4)} />
       <Tooltip {...tooltip} cursor={{ stroke: '#43526b' }} />
       {versions.map(([v], i) => <Line key={v} dataKey={v} type="linear"
         stroke={i === versions.length - 1 ? colors[2] : colors[i % 2]}
@@ -252,8 +268,8 @@ function AttemptDetail({ attempt }: { attempt: Attempt }) {
   </div>
 }
 
-function Inspector({ info, reports, version, strategy, onStrategy, onSelect, match }: {
-  info: CaseInfo; reports: Record<Strategy, Report>; version: string
+function Inspector({ info, reports, version, strategy, onStrategy, onSelect, match, extra }: {
+  info: CaseInfo; reports: Record<Strategy, Report>; version: Version; extra?: Diagnostics
   strategy: Strategy; onStrategy: (s: Strategy) => void
   match?: Matches[string]
 } & Props) {
@@ -276,6 +292,9 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect, mat
       </div>
       <span className="rp-eval-fraction">{version} · {report.duration_ms} ms</span>
     </div>
+    {strategy === full && extra && <CaseReview id={info.id} version={version} extra={extra} />}
+    {strategy === full && extra?.pools && <CandidateReview id={info.id} pools={extra.pools}/>}
+    {strategy === full && extra?.model && <ModelExample id={info.id} data={extra.model} />}
     {strategy === full && match && <LocationDetail match={match} />}
     <p className={successful(report) ? 'rp-eval-success' : 'rp-eval-failed'}>{report.summary}</p>
     {report.attempts.length > 0 && <div className="rp-eval-steps" role="group" aria-label="补丁轮次">
@@ -283,7 +302,7 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect, mat
         <button key={a.number} onClick={() => setStep(i)} aria-pressed={step === i}>
           第 {a.number} 轮
           <span className={a.passed ? 'rp-eval-success' : 'rp-eval-failed'}>
-            {a.passed ? '通过' : a.rolled_back ? '回滚' : '失败'}
+            {a.passed ? '通过' : a.detail === 'pytest timeout' ? '超时回滚' : a.rolled_back ? '回滚' : '失败'}
           </span>
         </button>)}
     </div>}
@@ -295,31 +314,87 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect, mat
 const filters: Record<string, (r: Report) => boolean> = {
   '全部结果': () => true,
   '未修复': r => !successful(r),
+  '未产生补丁': r => !r.attempts.length,
+  '曾验证超时': r => r.attempts.some(a => a.detail === 'pytest timeout'),
   '首次通过': r => successful(r) && r.attempts.length === 1,
   '重试通过': r => successful(r) && r.attempts.length > 1,
   '曾有回归': regressed,
 }
-function Cases({ cases, version, exp, onSelect, matches: references }: {
-  cases: CaseInfo[]; version: string; exp: Experiment; matches?: Matches
+const stages = ['改到参考函数仍失败', '命中但只改其他位置', '未检索到参考函数', '未产生补丁', '修复通过'] as const
+function stageOf(report: Report, match: Matches[string]) {
+  if (successful(report)) return '修复通过'
+  if (!report.attempts.length) return '未产生补丁'
+  if (match.edited) return '改到参考函数仍失败'
+  return match.rankings.some(r => r.includes(match.target)) ? '命中但只改其他位置' : '未检索到参考函数'
+}
+
+function Cases({ cases, version, exp, onSelect, matches: references, extra, group, children }: {
+  cases: CaseInfo[]; version: Version; exp: Experiment; matches?: Matches; extra?: Diagnostics; group: Group; children: ReactNode
 } & Props) {
   const [category, setCategory] = useState('')
   const [filter, setFilter] = useState('全部结果')
   const [query, setQuery] = useState('')
-  const [choice, setChoice] = useState('')
+  const [choice, setChoice] = useState(() => params().get('case') ?? '')
   const [strategy, setStrategy] = useState<Strategy>(full)
   const inspector = useRef<HTMLDivElement>(null)
+  const reviewList = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // A stage describes this particular version. Keep the selected case visible for comparison.
+    setFilter(current => stages.some(s => s === current) ? '全部结果' : current)
+  }, [version])
+  const stageMap = useMemo(() => references && Object.fromEntries(cases.map(c =>
+    [c.id, stageOf(exp.runs[c.id][full], references[c.id])])), [exp, cases, references])
+  const menus = [...new Set([...Object.keys(filters), ...(stageMap ? stages : [])])]
+  const showStage = (key: string) => {
+    const first = cases.find(c => stageMap?.[c.id] === key || key === '全部结果')
+    if (!first) return
+    setCategory(''); setQuery(''); setFilter(key); setChoice(first.id); setStrategy(full)
+    link(group, version, first.id)
+    requestAnimationFrame(() => {
+      reviewList.current?.focus({preventScroll:true})
+      reviewList.current?.scrollIntoView({block:'start'})
+      reviewList.current?.querySelector('.rp-eval-list')?.scrollTo(0,0)
+    })
+  }
   const matches = cases.filter(c =>
-    (!category || c.category === category) && filters[filter](exp.runs[c.id][full]) &&
+    (!category || c.category === category) &&
+    (filters[filter]?.(exp.runs[c.id][full]) ?? stageMap?.[c.id] === filter) &&
     [('#' + c.id), c.title, c.issue, chineseIssues[c.id]].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
   const current = matches.find(c => c.id === choice) ??
     matches.slice(0, 5).find(c => successful(exp.runs[c.id][full]) && exp.runs[c.id][full].attempts.length > 1) ?? matches[0]
+  const initialCase = useRef(params().get('case'))
+  useEffect(() => {
+    if (!initialCase.current || initialCase.current !== current?.id || !inspector.current || !extra) return
+    const container = inspector.current
+    const frame = requestAnimationFrame(() => {
+      const section = container.querySelector<HTMLDetailsElement>('.rp-study-review:not(.rp-model-example)')
+      if (section) section.open = true
+      const button = container.parentElement?.querySelector<HTMLElement>('.rp-eval-case[aria-pressed="true"]')
+      button?.scrollIntoView({block:'nearest'})
+      container.scrollIntoView({block:'start'})
+      initialCase.current = null
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [current?.id, extra])
   const select = (id: string) => {
     setChoice(id)
+    link(group, version, id)
     if (inspector.current?.parentElement?.clientWidth === inspector.current?.offsetWidth) {
       requestAnimationFrame(() => inspector.current?.scrollIntoView({ block: 'start' }))
     }
   }
-  return <section className="rp-eval-cases">
+  return <>
+  {stageMap && <div className="rp-stage-filter" role="group" aria-label="按修复结果查看题目">
+    <strong>按结果看题</strong>
+    {stages.map((stage,i) => {
+      const num = Object.values(stageMap).filter(s=>s===stage).length
+      return num > 0 && <button key={stage} data-stage={i} aria-pressed={filter===stage}
+        onClick={()=>showStage(stage)}>{stage}<b>{num}</b></button>
+    })}
+    <button onClick={()=>showStage('全部结果')}>全部 {cases.length} 题 <ArrowRight size={14}/></button>
+  </div>}
+  {children}
+  <section className="rp-eval-cases" ref={reviewList} tabIndex={-1} aria-label="按题复盘列表">
     <header>
       <h3>逐题复盘 <span>{matches.length} / {cases.length}</span></h3>
       <div className="rp-eval-filters">
@@ -333,7 +408,7 @@ function Cases({ cases, version, exp, onSelect, matches: references }: {
         </select><ChevronDown size={14} /></label>
         <label><select aria-label="完整流程结果" title="按完整流程筛选" value={filter}
           onChange={e => setFilter(e.target.value)}>
-          {Object.keys(filters).map(key => <option key={key}>{key}</option>)}
+            {menus.map(key => <option key={key}>{key}</option>)}
         </select><ChevronDown size={14} /></label>
       </div>
     </header>
@@ -364,39 +439,46 @@ function Cases({ cases, version, exp, onSelect, matches: references }: {
       <div ref={inspector} className="rp-eval-detail">
         <Inspector key={current.id + version + strategy} info={current} version={version}
           reports={exp.runs[current.id]} strategy={strategy} onStrategy={setStrategy}
-          onSelect={onSelect} match={references?.[current.id]} />
+          onSelect={onSelect} match={references?.[current.id]} extra={extra} />
       </div>
     </div>}
     <p className="rp-eval-note">数字为首个通过轮次，× 表示未修复。结果筛选以完整流程为准。</p>
   </section>
+  </>
 }
 
-function Dashboard({ data, audit, onSelect }: { data: Evaluation; audit?: Localization } & Props) {
-  const [group, setGroup] = useState<Group>('全部')
-  const partitions = useMemo(() => ({
-    全部: data.cases,
-    开发题: data.cases.filter(c => Number(c.id) <= 25),
-    新增题: data.cases.filter(c => Number(c.id) > 25),
-  }), [data])
+function Dashboard({ data, audit, onSelect, extra }: {
+  data: Evaluation; audit?: Localization; extra?: Diagnostics
+} & Props) {
+  const [group, setGroup] = useState<Group>(() => initialGroup(data))
+  const [selected, setSelected] = useState<Version>(() => parseVersion(params().get('version')))
+  const [route, setRoute] = useState(0)
+  useEffect(() => {
+    const change = () => {
+      if (location.hash.split('?')[0] !== '#/eval') return
+      setGroup(initialGroup(data))
+      setSelected(parseVersion(params().get('version')))
+      setRoute(n => n + 1)
+    }
+    window.addEventListener('hashchange', change)
+    return () => window.removeEventListener('hashchange', change)
+  }, [data])
+  const partitions = useMemo(() => partition(data), [data])
   const cases = partitions[group]
-  const versions: Versions = useMemo(() => Object.entries(data.versions).map(([v, exp]) =>
-    [v, group === '全部' ? exp : subset(exp, cases)]), [data, group, cases])
-  const latest = versions[versions.length - 1][0]
-  const [selected, setSelected] = useState(latest)
+  const versions: Versions = useMemo(() => VERSIONS.map(v =>
+    [v, group === 'all' ? data.versions[v] : subset(data.versions[v], cases)]), [data, group, cases])
   const [help, setHelp] = useState(false)
   const experiment = versions.find(([v]) => v === selected)![1]
   const matches = useMemo(() => matchReferences(data, audit, selected), [data, audit, selected])
-  const through = (sample: CaseInfo[]) =>
-    sample.filter(c => successful(experiment.runs[c.id][full])).length + '/' + sample.length
   return <section className="rp-eval">
     <header className="rp-eval-top">
       <div><h2>评测看板</h2>
-        <p>自建微型基准 · {data.cases.length} 个 Python 工程 · pytest {data.environment.pytest}</p>
+        <p>{data.cases.length} 个自建 Python 工程 · 本地规则 · LangGraph · pytest {data.environment.pytest} · 非官方 SWE-bench</p>
       </div>
       <div className="rp-eval-actions">
         <div className="rp-eval-switch" role="group" aria-label="评测版本">
           {versions.map(([v]) =>
-            <button key={v} aria-pressed={selected === v} onClick={() => setSelected(v)}>{v}</button>)}
+            <button key={v} aria-pressed={selected === v} onClick={() => { setSelected(v); link(group, v, params().get('case') ?? undefined) }}>{v}</button>)}
         </div>
         <button className="rp-eval-icon" aria-expanded={help} onClick={() => setHelp(h => !h)}>
           <CircleHelp size={15} />指标说明</button>
@@ -406,15 +488,12 @@ function Dashboard({ data, audit, onSelect }: { data: Evaluation; audit?: Locali
     </header>
     <div className="rp-eval-partition">
       <div className="rp-eval-switch" role="group" aria-label="评测题组">
-        {groups.map(label => <button key={label} aria-pressed={label === group}
-          disabled={!partitions[label].length} onClick={() => setGroup(label)}>
-          {label}<span aria-hidden="true">{partitions[label].length}</span>
+        {groupKeys.map(key => <button key={key} aria-pressed={key === group}
+          disabled={!partitions[key].length} onClick={() => { if (group !== key) { link(key, selected); setGroup(key) } }}>
+          {groups[key]}<span aria-hidden="true">{partitions[key].length}</span>
         </button>)}
       </div>
-      <p aria-live="polite">{group === '开发题' ? '开发题用于定位错误和调优规则，成绩仅反映已见样本。'
-        : group === '新增题' ? '新增题在 v2 算法固定后独立编写，用于检查未见样本的表现。'
-        : partitions.新增题.length > 0 ? <><strong>{selected} 完整流程通过开发题 {through(partitions.开发题)}、新增题 {through(partitions.新增题)}。</strong>
-          开发题参与调优，新增题在算法固定后编写。</> : '开发题参与调优。'}本页分数不等同于官方 SWE-bench 成绩。</p>
+      <p aria-live="polite">{groupNote(group)}</p>
     </div>
     {help && <div className="rp-eval-help">
       <p>自建题库，分数仅描述这些夹具。三种策略在独立副本中运行基线与修复后测试。</p>
@@ -422,26 +501,40 @@ function Dashboard({ data, audit, onSelect }: { data: Evaluation; audit?: Locali
       <p>回归率按曾破坏基线通过项的题目计，含已回滚的尝试。合法率按通过补丁应用及编译检查的补丁计。</p>
       <p>节省率比较最后一轮模型片段与全部生产代码的估算 token 数，未含重试累计用量。平均轮次包含 0 轮题目。</p>
       <p>{STRATEGIES.join(' · ')}</p>
-      <code>{data.generated_at} · SHA-256 {data.source_sha256}</code>
+      <p>补充验收只复核原测试已通过的补丁，不改变 Pass@3。小样本的 Wilson 区间仅供参考，三组出题者可能来自同一模型家族。</p>
+      <p><code>{data.generated_at} · 冻结提交 {data.freeze_commit}</code></p>
+      <p><code>求解器 SHA-256 {data.solver_sha256}</code></p>
+      <p><code>盲测 SHA-256 {data.blind_sha256}</code></p>
+      <code>题库 SHA-256 {data.source_sha256}</code>
     </div>}
+    <Headline data={data} group={group} version={selected} cases={cases} stats={experiment.metrics[full]} extra={extra} />
     <div className="rp-eval-charts">
       <Comparison experiment={experiment} />
       <Recovery versions={versions} selected={selected} />
     </div>
-    {matches && <LocationSummary matches={matches} exp={experiment} version={selected} />}
-    <Cases key={group} cases={cases} version={selected} exp={experiment} onSelect={onSelect} matches={matches} />
+    <Cases key={group + route} group={group} cases={cases} version={selected} exp={experiment}
+      onSelect={onSelect} matches={matches} extra={extra}>
+      {matches && <LocationSummary matches={matches} exp={experiment} version={selected} />}
+      {extra?.pools && (group === 'extension' || group === 'blind') && <PoolSummary pool={extra.pools[group]}/>}
+      {extra && <Experiments extra={extra}/>}
+      {group === 'blind' && extra?.model && <ModelStudy data={extra.model}/>}
+      {group === 'blind' && extra?.transfer && <TransferStudy data={extra.transfer}/>}
+    </Cases>
   </section>
 }
 
 export default function EvalView({ onSelect }: Props) {
   const [data, setData] = useState<Evaluation>()
   const [audit, setAudit] = useState<Localization>()
+  const [extra, setExtra] = useState<Diagnostics>()
   const [failed, setFailed] = useState(false)
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
     let ignore = false
     loadData<Evaluation>('results').then(value => { if (!ignore) setData(value) })
       .catch(() => { if (!ignore) setFailed(true) })
+    loadData<Diagnostics>('diagnostics').then(value => { if (!ignore) setExtra(value) })
+      .catch(() => { if (!ignore) setExtra(undefined) })
     loadData<Localization>('localization').then(value => { if (!ignore) setAudit(value) })
       .catch(() => { if (!ignore) setAudit(undefined) })
     return () => { ignore = true }
@@ -451,5 +544,6 @@ export default function EvalView({ onSelect }: Props) {
       setFailed(false); setRefresh(n => n + 1)
     }}>重新加载</button></> : '正在载入评测数据…'}
   </div>
-  return <Dashboard data={data} onSelect={onSelect} audit={audit} />
+  const paired = pairedDiagnostics(extra, data)
+  return <Dashboard data={data} onSelect={onSelect} audit={audit} extra={paired} />
 }

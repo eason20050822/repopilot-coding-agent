@@ -10,7 +10,7 @@ const runs = 'http://127.0.0.1:8765/api/runs'
 function archive(python: string): Evaluation {
   // The same reference selection as the CLI, including Python 3.14 annotation semantics.
   const path = execFileSync(python, ['-X', 'utf8', '-c',
-    'from backend.benchmark.run_swe_eval import reference_dir; print(reference_dir(None) / "results.json")',
+    'from backend.benchmark.generalization import reference; print(reference(None)[0])',
   ], { cwd: new URL('../../', import.meta.url), encoding: 'utf8' }).trim()
   return JSON.parse(readFileSync(path, 'utf8'))
 }
@@ -20,7 +20,7 @@ function decisions(report: Report) {
   return report.attempts.map(({detail, reflection, ...rest}) => rest)
 }
 
-test('两个算法版本共用同一工作台逐题实跑、审批并复核审计', async ({ page, request }, info) => {
+test('三个算法版本共用同一工作台逐题实跑、审批并复核审计', async ({ page, request }, info) => {
   test.setTimeout(30 * 60_000)
   const data = archive(info.config.metadata.python)
   const subset = process.env.REPOPILOT_MATRIX_CASES?.trim()
@@ -51,7 +51,7 @@ test('两个算法版本共用同一工作台逐题实跑、审批并复核审�
   await page.getByRole('switch', {name:'人工审批'}).click()
 
   let approvals = 0
-  for (const version of ['v1','v2'] as const) {
+  for (const version of ['v1','v2','v3'] as const) {
     const picker = page.getByLabel('算法版本')
     await picker.selectOption(version)
     await expect(picker).toHaveValue(version)
@@ -91,7 +91,14 @@ test('两个算法版本共用同一工作台逐题实跑、审批并复核审�
       expect(results).toHaveLength(1 + expected.attempts.filter(a => a.syntax_ok).length)
       for (const suite of results) {
         const output = events.filter(e => e.attempt === suite.attempt && e.kind === 'line')
-        expect(output.some(e => / in [0-9.]+s\s*=+/.test(e.message))).toBe(true)
+        const timedOut = expected.attempts.find(a => a.number === suite.attempt)?.detail === 'pytest timeout'
+        expect(suite.data.timed_out).toBe(timedOut)
+        if (timedOut) {
+          expect(suite.data.returncode).toBe(124)
+          expect(output.some(e => e.message.includes('pytest timeout after'))).toBe(true)
+        } else {
+          expect(output.some(e => / in [0-9.]+s\s*=+/.test(e.message))).toBe(true)
+        }
         expect(output.at(-1)!.seq).toBeLessThan(suite.seq)
       }
       expect(events.filter(e => e.kind === 'approval').map(e => e.attempt))

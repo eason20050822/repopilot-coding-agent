@@ -1,0 +1,93 @@
+.rp-eval-partition .rp-eval-switch{flex-wrap:wrap}
+.rp-stage-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:16px;padding:9px 14px;color:var(--muted);border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:12px}
+.rp-stage-filter strong{font-size:13px;font-weight:600;color:var(--text)}
+.rp-stage-filter button{display:flex;align-items:center;gap:7px;min-height:30px;padding:6px 8px;border-radius:5px;color:#c0d0de}
+.rp-stage-filter button:hover,.rp-stage-filter button[aria-pressed=true]{background:#1e3343;color:white}
+.rp-stage-filter button b{color:var(--text);font:500 13px var(--mono)}
+.rp-stage-filter [data-stage]::before{content:"";width:7px;height:7px;background:#91a2b9;border-radius:2px}
+.rp-stage-filter [data-stage="0"]::before{background:#f39285}
+.rp-stage-filter [data-stage="1"]::before{background:#f2bd70}
+.rp-stage-filter [data-stage="2"]::before{background:#84aafa}
+.rp-stage-filter [data-stage="4"]::before{background:var(--accent)}
+.rp-stage-filter button:last-child{margin-left:auto;color:var(--accent)}
+.rp-eval-cases{scroll-margin-block:14px}
+.rp-study-head{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #2b404d;background:linear-gradient(105deg,#112d32 0,#121e2b 39%,var(--panel) 100%);border-radius:10px;margin:0 0 16px}
+.rp-study-head>div{min-width:0;margin:14px 0;padding-inline:clamp(14px,2cqi,30px);border-left:1px solid #304151;display:grid;align-content:start;gap:5px}
+.rp-study-head>div:first-child{border-left:0}
+.rp-study-head span,.rp-study-head p{font-size:12px;line-height:1.6;color:var(--muted)}
+.rp-study-head strong{font:600 clamp(19px,2cqi,26px)/1.45 var(--mono);font-variant-numeric:tabular-nums}
+.rp-study-head>div:first-child strong{color:var(--accent)}
+.rp-study-head small{font:500 13px/1.45 var(--mono);color:#b0c1d3}
+.rp-study-head em{display:inline-block;border-radius:5px;background:#18423f;font:500 13px var(--mono);padding:3px 6px;vertical-align:middle}
+.rp-study-tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px;padding:6px 18px 0}
+.rp-study-tables h4{font-weight:550;color:var(--text);margin-bottom:8px}
+.rp-study-tables table{font-size:12px;width:100%;text-align:right}
+.rp-study-tables th{font-weight:400;color:#afc3d8}
+.rp-study-tables th:first-child{text-align:left}
+.rp-study-tables :is(td,th){border-bottom:1px solid var(--line);padding:7px 4px}
+.rp-study-tables td{font-family:var(--mono);font-size:13px;color:#dce7f4}
+.rp-study-tables thead th{white-space:nowrap}
+.rp-study .rp-study-tables p{margin:10px 0}
+.rp-study-links{display:flex;gap:10px 18px;flex-wrap:wrap;color:var(--accent);font-size:12px;padding:0 18px 14px}
+.rp-study-links a:hover{text-decoration:underline}
+.rp-study-review summary{color:var(--accent)}
+.rp-eval-inspector .rp-study-review p{line-height:1.7;color:#bdcbdb}
+.rp-study-review b{font-weight:550;color:#e1ebf8;margin-right:8px}
+@container evaluation (max-width:930px){
+ .rp-study-head{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rp-study-head>div:nth-child(odd){border-left:0}
+ .rp-study-head>div{margin:10px 0}
+ .rp-study-tables{grid-template-columns:minmax(0,1fr);padding-inline:12px}
+}
+@container evaluation (max-width:540px){
+ .rp-stage-filter{gap:3px 4px;padding:9px}
+ .rp-stage-filter strong{width:100%;padding:3px 5px}
+ .rp-stage-filter button{font-size:11px;gap:5px;padding:4px}
+ .rp-eval-partition .rp-eval-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ .rp-eval-partition .rp-eval-switch button{padding:4px 2px;gap:3px;white-space:nowrap}
+ .rp-eval-partition .rp-eval-switch button:first-child{grid-column:1/-1}
+ .rp-study-head>div{padding-inline:10px;gap:4px}
+ .rp-study-head small,.rp-study-head em,.rp-study-head p,.rp-study-head span{font-size:11px}
+ .rp-study-head strong{font-size:17px}
+ .rp-study-head em{padding:2px 3px}
+ .rp-study-tables table,.rp-study-tables td{font-size:11px}
+}
+.rp-model-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 32px;padding:0 18px 6px}
+.rp-model-body>div{min-width:0}
+.rp-model .rp-model-body p{margin:10px 0}
+.rp-model table{width:100%;font-size:12px;text-align:right}
+.rp-model th{font-weight:500}
+.rp-model :is(th,td){border-bottom:1px solid var(--line);padding:8px 4px}
+.rp-model td{font-family:var(--mono)}
+.rp-model th:first-child{text-align:left}
+.rp-model tr[data-selected=true]{background:var(--well);color:var(--accent)}
+.rp-model-reasons{display:flex;gap:6px;flex-wrap:wrap}
+.rp-model-reasons span{border-radius:5px;background:var(--well);padding:5px 7px}
+.rp-model-reasons b{font-family:var(--mono);color:var(--text)}
+.rp-model-switch{max-width:100%;flex-wrap:wrap}
+.rp-model-switch button{font-size:12px}
+.rp-model-example>div{margin:8px 0}
+.rp-model-example small{font:11px var(--mono)}
+.rp-model-example code{background:var(--well);padding:8px;overflow-wrap:anywhere}
+.rp-candidate select{max-width:100%;width:100%;color:var(--text);background:var(--well);border:1px solid var(--line);padding:7px 8px;margin-top:9px;border-radius:5px;text-overflow:ellipsis}
+.rp-eval-inspector .rp-candidate .rp-audit-diff{font:12px/1.6 var(--mono);padding:8px 10px;max-height:230px;background:var(--well);border-radius:5px;overflow-wrap:anywhere}
+.rp-audit-diff [data-sign="+"]{color:var(--accent)}
+.rp-audit-diff [data-sign="-"],.rp-transfer td[data-state=miss],.rp-candidate .rp-eval-failed{color:#ffaea4}
+.rp-audit-diff [data-sign="@"]{color:#8fbff6}
+.rp-audit-failures{display:grid;gap:3px;max-height:112px;overflow:auto;font:11px/1.6 var(--mono);margin:7px 0}
+.rp-candidate small{display:block;font:11px var(--mono);margin:7px 0}
+.rp-transfer .rp-model-body{margin-bottom:10px}
+.rp-transfer td[data-state=ok],.rp-candidate .rp-eval-success{color:var(--accent)}
+#external-rows{padding:0 18px 14px}
+#external-rows th:first-child{overflow-wrap:anywhere;font-family:var(--mono)}
+#external-rows td{white-space:nowrap}
+#external-rows tbody tr:hover{background:var(--well)}
+@container evaluation (max-width:850px){
+ #external-rows{padding-inline:12px}
+ #external-rows th:first-child{width:34%}
+ #external-rows thead th{white-space:nowrap}
+ .rp-transfer td{white-space:nowrap}
+ .rp-model-body{grid-template-columns:minmax(0,1fr);padding-inline:12px}
+ .rp-model-switch button{padding-inline:5px;font-size:11px}
+ .rp-model :is(th,td){padding:6px 2px;font-size:11px}
+}

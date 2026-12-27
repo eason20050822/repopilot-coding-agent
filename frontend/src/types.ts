@@ -1,3 +1,10 @@
+export const VERSIONS = ['v1', 'v2', 'v3'] as const
+export type Version = (typeof VERSIONS)[number]
+export const parseVersion = (value?: string | null): Version => VERSIONS.find(v => v === value) ?? 'v3'
+export type Candidate = {
+  rule: string; target: string; line: number; sites: number; score: number
+  failed_hits: number; passed_hits: number; reason: string
+}
 export type Category = 'boundary' | 'state' | 'async' | 'parsing' | 'regression'
 export type CaseInfo = { id: string; category: Category; title: string; issue: string }
 export type SymbolInfo = {
@@ -22,7 +29,7 @@ export type Attempt = {
 }
 export type Status = 'passed' | 'failed' | 'rejected' | 'clean' | 'error' | 'cancelled'
 export type Report = {
-  status: Status; summary: string; strategy: Strategy; version: 'v1' | 'v2'
+  status: Status; summary: string; strategy: Strategy; version: Version
   runner: string; engine: string; baseline_passed: string[]; baseline_failed: string[]
   attempts: Attempt[]; full_tokens: number; context_tokens: number; duration_ms: number
   diff: string; export_diff?: string
@@ -37,11 +44,12 @@ export type TraceEvent = {
     failed?: string[]; skipped?: string[]; duration_ms?: number; returncode?: number
     timed_out?: boolean; rolled_back?: boolean; regressions?: string[]; syntax_ok?: boolean
     evidence?: string; approved?: boolean; blocked?: boolean; report?: Report
+    candidates?: Candidate[]
   }
 }
 export type RunParams = {
   case_id?: string; path?: string; issue?: string; hitl: boolean; engine: 'local' | 'remote'
-  version?: 'v1' | 'v2'
+  version?: Version
 }
 export type Replay = { case: CaseInfo; events: TraceEvent[] }
 export type RunRow = {

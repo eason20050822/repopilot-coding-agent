@@ -4,7 +4,7 @@ import { STRATEGIES, type Evaluation } from '../src/evaluation'
 import type { Replay } from '../src/types'
 
 function data<T>(name: string): T {
-  return JSON.parse(readFileSync(new URL('../public/data/' + name + '.json', import.meta.url), 'utf8'))
+  return JSON.parse(readFileSync(new URL('../public/data/' + (name === 'tools' ? '' : 'v3/') + name + '.json', import.meta.url), 'utf8'))
 }
 
 // Select examples from the packaged evidence. A score or round count changing
@@ -98,7 +98,7 @@ test('选择项目、重新载入深链接、查看问题描述与真实节点',
   await openCase(page, alternate.id)
   await page.locator('.rp-selector').click()
   await page.getByLabel('搜索用例').fill(solved.title)
-  const incoming = page.waitForResponse(r => r.url().endsWith('/data/runs/' + solved.id + '.json'))
+  const incoming = page.waitForResponse(r => r.url().endsWith('/data/v3/runs-' + latest + '/' + solved.id + '.json'))
   await page.getByRole('dialog').getByRole('button', { name: new RegExp('#' + solved.id) }).click()
   await (await incoming).finished()
   await expect(page).toHaveURL(new RegExp('case=' + solved.id + '&version=' + latest + '$'))
@@ -124,7 +124,7 @@ test('中英文问题可检索，回放保留英文报障原文和中文说明',
   await expect(page.locator('.rp-issue p[lang="zh-CN"]')).toContainText('发车屏')
   await expect(page.locator('.rp-issue p[lang=en]')).toContainText('departure_board')
   await fitsWindow(page)
-  await page.goto('/#/eval')
+  await page.goto('/#/eval?group=all')
   await page.getByLabel('搜索评测题目').fill('转义的引号')
   await expect(page.locator('.rp-eval-case')).toHaveCount(1)
   await page.locator('.rp-eval-case').click()
@@ -207,7 +207,7 @@ for (const approved of [false, true]) {
 
 test('调用图检索、键盘定位、过滤测试与缩放', async ({ page }) => {
   await openCase(page)
-  const graph = data<Replay>('runs/' + solved.id).events.find(e => e.data.graph)!.data.graph!
+  const graph = data<Replay>('runs-' + latest + '/' + solved.id).events.find(e => e.data.graph)!.data.graph!
   const testSymbol = graph.symbols.find(s => s.name.startsWith('test_'))!
   await button(page, '在调用图中打开').click()
   // A horizontal SVG edge has a zero-height box but positive path length.
@@ -230,7 +230,7 @@ test('调用图检索、键盘定位、过滤测试与缩放', async ({ page }) 
 })
 
 test('看板逐个版本及策略核对 Pass@3 与已录制结果', async ({ page }) => {
-  await page.goto('/#/eval')
+  await page.goto('/#/eval?group=all')
   await expect(page.locator('.rp-eval-chart svg.recharts-surface')).toHaveCount(2)
   await button(page, '精确数值').click()
   for (const [version, current] of versions) {
@@ -249,7 +249,7 @@ test('看板逐个版本及策略核对 Pass@3 与已录制结果', async ({ pag
 })
 
 test('按题筛选、失败复盘、回归日志和工作台跳转', async ({ page }) => {
-  await page.goto('/#/eval')
+  await page.goto('/#/eval?group=all')
   await page.getByLabel('搜索评测题目').fill('no_such_repository_000')
   await button(page, '清空筛选').click()
   await page.getByLabel('缺陷类别').selectOption(review.category)

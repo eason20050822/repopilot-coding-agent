@@ -60,7 +60,8 @@ export default function Terminal({ events, attempt }: { events:TraceEvent[]; att
         {events.filter(e => e.data.blocked && e.attempt === attempt).map(e => <p key={e.seq} className="rp-red">{e.message}</p>)}
       </>}
     </div>
-    {last && <div className="rp-test-foot"><span className="rp-green">{last.data.passed?.length} 通过</span>
+    {last && <div className="rp-test-foot">{last.data.timed_out && <b className="rp-red">验证超时</b>}
+      <span className="rp-green">{last.data.passed?.length} 通过</span>
       <span className={last.data.failed?.length ? 'rp-red' : ''}>{last.data.failed?.length} 失败</span>
       {!!last.data.skipped?.length && <span className="rp-amber">{last.data.skipped.length} 跳过</span>}
       <span className="ml-auto">{last.data.duration_ms} ms</span></div>}

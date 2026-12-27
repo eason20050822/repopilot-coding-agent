@@ -4,12 +4,16 @@ import { STRATEGIES, type Evaluation } from '../src/evaluation'
 import type { Report } from '../src/types'
 
 const data: Evaluation = JSON.parse(readFileSync(
-  new URL('../public/data/results.json', import.meta.url), 'utf8',
+  new URL('../public/data/v3/results.json', import.meta.url), 'utf8',
 ))
 const partitions = [
   ['全部', data.cases],
-  ['开发题', data.cases.filter(c => Number(c.id) <= 25)],
-  ['新增题', data.cases.filter(c => Number(c.id) > 25)],
+  ['首批题', data.cases.slice(0,25)],
+  ['旧新增题', data.cases.slice(25,40)],
+  ['开发集', data.cases.slice(0,40)],
+  ['冻结后盲测', data.cases.slice(40)],
+  ['局部缺陷', data.cases.slice(40).filter(c => Number(c.id) % 2 === 1)],
+  ['组合行为', data.cases.slice(40).filter(c => Number(c.id) % 2 === 0)],
 ] as const
 
 // Reconstruct results from termination state and round count, independently
@@ -46,12 +50,8 @@ test('开发题和新增题分别复算全部指标与曲线，切换时清除�
       const cells = columns[0].flatMap((_, i) => columns.map(col => col[i]))
       await expect(page.getByRole('table').getByRole('cell')).toHaveText(cells)
       const runs = cases.map(c => exp.runs[c.id]['RepoPilot-Full'])
-      if (label === '全部') {
-        for (const [name, subset] of partitions.slice(1)) {
-          const solved = passedBy(subset.map(c => exp.runs[c.id]['RepoPilot-Full']), 3)
-          await expect(page.locator('.rp-eval-partition strong')).toContainText(name + ' ' + solved + '/' + subset.length)
-        }
-      }
+      const headline = page.getByLabel('完整流程成绩')
+      await expect(headline.locator('strong').first()).toContainText(passedBy(runs, 3) + ' / ' + cases.length)
       const points = [1, 2, 3].map(i => pct(passedBy(runs, i), runs.length))
       await expect(page.getByLabel('各轮累计通过率')).toContainText(version + ' ' + points.join(' / '))
       await expect(page.locator('.rp-eval-fraction').first()).toHaveText(
@@ -66,15 +66,15 @@ test('开发题和新增题分别复算全部指标与曲线，切换时清除�
 test('窄屏新增题跳转到所选版本的真实轨迹', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 790 })
   await page.goto('/#/eval')
-  await page.getByRole('button', { name: '新增题', exact: true }).click()
-  await expect(page.getByText(/在 v2 算法固定后独立编写/)).toBeVisible()
+  await page.getByRole('button', { name: '旧新增题', exact: true }).click()
+  await expect(page.getByText(/在 v2 冻结后编写/)).toBeVisible()
   await expect(page.locator('.rp-eval-chart svg.recharts-surface')).toHaveCount(2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321)
   await page.getByRole('button', { name: 'v1', exact: true }).click()
   const id = partitions[2][1][0].id
   await page.getByLabel('搜索评测题目').fill('#' + id)
   await page.locator('.rp-eval-case').click()
-  const recording = page.waitForResponse(r => r.url().endsWith('/data/runs-v1/' + id + '.json'))
+  const recording = page.waitForResponse(r => r.url().endsWith('/data/v3/runs-v1/' + id + '.json'))
   await page.getByRole('button', { name: '回放 v1 完整流程' }).click()
   expect((await recording).ok()).toBe(true)
   await expect(page.getByLabel('算法版本')).toHaveValue('v1')

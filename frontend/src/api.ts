@@ -2,7 +2,7 @@ import type { Health, RunParams } from './types'
 
 export const API = 'http://127.0.0.1:8765'
 export const portable = import.meta.env.MODE === 'portable'
-const dataPath = (name: string) => import.meta.env.BASE_URL + 'data/' + name + '.json'
+const dataPath = (name: string) => import.meta.env.BASE_URL + 'data/' + (name === 'tools' ? '' : 'v3/') + name + '.json'
 function embedded(name: string) {
   const source = document.getElementById('rp-data-' + name)?.textContent
   if (!source) throw new Error('离线演示缺少数据文件')

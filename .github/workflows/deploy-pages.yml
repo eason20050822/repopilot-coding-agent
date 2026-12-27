@@ -48,6 +48,41 @@ jobs:
           python -m backend.benchmark.controls --check --workers 4
           python -m backend.benchmark.issue_variants --check --workers 4
 
+  generalization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Verify frozen inputs and re-run all 630 experiments
+        run: |
+          python -m pip install -r requirements.txt
+          python -m backend.benchmark.register_blind --workers 4
+          python -m backend.benchmark.run_swe_eval --check --workers 4
+      - name: Check independent acceptance, ablations and renamed inputs
+        if: matrix.python == '3.11'
+        run: |
+          python -m backend.benchmark.v3_acceptance --check --workers 4
+          python -m backend.benchmark.v3_controls --check --workers 4
+          python -m backend.benchmark.robustness --check --workers 4
+      - name: Reproduce other local proposals and audit model records offline
+        if: matrix.python == '3.11'
+        run: |
+          python -m backend.benchmark.candidate_audit --check --workers 4
+          python -m backend.benchmark.candidate_audit --blind --check --workers 4
+          python -m backend.benchmark.model_report --check
+          python -m backend.benchmark.v3_report --check
+
   console:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -82,7 +117,7 @@ jobs:
           npm run test:offline
           cp standalone/RepoPilot.html dist/RepoPilot.html
           npm run test:e2e
-          REPOPILOT_MATRIX_CASES=001,005,021,026,030,034 npm run test:matrix
+          REPOPILOT_MATRIX_CASES=001,005,021,026,030,034,041,046,053,058,065,070 npm run test:matrix
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
@@ -92,7 +127,7 @@ jobs:
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [backend, console]
+    needs: [backend, generalization, console]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

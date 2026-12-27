@@ -1,0 +1,3598 @@
+{
+  "generated_at": "2026-12-27T14:23:57.751075+00:00",
+  "python": "3.11.9",
+  "experiment": {
+    "solver_sha256": "a58b91af9cded8ab8ca961d477339c85c4097b312d734f6d4ab59979efdd2b77",
+    "blind_sha256": "a04681af670ea19728e601396374eb4ae646758650c2f0b57d76389a038cfd3e",
+    "freeze_commit": "1d748a5d5722ab5d37bd76aeed938ad346b5a68c",
+    "source_sha256": "398845ea39676554347c5c3761e877ec898f774449c9ab45f736689c3478c86b",
+    "runs": {
+      "026": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/rental_ledger.py\n+++ b/rental_ledger.py\n@@ -22,7 +22,7 @@\n     for rental in rentals:\n         begin = max(start, rental.pickup)\n         end = min(stop, rental.due)\n-        if begin < end:\n+        if begin <= end:\n             events.append((begin, rental.units))\n             events.append((end, -rental.units))\n \n",
+            "sha256": "0125717eed3565076acb1d4d6cf9447097f31d3bd00edfb747a20f6bc11d721f",
+            "tried": true,
+            "rule": "boundary",
+            "target": "rental_ledger.py:peak_usage",
+            "ranks": [
+              [
+                1,
+                1,
+                4
+              ],
+              [
+                2,
+                1,
+                5
+              ],
+              [
+                3,
+                1,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_empty_query_rejected",
+                "test_rental_calendar.py::test_no_bookings_for_this_item",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/rental_calendar.py\n+++ b/rental_calendar.py\n@@ -20,4 +20,4 @@\n             raise ValueError(\"empty rental period\")\n         capacity = self.stock[item]\n         reserved = peak_usage(self.by_item.get(item, ()), pickup, due)\n-        return max(0, capacity - reserved)\n+        return min(0, capacity - reserved)\n",
+            "sha256": "92840feb050c5a3c34e88cb63e57cf28ccf8306907dbecf1f10601a91f0c4757",
+            "tried": false,
+            "rule": "builtin",
+            "target": "rental_calendar.py:RentalCalendar.available",
+            "ranks": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                5,
+                1
+              ],
+              [
+                3,
+                5,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_empty_query_rejected"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_no_bookings_for_this_item",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_no_bookings_for_this_item",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/rental_calendar.py\n+++ b/rental_calendar.py\n@@ -20,4 +20,4 @@\n             raise ValueError(\"empty rental period\")\n         capacity = self.stock[item]\n         reserved = peak_usage(self.by_item.get(item, ()), pickup, due)\n-        return max(0, capacity - reserved)\n+        return max(0, capacity + reserved)\n",
+            "sha256": "2d9df82c2f89a41f87119660e9808fa548682e76fe2919e11e851067f4ec1939",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "rental_calendar.py:RentalCalendar.available",
+            "ranks": [
+              [
+                1,
+                3,
+                2
+              ],
+              [
+                3,
+                6,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_empty_query_rejected",
+                "test_rental_calendar.py::test_no_bookings_for_this_item"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/rental_ledger.py\n+++ b/rental_ledger.py\n@@ -20,7 +20,7 @@\n def peak_usage(rentals: Iterable[Rental], start: date, stop: date) -> int:\n     events = []\n     for rental in rentals:\n-        begin = max(start, rental.pickup)\n+        begin = min(start, rental.pickup)\n         end = min(stop, rental.due)\n         if begin < end:\n             events.append((begin, rental.units))\n",
+            "sha256": "39063afdbd118f40df6ed350f130a392837df4a8fe1b2c7a191fa84b648ce2d8",
+            "tried": true,
+            "rule": "builtin",
+            "target": "rental_ledger.py:peak_usage",
+            "ranks": [
+              [
+                1,
+                4,
+                2
+              ],
+              [
+                2,
+                2,
+                3
+              ],
+              [
+                3,
+                2,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_empty_query_rejected",
+                "test_rental_calendar.py::test_no_bookings_for_this_item",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/rental_ledger.py\n+++ b/rental_ledger.py\n@@ -21,7 +21,7 @@\n     events = []\n     for rental in rentals:\n         begin = max(start, rental.pickup)\n-        end = min(stop, rental.due)\n+        end = max(stop, rental.due)\n         if begin < end:\n             events.append((begin, rental.units))\n             events.append((end, -rental.units))\n",
+            "sha256": "923678c942fb4df93781fbbacff82625f92b2fed04176e4cc82b08cba43b1a0f",
+            "tried": true,
+            "rule": "builtin",
+            "target": "rental_ledger.py:peak_usage",
+            "ranks": [
+              [
+                1,
+                5,
+                2
+              ],
+              [
+                2,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_empty_query_rejected",
+                "test_rental_calendar.py::test_no_bookings_for_this_item",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/rental_ledger.py\n+++ b/rental_ledger.py\n@@ -30,5 +30,5 @@\n     current = peak = 0\n     for _, change in events:\n         current += change\n-        peak = max(peak, current)\n+        peak = min(peak, current)\n     return peak\n",
+            "sha256": "d00c6996a48239cf18b3a9a5ba70e667669dc75c36a9323414e2d565c9c48828",
+            "tried": false,
+            "rule": "builtin",
+            "target": "rental_ledger.py:peak_usage",
+            "ranks": [
+              [
+                1,
+                6,
+                2
+              ],
+              [
+                2,
+                4,
+                3
+              ],
+              [
+                3,
+                4,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_rental_calendar.py::test_bookings_touching_only_the_query_endpoints",
+                "test_rental_calendar.py::test_empty_query_rejected",
+                "test_rental_calendar.py::test_no_bookings_for_this_item"
+              ],
+              "failed": [
+                "test_rental_calendar.py::test_multiple_pickups_and_returns_with_ongoing_rental",
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental",
+                "test_rental_calendar.py::test_same_day_handover_in_either_import_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_rental_calendar.py::test_overlap_inside_a_longer_rental"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "027": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/meter_lines.py\n+++ b/meter_lines.py\n@@ -8,7 +8,7 @@\n         if not chunk:\n             continue\n         partial += chunk.decode(\"utf-8\")\n-        rows = partial.split(\"\\n\")\n+        rows = partial.rsplit(\"\\n\")\n         partial = rows.pop()\n         for row in rows:\n             yield row.removesuffix(\"\\r\")\n",
+            "sha256": "ffab3a4c4a400e7dbbf17068f17f202531502d260da71b2245acdcf0685058fb",
+            "tried": true,
+            "rule": "method",
+            "target": "meter_lines.py:iter_lines",
+            "ranks": [
+              [
+                1,
+                1,
+                13
+              ],
+              [
+                2,
+                1,
+                13
+              ],
+              [
+                3,
+                1,
+                13
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_lines.py\n+++ b/meter_lines.py\n@@ -8,7 +8,7 @@\n         if not chunk:\n             continue\n         partial += chunk.decode(\"utf-8\")\n-        rows = partial.split(\"\\n\")\n+        rows = partial.split('\\n', 1)\n         partial = rows.pop()\n         for row in rows:\n             yield row.removesuffix(\"\\r\")\n",
+            "sha256": "ff08855bf176fb8d944c68232b4782cd680c6802cefd6f7b48ad1d9001c358f6",
+            "tried": true,
+            "rule": "split-once",
+            "target": "meter_lines.py:iter_lines",
+            "ranks": [
+              [
+                1,
+                2,
+                7
+              ],
+              [
+                2,
+                2,
+                7
+              ],
+              [
+                3,
+                2,
+                7
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_lines.py\n+++ b/meter_lines.py\n@@ -13,5 +13,5 @@\n         for row in rows:\n             yield row.removesuffix(\"\\r\")\n \n-    if partial:\n+    if partial is not None:\n         yield partial.removesuffix(\"\\r\")\n",
+            "sha256": "7ec56dc7a99754bb5b8d2c6301971c7c3d276d83d7ab758b8b10d0de3999417c",
+            "tried": true,
+            "rule": "presence",
+            "target": "meter_lines.py:iter_lines",
+            "ranks": [
+              [
+                1,
+                3,
+                5
+              ],
+              [
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                3,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_lines.py\n+++ b/meter_lines.py\n@@ -5,7 +5,7 @@\n     \"\"\"Read LF or CRLF terminated lines, including a final unterminated row.\"\"\"\n     partial = \"\"\n     for chunk in chunks:\n-        if not chunk:\n+        if chunk:\n             continue\n         partial += chunk.decode(\"utf-8\")\n         rows = partial.split(\"\\n\")\n",
+            "sha256": "5eb69f9dd513458c95e7fded02290749b83bb58aa2d2f4090cc1ed33e1bfd14f",
+            "tried": false,
+            "rule": "negation",
+            "target": "meter_lines.py:iter_lines",
+            "ranks": [
+              [
+                1,
+                4,
+                3
+              ],
+              [
+                2,
+                4,
+                3
+              ],
+              [
+                3,
+                4,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]",
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_readings.py\n+++ b/meter_readings.py\n@@ -20,7 +20,7 @@\n def iter_readings(chunks: Iterable[bytes]) -> Iterator[Reading]:\n     \"\"\"Read rows from a live export, ignoring comments and blank lines.\"\"\"\n     for number, row in enumerate(iter_lines(chunks), 1):\n-        if not row.strip() or row.startswith(\"#\"):\n+        if (not row.strip()) and row.startswith('#'):\n             continue\n         try:\n             reading = parse_reading(row)\n",
+            "sha256": "dcfe601dbe05f95280913dd5f86271c91a681abf8ab5ef5e539515ac65fd054a",
+            "tried": false,
+            "rule": "boolean",
+            "target": "meter_readings.py:iter_readings",
+            "ranks": [
+              [
+                1,
+                5,
+                2
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                5,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_readings.py\n+++ b/meter_readings.py\n@@ -20,7 +20,7 @@\n def iter_readings(chunks: Iterable[bytes]) -> Iterator[Reading]:\n     \"\"\"Read rows from a live export, ignoring comments and blank lines.\"\"\"\n     for number, row in enumerate(iter_lines(chunks), 1):\n-        if not row.strip() or row.startswith(\"#\"):\n+        if row.strip() or row.startswith(\"#\"):\n             continue\n         try:\n             reading = parse_reading(row)\n",
+            "sha256": "16dd1200a4c1e014240d1263647f0c074d3c73778adccb3f4502fd72d90730f6",
+            "tried": false,
+            "rule": "negation",
+            "target": "meter_readings.py:iter_readings",
+            "ranks": [
+              [
+                1,
+                6,
+                1
+              ],
+              [
+                2,
+                6,
+                1
+              ],
+              [
+                3,
+                6,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/meter_readings.py\n+++ b/meter_readings.py\n@@ -12,7 +12,7 @@\n \n def parse_reading(row: str) -> Reading:\n     name, sep, value = row.partition(\"\\t\")\n-    if not sep or not name.strip():\n+    if (not sep) and (not name.strip()):\n         raise ValueError(\"expected a meter label and power in watts\")\n     return Reading(name.strip(), int(value))\n \n",
+            "sha256": "5dbc8262a9acc6b7dfb38cde22aeb0b91b49ceff75247f69382e549df17f2d32",
+            "tried": false,
+            "rule": "boolean",
+            "target": "meter_readings.py:parse_reading",
+            "ranks": [
+              [
+                1,
+                7,
+                1
+              ],
+              [
+                2,
+                7,
+                1
+              ],
+              [
+                3,
+                7,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_meter_readings.py::test_ascii_fields_and_crlf_split_across_packets",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[Annex\\t9\\n\\xe6\\xb3]",
+                "test_meter_readings.py::test_corrupt_or_truncated_utf8_is_rejected[\\xff\\t5\\n]",
+                "test_meter_readings.py::test_export_with_comments_and_final_row_without_newline",
+                "test_meter_readings.py::test_invalid_row_number_counts_comments"
+              ],
+              "failed": [
+                "test_meter_readings.py::test_each_possible_packet_boundary",
+                "test_meter_readings.py::test_first_record_ready_before_more_data_arrives",
+                "test_meter_readings.py::test_one_byte_at_a_time_with_empty_reads"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "028": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -32,7 +32,7 @@\n \n         for ride in departures.get(stop, []):\n             total = cost + ride.cents\n-            if total < best.get(ride.destination, inf):\n+            if total <= best.get(ride.destination, inf):\n                 best[ride.destination] = total\n                 heappush(queue, (total, ride.destination, rides + 1))\n     return None\n",
+            "sha256": "b3eccafc7bea5a8617d2d312b53a342b113ce946985bb5a4542f440ece83c26e",
+            "tried": true,
+            "rule": "boundary",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                1,
+                17
+              ],
+              [
+                2,
+                1,
+                18
+              ],
+              [
+                3,
+                1,
+                18
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -23,7 +23,7 @@\n \n     while queue:\n         cost, stop, rides = heappop(queue)\n-        if cost > best[stop]:\n+        if cost >= best[stop]:\n             continue\n         if stop == end:\n             return cost\n",
+            "sha256": "dce9248695e625b49a76cd12630926e5a7a63f91bf1bf6030df5547c76c53661",
+            "tried": true,
+            "rule": "boundary",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                2,
+                15
+              ],
+              [
+                2,
+                2,
+                16
+              ],
+              [
+                3,
+                2,
+                16
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_planner.py\n+++ b/transit_planner.py\n@@ -12,7 +12,7 @@\n \n     def quote(self, origin: str, destination: str, max_transfers: int) -> int | None:\n         \"\"\"Quote a one-way fare in cents, or None for an unreachable stop.\"\"\"\n-        if max_transfers < 0:\n+        if max_transfers <= 0:\n             raise ValueError(\"transfer limit cannot be negative\")\n         if origin == destination:\n             return 0\n",
+            "sha256": "682e22e32ec711df72788cf6de7e46fb98844711fd0d2b24b8a56e69e151440b",
+            "tried": true,
+            "rule": "boundary",
+            "target": "transit_planner.py:TransitPlanner.quote",
+            "ranks": [
+              [
+                1,
+                3,
+                7
+              ],
+              [
+                2,
+                4,
+                5
+              ],
+              [
+                3,
+                3,
+                6
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_planner.py\n+++ b/transit_planner.py\n@@ -16,4 +16,4 @@\n             raise ValueError(\"transfer limit cannot be negative\")\n         if origin == destination:\n             return 0\n-        return cheapest_fare(self.departures, origin, destination, max_transfers + 1)\n+        return cheapest_fare(self.departures, origin, destination, max_transfers)\n",
+            "sha256": "c554678c86cb8eb4086e6b54b80c3152b1bed8e010a8f9cd7540a8bc16c69cee",
+            "tried": false,
+            "rule": "remove-offset",
+            "target": "transit_planner.py:TransitPlanner.quote",
+            "ranks": [
+              [
+                1,
+                4,
+                6
+              ],
+              [
+                2,
+                7,
+                4
+              ],
+              [
+                3,
+                5,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -11,7 +11,7 @@\n     cents: int\n \n     def __post_init__(self) -> None:\n-        if self.cents < 0:\n+        if self.cents <= 0:\n             raise ValueError(\"fare must be nonnegative\")\n \n \n",
+            "sha256": "f04956da8b29bb0473bf77348b2572e5fc29dc8d68d4f5958090522694fa608a",
+            "tried": false,
+            "rule": "boundary",
+            "target": "transit_fares.py:Ride.__post_init__",
+            "ranks": [
+              [
+                1,
+                5,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -34,5 +34,5 @@\n             total = cost + ride.cents\n             if total < best.get(ride.destination, inf):\n                 best[ride.destination] = total\n-                heappush(queue, (total, ride.destination, rides + 1))\n+                heappush(queue, (total, ride.destination, rides))\n     return None\n",
+            "sha256": "77807cac19b917d25788afaa3178def9c017f473493bac73c064d16b08715032",
+            "tried": false,
+            "rule": "remove-offset",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                6,
+                4
+              ],
+              [
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_planner.py\n+++ b/transit_planner.py\n@@ -16,4 +16,4 @@\n             raise ValueError(\"transfer limit cannot be negative\")\n         if origin == destination:\n             return 0\n-        return cheapest_fare(self.departures, origin, destination, max_transfers + 1)\n+        return cheapest_fare(self.departures, origin, destination, max_transfers - 1)\n",
+            "sha256": "3541da1c2857981f13d68bea1c6601601e43822927eb2baba4ac07d360aead02",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "transit_planner.py:TransitPlanner.quote",
+            "ranks": [
+              [
+                1,
+                7,
+                3
+              ],
+              [
+                2,
+                11,
+                1
+              ],
+              [
+                3,
+                11,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -27,7 +27,7 @@\n             continue\n         if stop == end:\n             return cost\n-        if rides == ride_limit:\n+        if rides != ride_limit:\n             continue\n \n         for ride in departures.get(stop, []):\n",
+            "sha256": "a31f34c2b93fb9c46c73eadda17c46600c06bba0d4ca94bce996b611a77c3054",
+            "tried": false,
+            "rule": "predicate",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                8,
+                3
+              ],
+              [
+                2,
+                5,
+                4
+              ],
+              [
+                3,
+                6,
+                4
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -31,7 +31,7 @@\n             continue\n \n         for ride in departures.get(stop, []):\n-            total = cost + ride.cents\n+            total = cost - ride.cents\n             if total < best.get(ride.destination, inf):\n                 best[ride.destination] = total\n                 heappush(queue, (total, ride.destination, rides + 1))\n",
+            "sha256": "cea16b988e82c7bbce19b79753780c47ce0a5c8c6f5bbc5ed2e51efbda3b7140",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                9,
+                3
+              ],
+              [
+                2,
+                6,
+                4
+              ],
+              [
+                3,
+                7,
+                4
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_planner.py\n+++ b/transit_planner.py\n@@ -10,7 +10,7 @@\n         for ride in rides:\n             self.departures[ride.origin].append(ride)\n \n-    def quote(self, origin: str, destination: str, max_transfers: int) -> int | None:\n+    def quote(self, origin: str, destination: str, max_transfers: int) -> int & None:\n         \"\"\"Quote a one-way fare in cents, or None for an unreachable stop.\"\"\"\n         if max_transfers < 0:\n             raise ValueError(\"transfer limit cannot be negative\")\n",
+            "sha256": "d612f73509e7c29a509aed5058f04020efd32f128ed06a9cbb755b076e088922",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "transit_planner.py:TransitPlanner.quote",
+            "ranks": [
+              [
+                1,
+                10,
+                2
+              ],
+              [
+                3,
+                12,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_transit_planner.py"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 2
+            }
+          },
+          {
+            "diff": "--- a/transit_planner.py\n+++ b/transit_planner.py\n@@ -14,6 +14,6 @@\n         \"\"\"Quote a one-way fare in cents, or None for an unreachable stop.\"\"\"\n         if max_transfers < 0:\n             raise ValueError(\"transfer limit cannot be negative\")\n-        if origin == destination:\n+        if origin != destination:\n             return 0\n         return cheapest_fare(self.departures, origin, destination, max_transfers + 1)\n",
+            "sha256": "0ec0070b0dcdac8beb30d6f248f831e55337456c30dccf5250f554840fdce0ca",
+            "tried": false,
+            "rule": "predicate",
+            "target": "transit_planner.py:TransitPlanner.quote",
+            "ranks": [
+              [
+                1,
+                11,
+                2
+              ],
+              [
+                3,
+                13,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -17,7 +17,7 @@\n \n def cheapest_fare(\n     departures: Mapping[str, list[Ride]], start: str, end: str, ride_limit: int\n-) -> int | None:\n+) -> int & None:\n     queue = [(0, start, 0)]\n     best = {start: 0}\n \n",
+            "sha256": "7a311f30201cb340fe5c009f3cf0f32b9cd7019c4711388731629ce8f0da8187",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                12,
+                1
+              ],
+              [
+                2,
+                8,
+                2
+              ],
+              [
+                3,
+                8,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_transit_planner.py"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 2
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -25,7 +25,7 @@\n         cost, stop, rides = heappop(queue)\n         if cost > best[stop]:\n             continue\n-        if stop == end:\n+        if stop != end:\n             return cost\n         if rides == ride_limit:\n             continue\n",
+            "sha256": "c245ef10864f175f211906b1f6473f1c82792384ffad60fb6b9b2ca85ba085c9",
+            "tried": false,
+            "rule": "predicate",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                13,
+                1
+              ],
+              [
+                2,
+                9,
+                2
+              ],
+              [
+                3,
+                9,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/transit_fares.py\n+++ b/transit_fares.py\n@@ -34,5 +34,5 @@\n             total = cost + ride.cents\n             if total < best.get(ride.destination, inf):\n                 best[ride.destination] = total\n-                heappush(queue, (total, ride.destination, rides + 1))\n+                heappush(queue, (total, ride.destination, rides - 1))\n     return None\n",
+            "sha256": "1c8abcdf30d3ab576e9d9d1176a8a0d5b2b1c75296a429c83180edcbc75ba492",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "transit_fares.py:cheapest_fare",
+            "ranks": [
+              [
+                1,
+                14,
+                1
+              ],
+              [
+                2,
+                10,
+                2
+              ],
+              [
+                3,
+                10,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_transit_planner.py::test_equal_fares_to_a_shared_interchange",
+                "test_transit_planner.py::test_free_shuttle_loop_does_not_connect_separate_lines",
+                "test_transit_planner.py::test_negative_transfer_limit_rejected",
+                "test_transit_planner.py::test_same_station",
+                "test_transit_planner.py::test_two_transfers_unlock_a_cheaper_fare"
+              ],
+              "failed": [
+                "test_transit_planner.py::test_direct_only",
+                "test_transit_planner.py::test_nonstop_is_not_always_the_best_option",
+                "test_transit_planner.py::test_one_transfer_to_airport"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_transit_planner.py::test_direct_only"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "029": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/shift_dispatch.py\n+++ b/shift_dispatch.py\n@@ -5,7 +5,7 @@\n     def __init__(self, roster: ShiftRoster):\n         self._operators = roster.on_duty\n \n-    def lookup(self, badge: str) -> str | None:\n+    def lookup(self, badge: str) -> str & None:\n         return self._operators.get(badge_key(badge))\n \n     def directory(self) -> list[str]:\n",
+            "sha256": "eca1ee8c03c937dc8492857721ac1fe40a5dbca6b9390ad34b77374ed95225ad",
+            "tried": true,
+            "rule": "arithmetic",
+            "target": "shift_dispatch.py:DispatchBoard.lookup",
+            "ranks": [
+              [
+                1,
+                1,
+                2
+              ],
+              [
+                2,
+                2,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_shift_dispatch.py"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_shift_dispatch.py::test_duty_listing_is_read_only",
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "returncode": 2
+            }
+          },
+          {
+            "diff": "--- a/crew_roster.py\n+++ b/crew_roster.py\n@@ -19,7 +19,7 @@\n \n     def check_in(self, badge: str, name: str) -> None:\n         key = badge_key(badge)\n-        if key in self._staff or not name.strip():\n+        if (key in self._staff) and (not name.strip()):\n             raise ValueError(\"badge in use or missing operator\")\n         self._staff[key] = name.strip()\n \n",
+            "sha256": "a781d5af762135ae23952b6293e25132b25d731bd82daf4bcafbe849c8ce0241",
+            "tried": true,
+            "rule": "boolean",
+            "target": "crew_roster.py:ShiftRoster.check_in",
+            "ranks": [
+              [
+                2,
+                1,
+                7
+              ],
+              [
+                3,
+                1,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_shift_dispatch.py::test_duty_listing_is_read_only",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "failed": [
+                "test_shift_dispatch.py::test_closing_shift_clears_every_display",
+                "test_shift_dispatch.py::test_handover_reassigns_badges_and_retires_old_ones",
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/crew_roster.py\n+++ b/crew_roster.py\n@@ -19,7 +19,7 @@\n \n     def check_in(self, badge: str, name: str) -> None:\n         key = badge_key(badge)\n-        if key in self._staff or not name.strip():\n+        if key not in self._staff or not name.strip():\n             raise ValueError(\"badge in use or missing operator\")\n         self._staff[key] = name.strip()\n \n",
+            "sha256": "82462d558881c081d0643178e9860a351cd0301ad996159103977612239c028a",
+            "tried": true,
+            "rule": "predicate",
+            "target": "crew_roster.py:ShiftRoster.check_in",
+            "ranks": [
+              [
+                2,
+                3,
+                1
+              ],
+              [
+                3,
+                2,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_shift_dispatch.py::test_duty_listing_is_read_only"
+              ],
+              "failed": [
+                "test_shift_dispatch.py::test_closing_shift_clears_every_display",
+                "test_shift_dispatch.py::test_handover_reassigns_badges_and_retires_old_ones",
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/crew_roster.py\n+++ b/crew_roster.py\n@@ -19,7 +19,7 @@\n \n     def check_in(self, badge: str, name: str) -> None:\n         key = badge_key(badge)\n-        if key in self._staff or not name.strip():\n+        if key in self._staff or name.strip():\n             raise ValueError(\"badge in use or missing operator\")\n         self._staff[key] = name.strip()\n \n",
+            "sha256": "617f2ba718de56af2cab71a181e82509570c99493906ff980b85bc695de6bb62",
+            "tried": false,
+            "rule": "negation",
+            "target": "crew_roster.py:ShiftRoster.check_in",
+            "ranks": [
+              [
+                2,
+                4,
+                1
+              ],
+              [
+                3,
+                3,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_shift_dispatch.py::test_duty_listing_is_read_only"
+              ],
+              "failed": [
+                "test_shift_dispatch.py::test_closing_shift_clears_every_display",
+                "test_shift_dispatch.py::test_handover_reassigns_badges_and_retires_old_ones",
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_shift_dispatch.py::test_invalid_replacement_preserves_the_current_shift",
+                "test_shift_dispatch.py::test_walk_ins_appear_on_the_open_board"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "030": {
+        "retrievals": 1,
+        "candidates": []
+      },
+      "031": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/group_holds.py\n+++ b/group_holds.py\n@@ -6,7 +6,7 @@\n def group_lines(lines: Iterable[tuple[str, int]]) -> dict[str, int]:\n     totals: dict[str, int] = {}\n     for section, count in lines:\n-        if count <= 0:\n+        if count < 0:\n             raise ValueError(\"invalid booking quantity\")\n         totals[section] = totals.get(section, 0) + count\n     if not totals:\n",
+            "sha256": "378d81cb8ef53a7f9641f360b805f7034edb82b719f6ddb0d1d186ee622301ec",
+            "tried": true,
+            "rule": "boundary",
+            "target": "group_holds.py:group_lines",
+            "ranks": [
+              [
+                1,
+                1,
+                4
+              ],
+              [
+                2,
+                2,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "failed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/group_holds.py\n+++ b/group_holds.py\n@@ -8,7 +8,7 @@\n     for section, count in lines:\n         if count <= 0:\n             raise ValueError(\"invalid booking quantity\")\n-        totals[section] = totals.get(section, 0) + count\n+        totals[section] = totals.get(section, 0) - count\n     if not totals:\n         raise ValueError(\"empty booking\")\n     return totals\n",
+            "sha256": "f9062a31ca2ec0977aae5dc6909a2df1f8af7f2020bee97a59ddba24d0c3e9a0",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "group_holds.py:group_lines",
+            "ranks": [
+              [
+                1,
+                2,
+                4
+              ],
+              [
+                2,
+                3,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/group_holds.py\n+++ b/group_holds.py\n@@ -9,7 +9,7 @@\n         if count <= 0:\n             raise ValueError(\"invalid booking quantity\")\n         totals[section] = totals.get(section, 0) + count\n-    if not totals:\n+    if totals:\n         raise ValueError(\"empty booking\")\n     return totals\n \n",
+            "sha256": "e87c837165d3aa77a31ccb37b66dfa6d1a13d1bfba4a9e1e32f7128aec7f421f",
+            "tried": false,
+            "rule": "negation",
+            "target": "group_holds.py:group_lines",
+            "ranks": [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                5,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -18,7 +18,7 @@\n     def take(self, section: str, count: int) -> None:\n         if count <= 0:\n             raise ValueError(\"expected a positive seat count\")\n-        if count > self.remaining(section):\n+        if count >= self.remaining(section):\n             raise SoldOut(section)\n         self._free[section] -= count\n \n",
+            "sha256": "35974e1b1bef7658694e362914203144a8ece3b8cc3b23dd74c96aeae4464582",
+            "tried": true,
+            "rule": "boundary",
+            "target": "venue_inventory.py:SeatInventory.take",
+            "ranks": [
+              [
+                2,
+                1,
+                6
+              ],
+              [
+                3,
+                2,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats"
+              ],
+              "failed": [
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -16,7 +16,7 @@\n         return self._free[section]\n \n     def take(self, section: str, count: int) -> None:\n-        if count <= 0:\n+        if count < 0:\n             raise ValueError(\"expected a positive seat count\")\n         if count > self.remaining(section):\n             raise SoldOut(section)\n",
+            "sha256": "48ff4c2d3722354b66addb6acbd3aba51d63a60a9cb3b146904305cf68435755",
+            "tried": false,
+            "rule": "boundary",
+            "target": "venue_inventory.py:SeatInventory.take",
+            "ranks": [
+              [
+                2,
+                4,
+                3
+              ],
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "failed": [
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -24,6 +24,6 @@\n \n     def release(self, section: str, count: int) -> None:\n         updated = self.remaining(section) + count\n-        if count <= 0 or updated > self._capacity[section]:\n+        if (count <= 0) and (updated > self._capacity[section]):\n             raise ValueError(\"invalid seat return\")\n         self._free[section] = updated\n",
+            "sha256": "50476ba1d1b132583aaf66f5620ef4becf21fa29bd1a16e6125ec3cb36c36b34",
+            "tried": true,
+            "rule": "boolean",
+            "target": "venue_inventory.py:SeatInventory.release",
+            "ranks": [
+              [
+                3,
+                1,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "failed": [
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -24,6 +24,6 @@\n \n     def release(self, section: str, count: int) -> None:\n         updated = self.remaining(section) + count\n-        if count <= 0 or updated > self._capacity[section]:\n+        if count <= 0 or updated >= self._capacity[section]:\n             raise ValueError(\"invalid seat return\")\n         self._free[section] = updated\n",
+            "sha256": "2d580e00974a2f44b73323b455e394522e14e0267df486ba6f1cc5d7dd83c498",
+            "tried": false,
+            "rule": "boundary",
+            "target": "venue_inventory.py:SeatInventory.release",
+            "ranks": [
+              [
+                3,
+                3,
+                6
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together"
+              ],
+              "failed": [
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -23,7 +23,7 @@\n         self._free[section] -= count\n \n     def release(self, section: str, count: int) -> None:\n-        updated = self.remaining(section) + count\n+        updated = self.remaining(section) - count\n         if count <= 0 or updated > self._capacity[section]:\n             raise ValueError(\"invalid seat return\")\n         self._free[section] = updated\n",
+            "sha256": "6d70ea3f59c2eea46b617a15c61bbc1860751729b77473008c39c7d08bbdca37",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "venue_inventory.py:SeatInventory.release",
+            "ranks": [
+              [
+                3,
+                5,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together"
+              ],
+              "failed": [
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/venue_inventory.py\n+++ b/venue_inventory.py\n@@ -24,6 +24,6 @@\n \n     def release(self, section: str, count: int) -> None:\n         updated = self.remaining(section) + count\n-        if count <= 0 or updated > self._capacity[section]:\n+        if count < 0 or updated > self._capacity[section]:\n             raise ValueError(\"invalid seat return\")\n         self._free[section] = updated\n",
+            "sha256": "7f3428947faeef215c2ba34fbb6caa8a4224d0e3d8525522e51bdcaa6e70bd6f",
+            "tried": false,
+            "rule": "boundary",
+            "target": "venue_inventory.py:SeatInventory.release",
+            "ranks": [
+              [
+                3,
+                6,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_group_holds.py::test_bad_quantity_is_rejected_before_changing_a_hold",
+                "test_group_holds.py::test_cancel_returns_seats_only_once",
+                "test_group_holds.py::test_multiple_lines_for_one_section_count_together",
+                "test_group_holds.py::test_replacement_reuses_own_seats_and_releases_omitted_sections"
+              ],
+              "failed": [
+                "test_group_holds.py::test_failed_change_keeps_both_groups_accounted_for",
+                "test_group_holds.py::test_rejected_new_group_does_not_consume_any_seats",
+                "test_group_holds.py::test_unknown_section_leaves_an_existing_hold_usable"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "032": {
+        "retrievals": 1,
+        "candidates": []
+      },
+      "033": {
+        "retrievals": 1,
+        "candidates": [
+          {
+            "diff": "--- a/carrier_pool.py\n+++ b/carrier_pool.py\n@@ -24,7 +24,7 @@\n         for tariff in carriers.values()\n     ]\n     offers = []\n-    for name, response in zip(carriers, asyncio.as_completed(jobs)):\n+    for name, response in zip(carriers, jobs):\n         cents = await response\n         if cents is not None:\n             offers.append((name, cents))\n",
+            "sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa",
+            "tried": true,
+            "rule": "submission-order",
+            "target": "carrier_pool.py:query_carriers",
+            "ranks": [
+              [
+                1,
+                1,
+                16
+              ]
+            ],
+            "result": {
+              "status": "passed",
+              "passed": [
+                "test_shipping_desk.py::test_first_decline_only_removes_the_carrier_that_declined",
+                "test_shipping_desk.py::test_free_shipping_is_available",
+                "test_shipping_desk.py::test_invalid_parcel",
+                "test_shipping_desk.py::test_no_coverage",
+                "test_shipping_desk.py::test_prices_stay_with_carriers_when_responses_arrive_in_reverse",
+                "test_shipping_desk.py::test_providers_overlap",
+                "test_shipping_desk.py::test_weight_and_normalized_destination_reach_the_carrier"
+              ],
+              "failed": [],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 0
+            },
+            "acceptance": {
+              "case_id": "033",
+              "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa",
+              "extra_sha256": "46102d4d5a8750eb8ca901aac968b8303d789383c62eabf554a7e41e5d749acb",
+              "original_count": 7,
+              "additional": [
+                "test_extra_acceptance.py::test_middle_carrier_declines_before_free_and_paid_quotes_arrive"
+              ],
+              "failed_before": [
+                "test_extra_acceptance.py::test_middle_carrier_declines_before_free_and_paid_quotes_arrive"
+              ],
+              "failed_after": []
+            }
+          },
+          {
+            "diff": "--- a/shipping_desk.py\n+++ b/shipping_desk.py\n@@ -21,4 +21,4 @@\n         if grams <= 0 or not postcode:\n             raise ValueError(\"Invalid parcel or destination\")\n         offers = await query_carriers(self._carriers, postcode, grams)\n-        return [ShippingOption(name, cost + self._fee) for name, cost in offers]\n+        return [ShippingOption(name, cost - self._fee) for name, cost in offers]\n",
+            "sha256": "330cc263d499204da0744fe5814b804b396dc6e6fdfdb2e0b1407af143e2d3e4",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "shipping_desk.py:ShippingDesk.options",
+            "ranks": [
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_shipping_desk.py::test_free_shipping_is_available",
+                "test_shipping_desk.py::test_invalid_parcel",
+                "test_shipping_desk.py::test_no_coverage",
+                "test_shipping_desk.py::test_providers_overlap"
+              ],
+              "failed": [
+                "test_shipping_desk.py::test_first_decline_only_removes_the_carrier_that_declined",
+                "test_shipping_desk.py::test_prices_stay_with_carriers_when_responses_arrive_in_reverse",
+                "test_shipping_desk.py::test_weight_and_normalized_destination_reach_the_carrier"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_shipping_desk.py::test_weight_and_normalized_destination_reach_the_carrier"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "034": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/upload_guard.py\n+++ b/upload_guard.py\n@@ -16,7 +16,7 @@\n         if size_bytes < 0:\n             raise ValueError(\"Negative file size\")\n         limit = await self._policies.get(team_key(team))\n-        return size_bytes <= limit\n+        return size_bytes < limit\n \n     def policy_changed(self, team: str) -> None:\n         self._policies.invalidate(team_key(team))\n",
+            "sha256": "2d16bb48f439e0845489aeff101b370771674a93bc4e051d51cdcf2b8964a501",
+            "tried": true,
+            "rule": "boundary",
+            "target": "upload_guard.py:UploadGuard.allows",
+            "ranks": [
+              [
+                1,
+                1,
+                13
+              ],
+              [
+                2,
+                1,
+                15
+              ],
+              [
+                3,
+                1,
+                15
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried"
+              ],
+              "failed": [
+                "test_upload_guard.py::test_invalidated_response_cannot_refill_an_empty_cache",
+                "test_upload_guard.py::test_old_failure_does_not_split_the_replacement_lookup",
+                "test_upload_guard.py::test_old_success_arriving_last_cannot_undo_a_policy_change",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/upload_guard.py\n+++ b/upload_guard.py\n@@ -13,7 +13,7 @@\n         self._policies = PolicyCache(fetch_limit)\n \n     async def allows(self, team: str, size_bytes: int) -> bool:\n-        if size_bytes < 0:\n+        if size_bytes <= 0:\n             raise ValueError(\"Negative file size\")\n         limit = await self._policies.get(team_key(team))\n         return size_bytes <= limit\n",
+            "sha256": "1a3e166049c87fb977b6d012dec2df1f55803406ba2df2fb32b718664059e020",
+            "tried": true,
+            "rule": "boundary",
+            "target": "upload_guard.py:UploadGuard.allows",
+            "ranks": [
+              [
+                1,
+                2,
+                4
+              ],
+              [
+                2,
+                2,
+                6
+              ],
+              [
+                3,
+                2,
+                6
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "failed": [
+                "test_upload_guard.py::test_invalidated_response_cannot_refill_an_empty_cache",
+                "test_upload_guard.py::test_old_failure_does_not_split_the_replacement_lookup",
+                "test_upload_guard.py::test_old_success_arriving_last_cannot_undo_a_policy_change"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/policy_cache.py\n+++ b/policy_cache.py\n@@ -9,7 +9,7 @@\n         self._pending: dict[str, asyncio.Task[int]] = {}\n \n     async def get(self, team: str) -> int:\n-        if team in self._limits:\n+        if team not in self._limits:\n             return self._limits[team]\n         if team not in self._pending:\n             self._pending[team] = asyncio.create_task(self._refresh(team))\n",
+            "sha256": "78117a70f3fa22467d2d9e441d5d817371d87326e92a2e0d452c035ad2afa959",
+            "tried": false,
+            "rule": "predicate",
+            "target": "policy_cache.py:PolicyCache.get",
+            "ranks": [
+              [
+                2,
+                3,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_invalidated_response_cannot_refill_an_empty_cache",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried",
+                "test_upload_guard.py::test_old_failure_does_not_split_the_replacement_lookup",
+                "test_upload_guard.py::test_old_success_arriving_last_cannot_undo_a_policy_change",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/policy_cache.py\n+++ b/policy_cache.py\n@@ -11,7 +11,7 @@\n     async def get(self, team: str) -> int:\n         if team in self._limits:\n             return self._limits[team]\n-        if team not in self._pending:\n+        if team in self._pending:\n             self._pending[team] = asyncio.create_task(self._refresh(team))\n         return await asyncio.shield(self._pending[team])\n \n",
+            "sha256": "9375e8a627f2fcfcc149c047c22bf1adb9c4a4dff45a3047bbc841be39d52305",
+            "tried": false,
+            "rule": "predicate",
+            "target": "policy_cache.py:PolicyCache.get",
+            "ranks": [
+              [
+                2,
+                4,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_invalidated_response_cannot_refill_an_empty_cache",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried",
+                "test_upload_guard.py::test_old_failure_does_not_split_the_replacement_lookup",
+                "test_upload_guard.py::test_old_success_arriving_last_cannot_undo_a_policy_change",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_upload_guard.py::test_concurrent_checks_share_one_read",
+                "test_upload_guard.py::test_lookup_failure_can_be_retried",
+                "test_upload_guard.py::test_reuses_team_limits_and_invalidates_only_the_named_team"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "035": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -26,7 +26,7 @@\n         raise ValueError(\"invalid image digest\")\n \n     repository, tagged, tag = name.partition(\":\")\n-    if not repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n+    if not repository or repository.endswith(\"/\") or re.fullmatch(r\"\\s\", repository):\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n",
+            "sha256": "1a3810b64dca6e0fd198bd38ff5cde7e442794dcfe56fe34141ee370dcb40d64",
+            "tried": true,
+            "rule": "method",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                1,
+                16
+              ],
+              [
+                2,
+                1,
+                17
+              ],
+              [
+                3,
+                1,
+                15
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -10,7 +10,7 @@\n \n     def render(self, default_tag: str) -> str:\n         tag = self.tag\n-        if tag is None and self.digest is None:\n+        if (tag is None) or (self.digest is None):\n             tag = default_tag\n         result = self.repository\n         if tag:\n",
+            "sha256": "dd5961f3c42254f9e01ef823e35b55fc816823b47b36f271cbccf7e580a59a0e",
+            "tried": true,
+            "rule": "boolean",
+            "target": "image_reference.py:ImageReference.render",
+            "ranks": [
+              [
+                1,
+                2,
+                12
+              ],
+              [
+                2,
+                2,
+                12
+              ],
+              [
+                3,
+                2,
+                14
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -22,7 +22,7 @@\n \n def parse_image_ref(text: str) -> ImageReference:\n     name, pinned, digest = text.strip().partition(\"@\")\n-    if pinned and not re.fullmatch(r\"sha256:[0-9a-f]{64}\", digest):\n+    if pinned or (not re.fullmatch('sha256:[0-9a-f]{64}', digest)):\n         raise ValueError(\"invalid image digest\")\n \n     repository, tagged, tag = name.partition(\":\")\n",
+            "sha256": "dffd404d6197e5a78fc18dd5188dce8105a42d56e77ccd028856c1ffeb33f926",
+            "tried": true,
+            "rule": "boolean",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                3,
+                10
+              ],
+              [
+                2,
+                3,
+                11
+              ],
+              [
+                3,
+                3,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -26,7 +26,7 @@\n         raise ValueError(\"invalid image digest\")\n \n     repository, tagged, tag = name.partition(\":\")\n-    if not repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n+    if (not repository) and repository.endswith('/') and re.search('\\\\s', repository):\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n",
+            "sha256": "e262d995e49822c4dd441fab305a1363c6945b87bbb0844e9ffe5549e6c035c8",
+            "tried": false,
+            "rule": "boolean",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                4,
+                10
+              ],
+              [
+                2,
+                4,
+                11
+              ],
+              [
+                3,
+                4,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -28,6 +28,6 @@\n     repository, tagged, tag = name.partition(\":\")\n     if not repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n         raise ValueError(\"invalid repository\")\n-    if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n+    if tagged or (not re.fullmatch('[\\\\w][\\\\w.-]{0,127}', tag, re.ASCII)):\n         raise ValueError(\"invalid image tag\")\n     return ImageReference(repository, tag or None, digest or None)\n",
+            "sha256": "53852a7ee3db8b6abc387ce0c763177d9308d0153faf358e288360e80ba3bd3f",
+            "tried": false,
+            "rule": "boolean",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                5,
+                10
+              ],
+              [
+                2,
+                5,
+                11
+              ],
+              [
+                3,
+                5,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -30,4 +30,4 @@\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n-    return ImageReference(repository, tag or None, digest or None)\n+    return ImageReference(repository, tag and None, digest or None)\n",
+            "sha256": "cc301de10c57e37b54b34179d93af1f58bccc1e77b81d28583de18b73672b2fc",
+            "tried": false,
+            "rule": "boolean",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                6,
+                10
+              ],
+              [
+                2,
+                6,
+                11
+              ],
+              [
+                3,
+                6,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -30,4 +30,4 @@\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n-    return ImageReference(repository, tag or None, digest or None)\n+    return ImageReference(repository, tag or None, digest and None)\n",
+            "sha256": "a66b7a6aa80a60ab084b8db4f5e8b2e77dc24f2218ed5b2dc95bc367caea8dca",
+            "tried": false,
+            "rule": "boolean",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                7,
+                10
+              ],
+              [
+                2,
+                7,
+                11
+              ],
+              [
+                3,
+                7,
+                9
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/deploy_queue.py\n+++ b/deploy_queue.py\n@@ -7,7 +7,7 @@\n     seen = set()\n     queue = []\n     for raw in images:\n-        if not raw.strip() or raw.lstrip().startswith(\"#\"):\n+        if not raw.strip() or raw.strip().startswith(\"#\"):\n             continue\n         reference = parse_image_ref(raw).render(default_tag)\n         if reference not in seen:\n",
+            "sha256": "a87436b5a3d0d185a37b8bd115fb400fb81afde529d25580d929ad80a7753ba7",
+            "tried": false,
+            "rule": "method",
+            "target": "deploy_queue.py:pull_queue",
+            "ranks": [
+              [
+                1,
+                8,
+                9
+              ],
+              [
+                2,
+                10,
+                8
+              ],
+              [
+                3,
+                10,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -30,4 +30,4 @@\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n-    return ImageReference(repository, tag or None, digest or None)\n+    return ImageReference(repository, tag if tag is not None else None, digest or None)\n",
+            "sha256": "b4fd2d0aa214f3f1ec4ab4fbbd08e7d259982e32dec8f60b86cb2e41b02f016b",
+            "tried": false,
+            "rule": "preserve-falsy",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                9,
+                9
+              ],
+              [
+                2,
+                8,
+                10
+              ],
+              [
+                3,
+                11,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -30,4 +30,4 @@\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n-    return ImageReference(repository, tag or None, digest or None)\n+    return ImageReference(repository, tag or None, digest if digest is not None else None)\n",
+            "sha256": "ede07cf811d27169ce9e389c24b60280ad00e1705a42e7f8b50912210f923dea",
+            "tried": false,
+            "rule": "preserve-falsy",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                10,
+                9
+              ],
+              [
+                2,
+                9,
+                10
+              ],
+              [
+                3,
+                12,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/deploy_queue.py\n+++ b/deploy_queue.py\n@@ -7,7 +7,7 @@\n     seen = set()\n     queue = []\n     for raw in images:\n-        if not raw.strip() or raw.lstrip().startswith(\"#\"):\n+        if (not raw.strip()) and raw.lstrip().startswith('#'):\n             continue\n         reference = parse_image_ref(raw).render(default_tag)\n         if reference not in seen:\n",
+            "sha256": "1f3ec9409e949c5572c7c75a316c92057cc035ddfe78073efe029192cf6d48f6",
+            "tried": false,
+            "rule": "boolean",
+            "target": "deploy_queue.py:pull_queue",
+            "ranks": [
+              [
+                1,
+                11,
+                8
+              ],
+              [
+                2,
+                11,
+                7
+              ],
+              [
+                3,
+                13,
+                7
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -13,7 +13,7 @@\n         if tag is None and self.digest is None:\n             tag = default_tag\n         result = self.repository\n-        if tag:\n+        if tag is not None:\n             result += f\":{tag}\"\n         if self.digest:\n             result += f\"@{self.digest}\"\n",
+            "sha256": "b6358cd35717ee2ef63fd2f6d87196a790313f69ec08a4875d6896b8ed2d04b7",
+            "tried": false,
+            "rule": "presence",
+            "target": "image_reference.py:ImageReference.render",
+            "ranks": [
+              [
+                1,
+                12,
+                6
+              ],
+              [
+                2,
+                12,
+                6
+              ],
+              [
+                3,
+                8,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -15,7 +15,7 @@\n         result = self.repository\n         if tag:\n             result += f\":{tag}\"\n-        if self.digest:\n+        if self.digest is not None:\n             result += f\"@{self.digest}\"\n         return result\n \n",
+            "sha256": "c7c549ee4b2a5212e186774192e263345e3936a25ec47d47078e735592fcab8d",
+            "tried": false,
+            "rule": "presence",
+            "target": "image_reference.py:ImageReference.render",
+            "ranks": [
+              [
+                1,
+                13,
+                6
+              ],
+              [
+                2,
+                13,
+                6
+              ],
+              [
+                3,
+                9,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/deploy_queue.py\n+++ b/deploy_queue.py\n@@ -10,7 +10,7 @@\n         if not raw.strip() or raw.lstrip().startswith(\"#\"):\n             continue\n         reference = parse_image_ref(raw).render(default_tag)\n-        if reference not in seen:\n+        if reference in seen:\n             queue.append(reference)\n             seen.add(reference)\n     return queue\n",
+            "sha256": "258372a1982f2475ecc13835ffcac50afe70629b517d1b919eec937a3ccd2033",
+            "tried": false,
+            "rule": "predicate",
+            "target": "deploy_queue.py:pull_queue",
+            "ranks": [
+              [
+                1,
+                14,
+                4
+              ],
+              [
+                2,
+                17,
+                3
+              ],
+              [
+                3,
+                17,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -22,7 +22,7 @@\n \n def parse_image_ref(text: str) -> ImageReference:\n     name, pinned, digest = text.strip().partition(\"@\")\n-    if pinned and not re.fullmatch(r\"sha256:[0-9a-f]{64}\", digest):\n+    if pinned and re.fullmatch('sha256:[0-9a-f]{64}', digest):\n         raise ValueError(\"invalid image digest\")\n \n     repository, tagged, tag = name.partition(\":\")\n",
+            "sha256": "69b2185cf97cf61a0796072a7afa05d9d6f6f37c0ce8cf7679d3416a3a538482",
+            "tried": false,
+            "rule": "negation",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                15,
+                4
+              ],
+              [
+                2,
+                14,
+                5
+              ],
+              [
+                3,
+                14,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -26,7 +26,7 @@\n         raise ValueError(\"invalid image digest\")\n \n     repository, tagged, tag = name.partition(\":\")\n-    if not repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n+    if repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n         raise ValueError(\"invalid repository\")\n     if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n",
+            "sha256": "8b35c4a18f700b0c657361d65a7b9d0099aa35f50d07b4c180d972f488e4dee6",
+            "tried": false,
+            "rule": "negation",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                16,
+                4
+              ],
+              [
+                2,
+                15,
+                5
+              ],
+              [
+                3,
+                15,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/image_reference.py\n+++ b/image_reference.py\n@@ -28,6 +28,6 @@\n     repository, tagged, tag = name.partition(\":\")\n     if not repository or repository.endswith(\"/\") or re.search(r\"\\s\", repository):\n         raise ValueError(\"invalid repository\")\n-    if tagged and not re.fullmatch(r\"[\\w][\\w.-]{0,127}\", tag, re.ASCII):\n+    if tagged and re.fullmatch('[\\\\w][\\\\w.-]{0,127}', tag, re.ASCII):\n         raise ValueError(\"invalid image tag\")\n     return ImageReference(repository, tag or None, digest or None)\n",
+            "sha256": "9bae21a3bc6966b49890d8337cc9284af49b9cf169e92ca7fd11da0938744add",
+            "tried": false,
+            "rule": "negation",
+            "target": "image_reference.py:parse_image_ref",
+            "ranks": [
+              [
+                1,
+                17,
+                4
+              ],
+              [
+                2,
+                16,
+                5
+              ],
+              [
+                3,
+                16,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/deploy_queue.py\n+++ b/deploy_queue.py\n@@ -11,6 +11,6 @@\n             continue\n         reference = parse_image_ref(raw).render(default_tag)\n         if reference not in seen:\n-            queue.append(reference)\n+            queue.extend(reference)\n             seen.add(reference)\n     return queue\n",
+            "sha256": "07086be56b1005728f084af5e606c4cc10ec21a9101fa5c1d217500637d2b8f4",
+            "tried": false,
+            "rule": "method",
+            "target": "deploy_queue.py:pull_queue",
+            "ranks": [
+              [
+                1,
+                18,
+                3
+              ],
+              [
+                2,
+                18,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/deploy_queue.py\n+++ b/deploy_queue.py\n@@ -7,7 +7,7 @@\n     seen = set()\n     queue = []\n     for raw in images:\n-        if not raw.strip() or raw.lstrip().startswith(\"#\"):\n+        if raw.strip() or raw.lstrip().startswith(\"#\"):\n             continue\n         reference = parse_image_ref(raw).render(default_tag)\n         if reference not in seen:\n",
+            "sha256": "a7ee2c736ea4a515f0d5c0ed6e641fed924ae114282b1ef7a0b876e4426109d5",
+            "tried": false,
+            "rule": "negation",
+            "target": "deploy_queue.py:pull_queue",
+            "ranks": [
+              [
+                1,
+                19,
+                2
+              ],
+              [
+                2,
+                19,
+                1
+              ],
+              [
+                3,
+                18,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_deploy_queue.py::test_empty_explicit_tag_is_rejected"
+              ],
+              "failed": [
+                "test_deploy_queue.py::test_default_tag_is_applied_to_port_qualified_repository",
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_port_and_explicit_tag_have_separate_meanings",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_preserves_port_and_digest_with_no_tag",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_deploy_queue.py::test_digest_pin_does_not_gain_a_default_tag",
+                "test_deploy_queue.py::test_preserves_order_and_skips_duplicate_pulls",
+                "test_deploy_queue.py::test_rejects_truncated_digest"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "036": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/ticket_digest.py\n+++ b/ticket_digest.py\n@@ -16,7 +16,7 @@\n     watch = KeywordWatch(phrases)\n     alerts = {}\n     for ticket in tickets:\n-        if ticket.closed:\n+        if ticket.closed is not None:\n             continue\n         matches = watch.mentions(f\"{ticket.subject}\\n{ticket.body}\")\n         if matches:\n",
+            "sha256": "f68fef814364e7fcd4f0e235a37df287206f60b732b0be093fe05ae583238fa0",
+            "tried": true,
+            "rule": "presence",
+            "target": "ticket_digest.py:pending_alerts",
+            "ranks": [
+              [
+                1,
+                1,
+                3
+              ],
+              [
+                2,
+                1,
+                5
+              ],
+              [
+                3,
+                1,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_keyword_watch.py::test_empty_subscriptions_are_invalid",
+                "test_keyword_watch.py::test_longest_phrase_wins_at_same_position",
+                "test_keyword_watch.py::test_word_boundaries_exclude_embedded_hits"
+              ],
+              "failed": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions",
+                "test_keyword_watch.py::test_bracketed_team_marker_includes_brackets",
+                "test_keyword_watch.py::test_dot_is_part_of_component_name",
+                "test_keyword_watch.py::test_pipe_does_not_create_independent_subscriptions",
+                "test_keyword_watch.py::test_unpaired_punctuation_can_be_subscribed_to"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/ticket_digest.py\n+++ b/ticket_digest.py\n@@ -19,6 +19,6 @@\n         if ticket.closed:\n             continue\n         matches = watch.mentions(f\"{ticket.subject}\\n{ticket.body}\")\n-        if matches:\n+        if matches is not None:\n             alerts[ticket.number] = matches\n     return alerts\n",
+            "sha256": "2f1011e28e235c82119e9def00963e4c2962c0cd12f35853a5c3fdde163bb1f1",
+            "tried": true,
+            "rule": "presence",
+            "target": "ticket_digest.py:pending_alerts",
+            "ranks": [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                2,
+                2,
+                5
+              ],
+              [
+                3,
+                2,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_keyword_watch.py::test_empty_subscriptions_are_invalid",
+                "test_keyword_watch.py::test_longest_phrase_wins_at_same_position",
+                "test_keyword_watch.py::test_word_boundaries_exclude_embedded_hits"
+              ],
+              "failed": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions",
+                "test_keyword_watch.py::test_bracketed_team_marker_includes_brackets",
+                "test_keyword_watch.py::test_dot_is_part_of_component_name",
+                "test_keyword_watch.py::test_pipe_does_not_create_independent_subscriptions",
+                "test_keyword_watch.py::test_unpaired_punctuation_can_be_subscribed_to"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/keyword_watch.py\n+++ b/keyword_watch.py\n@@ -18,7 +18,7 @@\n         for match in self.pattern.finditer(text):\n             mention = match.group()\n             key = mention.casefold()\n-            if key not in seen:\n+            if key in seen:\n                 seen.add(key)\n                 matches.append(mention)\n         return matches\n",
+            "sha256": "715772272c4ee5718f8a81d3de9c1369f2eb2145805576a6b712a10fa5de4f0b",
+            "tried": true,
+            "rule": "predicate",
+            "target": "keyword_watch.py:KeywordWatch.mentions",
+            "ranks": [
+              [
+                1,
+                3,
+                1
+              ],
+              [
+                2,
+                3,
+                1
+              ],
+              [
+                3,
+                3,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_keyword_watch.py::test_empty_subscriptions_are_invalid",
+                "test_keyword_watch.py::test_word_boundaries_exclude_embedded_hits"
+              ],
+              "failed": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions",
+                "test_keyword_watch.py::test_bracketed_team_marker_includes_brackets",
+                "test_keyword_watch.py::test_dot_is_part_of_component_name",
+                "test_keyword_watch.py::test_longest_phrase_wins_at_same_position",
+                "test_keyword_watch.py::test_pipe_does_not_create_independent_subscriptions",
+                "test_keyword_watch.py::test_unpaired_punctuation_can_be_subscribed_to"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_keyword_watch.py::test_alerts_skip_closed_tickets_and_merge_repeated_mentions",
+                "test_keyword_watch.py::test_longest_phrase_wins_at_same_position"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "037": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/sync_pages.py\n+++ b/sync_pages.py\n@@ -14,7 +14,7 @@\n def page_links(current_url: str, header: str) -> PageLinks:\n     destinations = {}\n     for link in parse_links(header):\n-        relations = link.parameters.get(\"rel\", \"\").lower().split()\n+        relations = link.parameters.get('rel', '').lower().rsplit()\n         for relation in relations:\n             destinations.setdefault(relation, urljoin(current_url, link.target))\n     return PageLinks(\n",
+            "sha256": "0f35cf10c47e506aad5c49eb61e513045c53e9c4cc25b8c3d08b95cedf3a867a",
+            "tried": true,
+            "rule": "method",
+            "target": "sync_pages.py:page_links",
+            "ranks": [
+              [
+                1,
+                1,
+                6
+              ],
+              [
+                2,
+                2,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/sync_pages.py\n+++ b/sync_pages.py\n@@ -14,7 +14,7 @@\n def page_links(current_url: str, header: str) -> PageLinks:\n     destinations = {}\n     for link in parse_links(header):\n-        relations = link.parameters.get(\"rel\", \"\").lower().split()\n+        relations = link.parameters.get('rel', '').casefold().split()\n         for relation in relations:\n             destinations.setdefault(relation, urljoin(current_url, link.target))\n     return PageLinks(\n",
+            "sha256": "b3b3f8ffee30f52317911a36b554e8ffb43878018e56992cc417796f60781a77",
+            "tried": false,
+            "rule": "method",
+            "target": "sync_pages.py:page_links",
+            "ranks": [
+              [
+                1,
+                2,
+                6
+              ],
+              [
+                2,
+                3,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/link_fields.py\n+++ b/link_fields.py\n@@ -21,7 +21,7 @@\n         if len(value) < 2 or not value.endswith('\"'):\n             raise ValueError(\"unterminated quoted parameter\")\n         value = re.sub(r\"\\\\(.)\", r\"\\1\", value[1:-1])\n-    return key.strip().lower(), value\n+    return key.strip().casefold(), value\n \n \n def parse_links(header: str) -> list[Link]:\n",
+            "sha256": "9674118a65713d18856dee4f30d0e33198a6090caaa22641168ecfaf514e65a6",
+            "tried": false,
+            "rule": "method",
+            "target": "link_fields.py:_parameter",
+            "ranks": [
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                5,
+                2
+              ],
+              [
+                3,
+                3,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/link_fields.py\n+++ b/link_fields.py\n@@ -25,7 +25,7 @@\n \n \n def parse_links(header: str) -> list[Link]:\n-    if not header.strip():\n+    if header.strip():\n         return []\n     links = []\n     for entry in _parts(header, \",\"):\n",
+            "sha256": "a15f9b58414e0cbaf4f30aa785fff5e330a48ca1026589c93767d024b9a74d9e",
+            "tried": false,
+            "rule": "negation",
+            "target": "link_fields.py:parse_links",
+            "ranks": [
+              [
+                1,
+                4,
+                2
+              ],
+              [
+                3,
+                4,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/link_fields.py\n+++ b/link_fields.py\n@@ -9,7 +9,7 @@\n \n \n def _parts(value: str, separator: str) -> list[str]:\n-    return [field.strip() for field in value.split(separator)]\n+    return [field.strip() for field in value.split(separator, 1)]\n \n \n def _parameter(field: str) -> tuple[str, str]:\n",
+            "sha256": "0e60be34ec56b004bfbfdcbefbec99686a36f6519f98544ff01f0e3dd2261816",
+            "tried": true,
+            "rule": "split-once",
+            "target": "link_fields.py:_parts",
+            "ranks": [
+              [
+                2,
+                1,
+                11
+              ],
+              [
+                3,
+                1,
+                12
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/link_fields.py\n+++ b/link_fields.py\n@@ -9,7 +9,7 @@\n \n \n def _parts(value: str, separator: str) -> list[str]:\n-    return [field.strip() for field in value.split(separator)]\n+    return [field.strip() for field in value.rsplit(separator)]\n \n \n def _parameter(field: str) -> tuple[str, str]:\n",
+            "sha256": "b6ed611abdb431b53ab49fa334b4c06351a54e9c1ca6f37f02014028c79ea4c3",
+            "tried": true,
+            "rule": "method",
+            "target": "link_fields.py:_parts",
+            "ranks": [
+              [
+                2,
+                4,
+                3
+              ],
+              [
+                3,
+                2,
+                4
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_sync_pages.py::test_empty_header_marks_end_of_feed",
+                "test_sync_pages.py::test_first_matching_relation_wins",
+                "test_sync_pages.py::test_malformed_target_is_rejected",
+                "test_sync_pages.py::test_multiple_relations_and_relative_targets"
+              ],
+              "failed": [
+                "test_sync_pages.py::test_comma_in_cursor_survives_following_link",
+                "test_sync_pages.py::test_escaped_quotes_do_not_end_the_title",
+                "test_sync_pages.py::test_quoted_parameter_can_include_both_delimiters",
+                "test_sync_pages.py::test_semicolon_inside_target_stays_in_the_path"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "038": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/courier_rules.py\n+++ b/courier_rules.py\n@@ -16,5 +16,5 @@\n         options = {}\n         for option in fields(self):\n             name = option.name\n-            options[name] = settings.get(name) or getattr(self, name)\n+            options[name] = settings.get(name) and getattr(self, name)\n         return DeliveryPolicy(**options)\n",
+            "sha256": "0b5d0f4f1917d00061b35d02fbbc7722c672ccb12635ac7f4893e4a669f08522",
+            "tried": true,
+            "rule": "boolean",
+            "target": "courier_rules.py:DeliveryPolicy.for_route",
+            "ranks": [
+              [
+                1,
+                1,
+                8
+              ],
+              [
+                2,
+                1,
+                9
+              ],
+              [
+                3,
+                1,
+                8
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [],
+              "failed": [
+                "test_courier_jobs.py::test_contactless_delivery",
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_invalid_retry_count_is_rejected",
+                "test_courier_jobs.py::test_no_retries_still_books_one_attempt",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_route_can_print_the_parcel_code_alone",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_invalid_retry_count_is_rejected",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/courier_jobs.py\n+++ b/courier_jobs.py\n@@ -19,7 +19,7 @@\n         raise ValueError(\"parcel id is required\")\n     policy = account.for_route(route)\n     return DispatchJob(\n-        label=policy.label_prefix + code,\n+        label=policy.label_prefix - code,\n         max_attempts=1 + policy.retry_count,\n         signature_required=policy.signature_required,\n     )\n",
+            "sha256": "e43b51f85f63b4c9af06e7cf3b3de22d55b600ee839c6c09e3c177ac7856f44c",
+            "tried": true,
+            "rule": "arithmetic",
+            "target": "courier_jobs.py:build_dispatch_job",
+            "ranks": [
+              [
+                1,
+                2,
+                6
+              ],
+              [
+                2,
+                2,
+                5
+              ],
+              [
+                3,
+                2,
+                6
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_courier_jobs.py::test_invalid_retry_count_is_rejected"
+              ],
+              "failed": [
+                "test_courier_jobs.py::test_contactless_delivery",
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_no_retries_still_books_one_attempt",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_route_can_print_the_parcel_code_alone",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/courier_jobs.py\n+++ b/courier_jobs.py\n@@ -20,6 +20,6 @@\n     policy = account.for_route(route)\n     return DispatchJob(\n         label=policy.label_prefix + code,\n-        max_attempts=1 + policy.retry_count,\n+        max_attempts=1 - policy.retry_count,\n         signature_required=policy.signature_required,\n     )\n",
+            "sha256": "44cae8edb634e66260356f6afe94a7588e95764bb5b56325b17870a621752a23",
+            "tried": true,
+            "rule": "arithmetic",
+            "target": "courier_jobs.py:build_dispatch_job",
+            "ranks": [
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                4
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_courier_jobs.py::test_invalid_retry_count_is_rejected"
+              ],
+              "failed": [
+                "test_courier_jobs.py::test_contactless_delivery",
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_no_retries_still_books_one_attempt",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_route_can_print_the_parcel_code_alone",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_courier_jobs.py::test_explicit_settings_override_a_minimal_account",
+                "test_courier_jobs.py::test_null_options_from_the_importer_inherit_individually",
+                "test_courier_jobs.py::test_unconfigured_route_inherits_the_account"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "039": {
+        "retrievals": 3,
+        "candidates": [
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -23,7 +23,7 @@\n     for current in sorted(closures, key=lambda c: (c.start, c.dock)):\n         if windows:\n             last = windows[-1]\n-            if last.dock == current.dock and current.start <= last.end:\n+            if (last.dock == current.dock) or (current.start <= last.end):\n                 windows[-1] = Closure(last.dock, last.start, max(last.end, current.end))\n                 continue\n         windows.append(current)\n",
+            "sha256": "a7c2a22cb59ebe8ab711def98398b9356d6a7b04ef9fc5570f59c94f048f14cd",
+            "tried": true,
+            "rule": "boolean",
+            "target": "dock_windows.py:consolidate",
+            "ranks": [
+              [
+                1,
+                1,
+                6
+              ],
+              [
+                2,
+                1,
+                7
+              ],
+              [
+                3,
+                1,
+                7
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_reversed_closure_is_invalid"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -23,7 +23,7 @@\n     for current in sorted(closures, key=lambda c: (c.start, c.dock)):\n         if windows:\n             last = windows[-1]\n-            if last.dock == current.dock and current.start <= last.end:\n+            if last.dock == current.dock and current.start < last.end:\n                 windows[-1] = Closure(last.dock, last.start, max(last.end, current.end))\n                 continue\n         windows.append(current)\n",
+            "sha256": "59fb6f442d467b287df3211f72ca4f845e6cf4226a1c055ffd71aff705d94b32",
+            "tried": true,
+            "rule": "boundary",
+            "target": "dock_windows.py:consolidate",
+            "ranks": [
+              [
+                1,
+                2,
+                5
+              ],
+              [
+                2,
+                2,
+                6
+              ],
+              [
+                3,
+                2,
+                6
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_reversed_closure_is_invalid",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -21,7 +21,7 @@\n def consolidate(closures: Iterable[Closure]) -> list[Closure]:\n     windows = []\n     for current in sorted(closures, key=lambda c: (c.start, c.dock)):\n-        if windows:\n+        if windows is not None:\n             last = windows[-1]\n             if last.dock == current.dock and current.start <= last.end:\n                 windows[-1] = Closure(last.dock, last.start, max(last.end, current.end))\n",
+            "sha256": "fc162611c3578e7ce71783cca0d1092eb2801e54b0d1fbe2423615fba6ecc276",
+            "tried": true,
+            "rule": "presence",
+            "target": "dock_windows.py:consolidate",
+            "ranks": [
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                3,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_reversed_closure_is_invalid"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -23,7 +23,7 @@\n     for current in sorted(closures, key=lambda c: (c.start, c.dock)):\n         if windows:\n             last = windows[-1]\n-            if last.dock == current.dock and current.start <= last.end:\n+            if last.dock != current.dock and current.start <= last.end:\n                 windows[-1] = Closure(last.dock, last.start, max(last.end, current.end))\n                 continue\n         windows.append(current)\n",
+            "sha256": "51cc0915446b698f91ae26aa7377255e461e73cb629a057ea18c5c53e5faa1b4",
+            "tried": false,
+            "rule": "predicate",
+            "target": "dock_windows.py:consolidate",
+            "ranks": [
+              [
+                1,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5
+              ],
+              [
+                3,
+                4,
+                5
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_reversed_closure_is_invalid"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -24,7 +24,7 @@\n         if windows:\n             last = windows[-1]\n             if last.dock == current.dock and current.start <= last.end:\n-                windows[-1] = Closure(last.dock, last.start, max(last.end, current.end))\n+                windows[-1] = Closure(last.dock, last.start, min(last.end, current.end))\n                 continue\n         windows.append(current)\n     return windows\n",
+            "sha256": "cd1c79f693e5ea95b307e6e38678513ebf30c52589dcb85f9554c2e0f5bf9989",
+            "tried": false,
+            "rule": "builtin",
+            "target": "dock_windows.py:consolidate",
+            "ranks": [
+              [
+                1,
+                5,
+                2
+              ],
+              [
+                2,
+                5,
+                3
+              ],
+              [
+                3,
+                5,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_reversed_closure_is_invalid",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one"
+              ],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -15,7 +15,7 @@\n \n     @property\n     def minutes(self) -> int:\n-        return int((self.end - self.start).total_seconds() // 60)\n+        return int(-(-(self.end - self.start).total_seconds() // 60))\n \n \n def consolidate(closures: Iterable[Closure]) -> list[Closure]:\n",
+            "sha256": "d293cb6532bf6caab31278dd9922ea4fe53d45f304d9393acb5506152d4796c7",
+            "tried": false,
+            "rule": "ceil-div",
+            "target": "dock_windows.py:Closure.minutes",
+            "ranks": [
+              [
+                2,
+                6,
+                3
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_reversed_closure_is_invalid",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -15,7 +15,7 @@\n \n     @property\n     def minutes(self) -> int:\n-        return int((self.end - self.start).total_seconds() // 60)\n+        return int((self.end - self.start).total_seconds() / 60)\n \n \n def consolidate(closures: Iterable[Closure]) -> list[Closure]:\n",
+            "sha256": "f40691c76f64836f5bb309385f7e2998a99ffb4260d45e6345bfaa4f373a382c",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "dock_windows.py:Closure.minutes",
+            "ranks": [
+              [
+                2,
+                7,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_reversed_closure_is_invalid",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between"
+              ],
+              "skipped": [],
+              "regressions": [],
+              "returncode": 1
+            }
+          },
+          {
+            "diff": "--- a/dock_windows.py\n+++ b/dock_windows.py\n@@ -15,7 +15,7 @@\n \n     @property\n     def minutes(self) -> int:\n-        return int((self.end - self.start).total_seconds() // 60)\n+        return int((self.end + self.start).total_seconds() // 60)\n \n \n def consolidate(closures: Iterable[Closure]) -> list[Closure]:\n",
+            "sha256": "6cc05b04e1d9ca8ad5ded1c6c31e19ea5eb93f8f8151033cfd13ac7a12c0f16a",
+            "tried": false,
+            "rule": "arithmetic",
+            "target": "dock_windows.py:Closure.minutes",
+            "ranks": [
+              [
+                2,
+                8,
+                1
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_dock_report.py::test_empty_feed",
+                "test_dock_report.py::test_reversed_closure_is_invalid"
+              ],
+              "failed": [
+                "test_dock_report.py::test_adjacent_closures_on_two_busy_docks",
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_overlapping_closures_with_another_dock_in_between",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_dock_report.py::test_duplicate_feed_rows_count_once",
+                "test_dock_report.py::test_nested_closure_does_not_shorten_a_longer_one",
+                "test_dock_report.py::test_separate_closures_stay_in_dispatch_order"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      },
+      "040": {
+        "retrievals": 2,
+        "candidates": [
+          {
+            "diff": "--- a/ticket_board.py\n+++ b/ticket_board.py\n@@ -21,7 +21,7 @@\n \n     def move(self, ticket: str, state: str) -> None:\n         previous = self._states[ticket]\n-        if previous == state:\n+        if previous != state:\n             return\n         self._states[ticket] = state\n         self._changes.publish(StatusChange(ticket, previous, state))\n",
+            "sha256": "be960dca8fa7bc1eeb44f82b393b78567fd4ec5aef05ca140e7a89787e528ee7",
+            "tried": true,
+            "rule": "predicate",
+            "target": "ticket_board.py:TicketBoard.move",
+            "ranks": [
+              [
+                1,
+                1,
+                2
+              ],
+              [
+                2,
+                1,
+                2
+              ]
+            ],
+            "result": {
+              "status": "failed",
+              "passed": [
+                "test_ticket_board.py::test_cancellation_is_idempotent"
+              ],
+              "failed": [
+                "test_ticket_board.py::test_cancelling_one_of_two_matching_subscriptions_during_delivery",
+                "test_ticket_board.py::test_first_watcher_can_cancel_a_pending_notification",
+                "test_ticket_board.py::test_new_watcher_can_see_a_nested_change_but_not_the_current_one",
+                "test_ticket_board.py::test_repeating_the_current_state_is_silent",
+                "test_ticket_board.py::test_resubscribing_the_same_watcher_starts_with_the_next_change",
+                "test_ticket_board.py::test_self_cancellation_does_not_skip_the_next_watcher",
+                "test_ticket_board.py::test_two_live_subscriptions_to_the_same_callback_keep_their_positions"
+              ],
+              "skipped": [],
+              "regressions": [
+                "test_ticket_board.py::test_new_watcher_can_see_a_nested_change_but_not_the_current_one",
+                "test_ticket_board.py::test_repeating_the_current_state_is_silent",
+                "test_ticket_board.py::test_self_cancellation_does_not_skip_the_next_watcher",
+                "test_ticket_board.py::test_two_live_subscriptions_to_the_same_callback_keep_their_positions"
+              ],
+              "returncode": 1
+            }
+          }
+        ]
+      }
+    }
+  }
+}

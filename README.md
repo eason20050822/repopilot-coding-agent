@@ -4,15 +4,15 @@
 
 给定一个可信的 Python 项目和一条故障描述，RepoPilot 用 LangGraph 复现失败，结合 AST 与 BM25 定位，生成最小 Unified Diff，在临时副本里编译并运行 pytest。若已有测试转红，它会记录回归、撤销修改、重新检索。**成功后交付补丁，原项目保持原样。**
 
-[![工作台实拍。第 021 题第二轮将结束时间判断从大于改为大于等于，右侧七项验证全部通过](docs/assets/workbench.png)](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=021&version=v2)
+[![修复工作台与补丁验证记录](docs/assets/workbench.png)](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v3)
 
-## 用一分钟看懂一次修复
+## 用一分钟检查修复能力
 
-1. 打开 [021 的 v1 记录](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=021&version=v1)。站台换班时，旧列车和新列车同时出现在屏幕上。点「第 1 轮」检查误改的时间段校验，再点「反思」查看变红的测试。
-2. 切到 [同题 v2](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=021&version=v2)。这次直接定位到 `Slot.visible`。第一轮误改起点，第二轮改对结束端点。打开「人工审批」再回放，可逐轮批准或拒绝。
-3. 试试 [026 的失败记录](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=026&version=v2)。它找到了正确函数，却没有合成正确排序键。到[看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval)切换「开发题」和「新增题」，看看这个差距有多大。
+1. 在 [026 的版本对照](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=extension&version=v2&case=026)展开「逐题诊断」。v2 找到对的函数，三次都改错操作。v3 从正负事件推导出同一时刻的排序规则。这题已参与 v3 的开发。
+2. 打开 [034 的修复记录](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v3)。检查第一轮回归，再看第二轮为什么要同时保护缓存回写和任务清理。可以打开「人工审批」逐轮决定是否继续。
+3. 查看[冻结后盲测](https://eason20050822.github.io/repopilot-coding-agent/#/eval)。新题中有 [043 的成功迁移](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=043)，也有 [054 的部分进展](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=054)。减少失败数量仍记为失败，工作区会回滚。
 
-公开页面读取两版共 80 份实测轨迹，无需后端、密钥或浏览器扩展。回放审批只控制进度。要执行新任务或调用工具，请启动本机服务。
+公开页面收录 70 个自建项目、三个版本的 210 份完整流程实测轨迹，以及三种策略共 630 份结果。回放审批只控制进度。执行新任务或调用工具需要本机服务。
 
 **面试现场没有网络时**，提前在[在线工作台](https://eason20050822.github.io/repopilot-coding-agent/)打开右上角「连接设置」，点「保存离线演示」。将下载的 `RepoPilot.html` 单独复制到其他电脑，双击即可查看四个页面、搜索中英文题面、逐轮审查和下载补丁。文件包含前端、字体、第三方许可和静态记录，不读取本机 API 或项目文件。
 
@@ -35,7 +35,7 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend --list
-.\.venv\Scripts\python.exe -m backend --case 021 --review --patch review.patch
+.\.venv\Scripts\python.exe -m backend --case 034 --version v3 --review --patch review.patch
 .\.venv\Scripts\python.exe -m backend --case 005 --version v1 --runner python --verbose
 ```
 
@@ -54,47 +54,62 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 **本地项目的验收范围**取决于沙箱实际收集的用例。它从项目根目录读取 `python_files`、`python_classes`、`python_functions` 的简单名称模式，例如 `*_spec.py`。它会加入项目根目录和现有的 `src/`，但忽略项目的 `addopts`、`testpaths`、`pythonpath` 和插件自动加载设置。请在合并补丁前运行项目原有的 CI。[收集规则与复现](docs/ARCHITECTURE_AND_WALKTHROUGH.md#project-tests)
 
-默认使用确定性的本地规则引擎。远程模型需接受 Bearer、`temperature=0` 和 `max_tokens=2048`，并通过 `choices[0].message.content` 返回 Unified Diff。显式选择远程模式后，问题、检索片段和重试反馈会发送给配置的服务。请先确认源码可外发，并审阅生成的代码。[本地 HTTP 集成测试](tests/test_model_loopback.py)验证了双轮修复、审批和 HTTP 429 错误处理。未逐家实测商业服务，评测成绩全部来自本地模式。
+默认使用确定性的本地规则引擎。远程模型需接受 Bearer、`temperature=0` 和 `max_tokens=2048`，并通过 `choices[0].message.content` 返回 Unified Diff。显式选择远程模式后，问题、检索片段和重试反馈会发送给配置的服务。请先确认源码可外发，并审阅生成的代码。[本地 HTTP 集成测试](tests/test_model_loopback.py)验证了双轮修复、审批和 HTTP 429 错误处理。未逐家实测商业服务。主评测只使用本地确定性引擎。另设[本机模型补充实验](docs/LOOPBACK_PROTOCOL.md)，分开计分。
 
 **仅用于可信项目、可信补丁和可信客户端。** 临时副本、精确路径校验、固定 pytest 入口、环境剥离、Python 审计钩子和超时清理可以减少误操作。它们无法提供虚拟机级的恶意代码隔离，也不限制全部读取、内存和原生代码行为。日志、Diff 和本机任务历史可能包含源码，保存在忽略提交的 `.local/` 下。不要将服务暴露到公网。
 
-## 实测效果
+## v3 实测与泛化边界
 
-在 40 个自建微型 Python 项目上，每组都执行独立基线与真实 pytest。每题最多 3 轮。Pass@3 表示三轮内有一次通过全部验收且保留原有通过项。单轮策略不重试。
+**先看新题。** 冻结后新写且全部纳入的 30 个项目中，v3 在三次提案内修好 **3/30**，v2 修好 **1/30**。新增通过 043 和 056，两版都能修好 047。三题都通过额外验收。样本小、部分机制相近，配对检验 p = 0.50，无法确认稳定优势。自建工程不能代表官方 SWE-bench 或生产项目。
 
-|版本与策略|首轮通过|三轮内通过|至少一次引入回归|
-|---|---:|---:|---:|
-|v1 完整流程|3 / 40|11 / 40|37 / 40|
-|v2 单文件|4 / 40|4 / 40|23 / 40|
-|v2 单轮 AST|17 / 40|17 / 40|14 / 40|
-|v2 完整流程|18 / 40|26 / 40|18 / 40|
+|项目范围|v1 三轮内通过|v2 三轮内通过|v3 首轮通过|v3 三轮内通过|v3 曾回归|
+|---|---:|---:|---:|---:|---:|
+|冻结后盲测 041–070|0/30|1/30|2/30|3/30|27/30|
+|旧新增 026–040|0/15|1/15|14/15|15/15|1/15|
+|首批 001–025|11/25|25/25|24/25|25/25|0/25|
 
-**分组比总分更重要。** v2 在参与调优的 25 题上全部通过，算法固定后独立新增的 15 题仅通过 1 题。总体 Pass@3 从 27.5% 提升到 65.0%。这个数字描述当前题库，无法代表官方 SWE-bench 或通用修复能力。自愈能撤销错误补丁，但需要合适的候选才能修好问题。
+旧新增题的 v2 失败分三类。7 题改到了参考函数但操作不对，5 题只改了其他位置，2 题没有候选。15 题都曾检索到参考函数。v3 增加生产行覆盖信息、变量与调用关系摘要、具有前置条件的多处 AST 编辑，以及基于已验证进展的组合。候选逻辑不读取题号、参考位置、验收脚本或测试正文。开发时已经分析过旧 15 题，合并首批后的 **40/40 只衡量开发集**。
 
-[![实测评测看板，含版本对比、按轮累计通过率和逐题补丁](docs/assets/evaluation.png)](https://eason20050822.github.io/repopilot-coding-agent/#/eval)
+[![实测评测看板，默认展示冻结后 30 题，含三个版本、回归风险和补充验收](docs/assets/evaluation.png)](https://eason20050822.github.io/repopilot-coding-agent/#/eval)
 
-把各策略通过的补丁按题号和内容去重后，共有 26 份。依据原项目接口另写的 31 条用例在原代码中有 30 条失败，套用归档补丁后 31 条全部通过。补充验收只复查已有成功记录，不能用来推算新题通过率。
+### 花更多轮重排旧候选就能修好吗
 
-在[评测看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval)切换到「新增题」，展开「故障定位」。v2 的 15 题都至少有一次把参考函数放进上下文，8 题生成过针对该函数的候选，只有 1 题通过。打开 026 可以看到三次检索的实际顺序，理解为何定位到函数仍可能改错条件。[位置标注](backend/benchmark/locations/)仅在运行结束后参与统计。
+固定实际检索到的代码，重新执行原流程未采用的修改。旧 15 题共 86 份不同补丁，v2 原来试了 34 份，另外 52 份全失败。只有已通过的 033 能修好。新盲测同样检查了 242 份 v3 候选，额外 172 份中只有 [061 的一份补丁](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=061)通过原测试，两项补充验收却都失败。看板里展开「候选复核」能看到逐份改动、排名和测试结果。这个诊断不改变正式计分，也没有穷举其他检索路径。
 
-[完整报告与五个失败复盘](docs/SWE_BENCH_REPORT.md) · [逐轮原始数据](backend/benchmark/results.json) · [六组对照记录](backend/benchmark/controls.json) · [补充验收](backend/benchmark/acceptance.json)
+### 哪些变化值得保留
 
-**中文报障里需要写函数名吗？** 我们在同一批项目上另跑了 160 组[配对实验](backend/benchmark/issue_variants.json)。v2 只看中文现象和加上入口名时都通过 22/40，但有 2 题从失败转为成功，另有 2 题从成功转为失败。工作台的「问题描述」可对照中文转述与英文原题，项目选择器和看板都支持中文内容检索。内置回放与默认修复仍使用英文原题。
+- **关系摘要有可追踪的贡献。** 移除静态关系摘要后，盲测失去 043 和 056。移除行覆盖统计没有减少通过题，曾回归的项目从 27 降到 17。
+- **增加验证次数有成本。** 盲测里，单轮 AST 和完整流程通过相同三题。前者有 22 次提案、12 题曾回归，后者有 70 次提案、27 题曾回归。回归计入已撤销改动和超时丢失通过项的情况。v3 曾改到 25 个参考函数，仍有 22 题无法正确表达业务约束。
+- **对输入的依赖有多大？** 40 道开发题去掉业务提示后 v3 通过 38 题，再改文件、顶层符号和测试函数名后通过 37 题。中文现象描述组与加入口名组均为 40/40。改名保留局部变量和方法名。变体不增加独立题量。
+- **通过后再验。** 全部版本和策略的 45 份不同成功补丁均通过项目外补充测试。其中 v3 完整流程的 43 份补丁覆盖 49 个额外检查，修改前失败 47 个，修改后失败 0 个。额外检查只复核成功补丁。
+
+### 接入模型后的表现
+
+主实验完成后，在本机用 Qwen2.5-Coder 7B Q4_K_M 实测三种输出方式，每组都完整跑了新 30 题。直接 Diff、完整函数、结构化函数体分别有 3、1、26 份回答能应用与编译，三组都未修好一个项目。[270 次模型推理和失败原因](docs/LOCAL_MODEL_RESULTS.md)
+
+另取 [QuixBugs 固定提交](https://github.com/jkoppel/QuixBugs/tree/4257f44b0ff1181dedaedee6a447e133219fcebf) 的 22 个公开算法项目，v2、v3 和同一个结构化模型分别通过 3、2、10 个。模型通过的 10 份中，9 份通过新增性质检查。公开数据可能已在训练中出现，这项结果单列。[跨来源结果与反例](docs/TRANSFER_RESULTS.md)
+
+[主报告与全部指标](docs/V3_REPORT.md) · [45 道逐题复盘](docs/V3_CASEBOOK.md) · [冻结协议](docs/V3_PROTOCOL.md) · [原始数据](backend/benchmark/experiments/) · [v1 与 v2 历史报告](docs/SWE_BENCH_REPORT.md)
 
 ### 复现评测与测试
 
-激活项目虚拟环境后运行以下命令。直接运行不带参数的评测命令会更新结果、报告及前端回放。加入 `--check` 可重新执行并比对已有数据。单版本试验默认单独写到 `.local/v1` 或 `.local/v2`。
+主记录来自 CPython 3.11。下列命令中的 `--check` 会重新执行对应实验并核对记录，报告命令则校验从原始数据生成的公开内容。主实验包含 70 项 × 3 版 × 3 策略，共 630 次独立运行和 1,422 次 pytest。可先用 `--version v3 --check` 只复跑 v3。将 `--check` 替换成 `--output .local/my-run` 可另存主实验结果。不加参数将重新写入三版主实验和公开回放。复核历史 40 题用 `--version both --check`。
 
-公开看板使用 Python 3.11 的记录。3.10 至 3.13 可逐项复现。3.14 的延迟注解求值会改变两道题的回归记录，主实验与消融的 `--check` 会自动选择[单独的实测参考](backend/benchmark/references/3.14/)。两套记录的补丁和最终通过率一致。自行归档时，可给主实验与消融命令依次加上同样的 `--output .local/my-run`，把结果保留在独立目录。
+3.10 至 3.14 上 v3 通过题目一致，解释器之间个别补丁格式或旧版回归明细存在差异。核验器会自动选择相应实测档案。详见[执行账目](docs/V3_REPORT.md#执行账目与复现)。
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
-python -m backend.benchmark.run_swe_eval --check
-python -m backend.benchmark.controls --check
-python -m backend.benchmark.issue_variants --check
-python -m backend.benchmark.verify_patches --check
+python -m backend.benchmark.register_blind --workers 4
+python -m backend.benchmark.run_swe_eval --check --workers 4
+python -m backend.benchmark.v3_acceptance --check --workers 4
+python -m backend.benchmark.v3_controls --check --workers 4
+python -m backend.benchmark.robustness --check --workers 4
+python -m backend.benchmark.candidate_audit --check --workers 4
+python -m backend.benchmark.candidate_audit --blind --check --workers 4
+python -m backend.benchmark.model_report --check
+python -m backend.benchmark.v3_report --check
 python -m ruff check backend scripts tests
 cd frontend
 npm run typecheck
@@ -109,10 +124,10 @@ npm run test:e2e
 以下耗时检查可以单独运行，常规测试无需等它们结束。
 
 - 在项目根目录运行 `python -m scripts.approval_soak`，通过随机端口实际等待 600 秒，核对两次 SSE 重连、审批超时和过期批准。
-- 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 80 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
+- 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 210 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
 - 默认浏览器为 Chromium。需要跨浏览器检查时，先执行 `npx playwright install firefox webkit`，再运行 `npm run test:replays -- --browser webkit --width 390 --speed 1 --approve` 或 `npm run test:replays -- --browser firefox --width 768 --speed 0.5`。这些是浏览器引擎和视口测试，未覆盖真机输入法与系统浏览器。
 - 在 `frontend` 运行 `npm run build:offline` 生成 `standalone/RepoPilot.html`。运行 `npm run test:offline` 可以在断网浏览器中验证静态数据、导航、审批和两种下载。使用 `npm run test:replays -- --offline --width 390 --speed 1 --approve` 可逐轮核对整个单文件。
-- 在 `frontend` 运行 `npm run test:matrix` 会启动使用独立数据库的本机服务和 Chromium，逐一选择 40 个项目、两个版本。它会实跑 pytest，下载每轮候选并批准，再核对 SSE 序号、日志结尾、回滚记录和最终结果。只想验证几个项目时，在 PowerShell 里先设置 `$env:REPOPILOT_MATRIX_CASES='021,026,030'`。运行后用 `$env:REPOPILOT_MATRIX_CASES=$null` 恢复完整范围。
+- 在 `frontend` 运行 `npm run test:matrix` 会启动使用独立数据库的本机服务和 Chromium，逐一选择 70 个项目、三个版本。它会实跑 pytest，下载每轮候选并批准，再核对 SSE 序号、日志结尾、回滚记录和最终结果。只想验证几个项目时，在 PowerShell 里先设置 `$env:REPOPILOT_MATRIX_CASES='021,026,030'`。运行后用 `$env:REPOPILOT_MATRIX_CASES=$null` 恢复完整范围。
 
 ## 从源码理解系统
 
@@ -127,4 +142,4 @@ npm run test:e2e
 
 MCP 和状态图直接复用索引、补丁及测试模块。MCP 的六个工具在单独的副本上运行，支持按修订号拒绝过期调用。工作台任务各有自己的临时副本，互不写入。
 
-继续阅读 [逐文件导读与 Mermaid 状态图](docs/ARCHITECTURE_AND_WALKTHROUGH.md) 和 [三套简历写法与 25 道追问](docs/INTERVIEW_PLAYBOOK.md)。
+继续阅读 [逐文件导读与 Mermaid 状态图](docs/ARCHITECTURE_AND_WALKTHROUGH.md) 和 [三套简历写法与面试追问](docs/INTERVIEW_PLAYBOOK.md)。

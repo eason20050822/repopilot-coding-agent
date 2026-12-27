@@ -4,17 +4,20 @@ import type { Localization } from '../src/EvalView'
 import type { Evaluation } from '../src/evaluation'
 
 const read = <T>(name: string): T => JSON.parse(readFileSync(
-  new URL('../public/data/' + name + '.json', import.meta.url), 'utf8',
+  new URL('../public/data/v3/' + name + '.json', import.meta.url), 'utf8',
 ))
 const location = read<Localization>('localization')
 const data = read<Evaluation>('results')
 
 test('故障定位按题组和版本复算，命中与生成候选各按题计一次', async ({ page }) => {
-  await page.goto('/#/eval')
+  await page.goto('/#/eval?group=all&version=v2')
   const panel = page.getByLabel('故障定位统计')
   await panel.locator('summary').click()
-  for (const group of ['全部', '开发题', '新增题']) {
-    const cases = data.cases.filter(c => group === '全部' || (Number(c.id) <= 25) === (group === '开发题'))
+  for (const [group, ids] of [
+    ['全部', data.cases.map(c => c.id)], ['首批题', data.splits.foundation],
+    ['旧新增题', data.splits.extension], ['冻结后盲测', data.splits.blind],
+  ] as const) {
+    const cases = data.cases.filter(c => ids.includes(c.id))
     await page.getByRole('button', {name: group, exact:true}).click()
     for (const [version, exp] of Object.entries(data.versions)) {
       await page.getByRole('button', {name: version, exact:true}).click()
@@ -37,7 +40,7 @@ test('故障定位按题组和版本复算，命中与生成候选各按题计�
 
 test('窄屏单题复盘展示每次实际检索，含没有补丁的题目', async ({page}) => {
   await page.setViewportSize({width:320, height:780})
-  await page.goto('/#/eval')
+  await page.goto('/#/eval?group=all&version=v2')
   await page.getByLabel('故障定位统计').locator('summary').click()
   const detail = page.getByLabel('参考函数与检索排名')
   for (const id of ['005', '026', '030']) {
@@ -64,8 +67,8 @@ for (const fault of ['mismatch', 'empty', 'malformed']) {
     const body = fault === 'malformed' ? '{' : JSON.stringify(fault === 'mismatch'
       ? {...location, source_sha256:'stale'}
       : {...location, versions:{}})
-    await page.route('**/data/localization.json', route => route.fulfill({body, contentType:'application/json'}))
-    await page.goto('/#/eval')
+    await page.route('**/data/v3/localization.json', route => route.fulfill({body, contentType:'application/json'}))
+    await page.goto('/#/eval?group=all&version=v2')
     await expect(page.locator('.rp-eval-case')).toHaveCount(data.cases.length)
     await expect(page.getByLabel('故障定位统计')).toHaveCount(0)
     await expect(page.getByLabel('参考函数与检索排名')).toHaveCount(0)

@@ -1,0 +1,891 @@
+{
+  "generated_at": "2026-12-27T13:34:29.115671+00:00",
+  "experiment": {
+    "solver_sha256": "a58b91af9cded8ab8ca961d477339c85c4097b312d734f6d4ab59979efdd2b77",
+    "blind_sha256": "a04681af670ea19728e601396374eb4ae646758650c2f0b57d76389a038cfd3e",
+    "freeze_commit": "1d748a5d5722ab5d37bd76aeed938ad346b5a68c",
+    "source_sha256": "398845ea39676554347c5c3761e877ec898f774449c9ab45f736689c3478c86b",
+    "groups": {
+      "foundation": {
+        "unique": 27,
+        "accepted": 27,
+        "v3_full": 25,
+        "v3_accepted": 25,
+        "v3_extra": 30,
+        "v3_failed_before": 29,
+        "v3_failed_after": 0
+      },
+      "extension": {
+        "unique": 15,
+        "accepted": 15,
+        "v3_full": 15,
+        "v3_accepted": 15,
+        "v3_extra": 16,
+        "v3_failed_before": 15,
+        "v3_failed_after": 0
+      },
+      "blind": {
+        "unique": 3,
+        "accepted": 3,
+        "v3_full": 3,
+        "v3_accepted": 3,
+        "v3_extra": 3,
+        "v3_failed_before": 3,
+        "v3_failed_after": 0
+      },
+      "all": {
+        "unique": 45,
+        "accepted": 45,
+        "v3_full": 43,
+        "v3_accepted": 43,
+        "v3_extra": 49,
+        "v3_failed_before": 47,
+        "v3_failed_after": 0
+      }
+    },
+    "details": [
+      {
+        "case_id": "001",
+        "diff_sha256": "81c34f9cb1c05bb2997367e9277c195933de2b88a2955cdcae51559896709e2f",
+        "extra_sha256": "32219e8ef379f6a7db4fde921d025148b1e8f46df24807a681ccff5a78c788d7",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_only_the_in_zone_offer_covering_both_wrappers_wins"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_only_the_in_zone_offer_covering_both_wrappers_wins"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/SingleShot-AST",
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "002",
+        "diff_sha256": "031106e5a7139c8e4e39f5b60c6f594ac14251d0951ac6538545ba655b55991c",
+        "extra_sha256": "b730f9afb0abab00d10044f9199f1063d426bbb5cf891dfb78009ca77dd15809",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_one_row_survives_after_two_very_large_pages"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_one_row_survives_after_two_very_large_pages"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "006",
+        "diff_sha256": "235e48171785354a8291a059d41959fcafbc2254f9ce0b2ff07ed7f5dbfd03ba",
+        "extra_sha256": "f45a0a38d59b5782b8b43b2150635d532a779917ee8c688e8bb9b36c0eceaf7a",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_incomplete_updates_keep_suspension_until_explicit_reactivation"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_incomplete_updates_keep_suspension_until_explicit_reactivation"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/Baseline-SingleFile",
+          "v1/SingleShot-AST",
+          "v1/RepoPilot-Full",
+          "v2/Baseline-SingleFile",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "011",
+        "diff_sha256": "ad15f8b2ae210a7f6418606df0d1588bce63434547627bd97bad2dc282782e80",
+        "extra_sha256": "ebd0840bc8b7b3bb8822270cbca646d0478b3a51d2d8f95e89bedbceb114600f",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_staggered_routes_refresh_on_their_own_repeated_deadlines"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_staggered_routes_refresh_on_their_own_repeated_deadlines"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/SingleShot-AST",
+          "v1/RepoPilot-Full",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "016",
+        "diff_sha256": "eaec08cf3a0a250a3356feda8ccaac9c92d527410394cc8a6483e0d97c1da223",
+        "extra_sha256": "1c41470bac66e91a42d9b18e03225c2d63b4bc056403f50a775498aa94afae51",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_concatenated_scans_and_trailing_spaces_are_rejected_in_order"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_concatenated_scans_and_trailing_spaces_are_rejected_in_order"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "017",
+        "diff_sha256": "222cdff4a9cb7ab95f5878932745aaf5362ee92fb5676e0d14e1113ec6ddcb0a",
+        "extra_sha256": "af2d14ffab4f4d2537216d79089477cdbfdbea7f9837c9b01ae7993b52aadb45",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_colons_at_title_edges_and_in_audio_survive_together",
+          "test_extra_acceptance.py::test_duplicate_audio_with_a_url_is_still_a_repeated_field"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_colons_at_title_edges_and_in_audio_survive_together",
+          "test_extra_acceptance.py::test_duplicate_audio_with_a_url_is_still_a_repeated_field"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "019",
+        "diff_sha256": "07359360b712b8b04416c44068a40667a57a36f3675ce489c36dd2fea3248415",
+        "extra_sha256": "82b472a8f803a5f1a5ceb5f8ebdce7240c6bfe57aee271008e975df4fbe5a30f",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_case_folding_and_accent_normalization_share_one_record_set"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_case_folding_and_accent_normalization_share_one_record_set"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "021",
+        "diff_sha256": "49491d049f3cc27033e66c42c7020811b7a7ed4dc9f841efbc65dadbe5e77728",
+        "extra_sha256": "68df8441fdaaf15f8011cb0940b269cd53587e2c6b6f2778192ee2459919d7c1",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_midnight_handover_to_canceled_service_clears_only_its_platform"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_midnight_handover_to_canceled_service_clears_only_its_platform"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "022",
+        "diff_sha256": "00198f496c43ac5d88e9205ed043e7db69de48c320ec4cfa0d450d5b8a58ff62",
+        "extra_sha256": "1da3a82fa5be31e681e0bbb5593c683218092bc7cf98af2096b7fe69747e0167",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_untitled_tracks_can_inherit_the_label_without_inheriting_volume"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_untitled_tracks_can_inherit_the_label_without_inheriting_volume"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "024",
+        "diff_sha256": "b2357ec319ae9f83c6488c17dfcd53e6e93b350de607f1e4c5b338f5dd5e9aef",
+        "extra_sha256": "b6c5c7d00e04fabd7c0b78e8e6e66dbb4db72040f3283b54f8b3a9bb11df12b3",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_last_style_alone_suffices_only_with_all_required_formats"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_last_style_alone_suffices_only_with_all_required_formats"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "025",
+        "diff_sha256": "0a1f69827e3c720eaa4662e2b590d794fcc96136c147357b7dc3e55fcf8fcbec",
+        "extra_sha256": "bdb4d91ce47db23a463dbac5b0abe3e5d97f99981a4cbbe4b41b121640d73d28",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_blank_stop_line_is_counted_only_in_review_mode",
+          "test_extra_acceptance.py::test_single_blank_line_is_a_nonempty_review_selection"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_blank_stop_line_is_counted_only_in_review_mode",
+          "test_extra_acceptance.py::test_single_blank_line_is_a_nonempty_review_selection"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v1/RepoPilot-Full",
+          "v2/RepoPilot-Full",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "003",
+        "diff_sha256": "115a083d1ecca20a3a12e8b8b995c7a31458f8b043ab500c43ae686c47e8c30a",
+        "extra_sha256": "b9ba2d7a23b922886b31b2f3dc785be44cd7346b9f410355f26e56d860b486c1",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_period_ending_on_first_contract_day_counts_only_an_open_shift"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_period_ending_on_first_contract_day_counts_only_an_open_shift"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "004",
+        "diff_sha256": "0a2f11b88e6594606d18c41e9d02352182b2ee0ed7ef011040fe4645e8276293",
+        "extra_sha256": "fbee34dea4a1175cff4c3e4aa636b7678ecaa605464321fd3bce94161c40b9bc",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_adjacent_samples_straddle_a_distant_pretrigger_boundary"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_adjacent_samples_straddle_a_distant_pretrigger_boundary"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "005",
+        "diff_sha256": "e21ffbf7257d77e80db5753cff7bb3249b7ebf8325bd67a9be88db3a41a96429",
+        "extra_sha256": "3b7ee5f2484531e5d901fdd2077cb8b93478c3de223aed985e1b524f17da9652",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_two_departures_free_space_for_three_arrivals_during_a_long_meeting"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_two_departures_free_space_for_three_arrivals_during_a_long_meeting"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "007",
+        "diff_sha256": "df65acf5e0596fec86d6265de3265d831f1f5aeda1335d8f6ca1d8c3f66c5143",
+        "extra_sha256": "3bec0a0c6d236f042fe7e4aec1029e037c135c3bfa60b7a3b3de228f5d7f602d",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_last_mixed_group_adds_to_existing_manifest_exactly_once"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_last_mixed_group_adds_to_existing_manifest_exactly_once"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "008",
+        "diff_sha256": "9f7f7c46f71b3840ff26280fd0911a3d013ead66a1209a1c74ae26fa275b1fa5",
+        "extra_sha256": "1c1065857dd474fa56cfda32948d54bfe4fc197c6c77d6826a3e428b0bf3fc8b",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_monitors_from_three_shifts_agree_after_completion"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_monitors_from_three_shifts_agree_after_completion"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/Baseline-SingleFile",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "009",
+        "diff_sha256": "244e79db6e7aca5f605cbe9708ca7d39206f882c0f9743f1ee42bf009ddade8f",
+        "extra_sha256": "1881427549dab151e30c35c603fd95974b20b0a4af7a0eb993720c20cc56667a",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_reordering_and_replacing_draft_lines_preserves_published_sections"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_reordering_and_replacing_draft_lines_preserves_published_sections"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "010",
+        "diff_sha256": "d988560f1fcff3bf0d1a2670668370dee278aaf3e3317c0ef134897dea0e754c",
+        "extra_sha256": "ecb20e5558be166bd83d195bbd4b929053dd061b9139ef6a51d2ab74785116ec",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_replacing_a_pending_listener_takes_effect_on_the_next_order"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_replacing_a_pending_listener_takes_effect_on_the_next_order"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "012",
+        "diff_sha256": "db4f4bd976edbe8bb510b0bc9e3315ccb3aa87a26e0fd391afa6997ebbea7d4b",
+        "extra_sha256": "8738bc21f572ef4966b9ca59a98471bfa4086690e2cccb3dfa4af3ace256f89b",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_script_variants_reuse_only_their_own_normalized_spelling"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_script_variants_reuse_only_their_own_normalized_spelling"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "013",
+        "diff_sha256": "d9c269b6977463f4407e01a063940d3692b43af5e54c769a067ca97cd887e44d",
+        "extra_sha256": "33a0afdb775beca181198bc52d9c8486b0900918556450f53334e7db3d84db6a",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_repeated_alias_renames_preserve_a_similarly_named_cached_profile"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_repeated_alias_renames_preserve_a_similarly_named_cached_profile"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/Baseline-SingleFile",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "014",
+        "diff_sha256": "3ba2db83812584e44ed5754ac4917e0c6ba4fbd8c6316b7b59961256255a5d61",
+        "extra_sha256": "aa8aab055ca53737170b75e54ffd92a1a9ed6089a39f5049e898899013e2782a",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_withdrawal_waits_for_pending_first_restock_before_checking_balance"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_withdrawal_waits_for_pending_first_restock_before_checking_balance"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "015",
+        "diff_sha256": "aae0b23c65bee2214d99f5fd4f4380bdfd5046d713d6627d6f901f19ff6b8c8b",
+        "extra_sha256": "f80d4df2b1327185d70bd475a24423940f0dbe0748263ce4f915d82899f622aa",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_fast_middle_link_between_duplicate_untitled_pages"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_fast_middle_link_between_duplicate_untitled_pages"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "018",
+        "diff_sha256": "62eb315b370b9310f0d87d69677a0345db733c52896728da99e6de69f36732fc",
+        "extra_sha256": "2bc5075f5c246c1ea5ca8ec08a164a1d1badf705a89dc7e215fd44719a50dc05",
+        "original_count": 9,
+        "additional": [
+          "test_extra_acceptance.py::test_both_integer_upper_limits_are_inclusive",
+          "test_extra_acceptance.py::test_disabled_retries_still_validate_delay"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_disabled_retries_still_validate_delay"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/Baseline-SingleFile",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "020",
+        "diff_sha256": "7395da5b25e4ab921113fe76d9a3cec99546f1f1d80e98cb8e3da43b569e7ae6",
+        "extra_sha256": "142fecbee6057c5e9992f0a49fec3bbe1002b4f2ae21ec870655765b2006cbbb",
+        "original_count": 9,
+        "additional": [
+          "test_extra_acceptance.py::test_multiplication_produces_ties_that_round_in_opposite_directions",
+          "test_extra_acceptance.py::test_prices_just_above_and_below_a_half_cent_remain_distinct"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_multiplication_produces_ties_that_round_in_opposite_directions",
+          "test_extra_acceptance.py::test_prices_just_above_and_below_a_half_cent_remain_distinct"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "023",
+        "diff_sha256": "68f250cb6fa22ae90c8e88f2116c8094795eb4548a5a865612f692f90dd92683",
+        "extra_sha256": "fae6360fd51adbe42abd2ff2ae6edc3f217d1d655aa908744a6f3adf43435e0f",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_missing_tag_after_port_is_rejected_before_recording",
+          "test_extra_acceptance.py::test_owners_of_the_same_path_and_version_are_separated_by_port"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_missing_tag_after_port_is_rejected_before_recording",
+          "test_extra_acceptance.py::test_owners_of_the_same_path_and_version_are_separated_by_port"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "033",
+        "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa",
+        "extra_sha256": "46102d4d5a8750eb8ca901aac968b8303d789383c62eabf554a7e41e5d749acb",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_middle_carrier_declines_before_free_and_paid_quotes_arrive"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_middle_carrier_declines_before_free_and_paid_quotes_arrive"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "047",
+        "diff_sha256": "213fed08855d569a5a7b4a62612722b04c73b4abff73713db70da852544da69d",
+        "extra_sha256": "81acb89540eb518609279b297a1c2554e1051653ea098c0a88a2784810ccb78f",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_numeric_types_remain_distinct_from_flags"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_numeric_types_remain_distinct_from_flags"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v2/Baseline-SingleFile",
+          "v2/SingleShot-AST",
+          "v2/RepoPilot-Full",
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "006",
+        "diff_sha256": "615dc4955c8104cd86fdc62ef278c24a77c6ef278ed58b34f2c0176339c4a42c",
+        "extra_sha256": "f45a0a38d59b5782b8b43b2150635d532a779917ee8c688e8bb9b36c0eceaf7a",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_incomplete_updates_keep_suspension_until_explicit_reactivation"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_incomplete_updates_keep_suspension_until_explicit_reactivation"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "022",
+        "diff_sha256": "0cea93c144f09ffeb889a0caef7002841fa9ea88fb02ce408966155a69ac4067",
+        "extra_sha256": "1da3a82fa5be31e681e0bbb5593c683218092bc7cf98af2096b7fe69747e0167",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_untitled_tracks_can_inherit_the_label_without_inheriting_volume"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_untitled_tracks_can_inherit_the_label_without_inheriting_volume"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "026",
+        "diff_sha256": "ae15022c671d1235b2d4760483090963285b3fead46df3405bd9eac558f61de8",
+        "extra_sha256": "961a86069fc7c4033a5a47febdec9cc175063bf3e8a38408053abc96bf59f888",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_permutations_and_clips_match_day_by_day_occupancy"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_permutations_and_clips_match_day_by_day_occupancy"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "027",
+        "diff_sha256": "fe73b5dcabb868dd7b00a257dbeeff2c83155f2b01e0442979f545223916370d",
+        "extra_sha256": "0a2fe0759fe49aa48eeafb1aa3a8038c0b6c8320ebb779c7d4c1b0f14021d1c1",
+        "original_count": 8,
+        "additional": [
+          "test_extra_acceptance.py::test_all_pairs_of_chunk_boundaries_include_non_bmp_and_crlf",
+          "test_extra_acceptance.py::test_yield_before_a_truncated_final_code_point_is_flushed"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_all_pairs_of_chunk_boundaries_include_non_bmp_and_crlf",
+          "test_extra_acceptance.py::test_yield_before_a_truncated_final_code_point_is_flushed"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "028",
+        "diff_sha256": "1b3c10fcea01ed9adfc5921732883d978df517ad150564d46746b64038a23d07",
+        "extra_sha256": "771d4207bf3c53160d930b3eb79c2d9d89510b53e439eb715b2d5789a9a3ec9a",
+        "original_count": 8,
+        "additional": [
+          "test_extra_acceptance.py::test_matches_bounded_relaxation_on_cyclic_graphs_with_free_rides"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_matches_bounded_relaxation_on_cyclic_graphs_with_free_rides"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "029",
+        "diff_sha256": "0a5cfba74c9dda1154a514b74c64e910e9c5e82d321e1662362438045913f943",
+        "extra_sha256": "701a93f32ea000956b221ba7cfda2cd27cfac8f6242ab2a299146156aace3b51",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_chain_of_handoffs_and_exception_mid_iteration"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_chain_of_handoffs_and_exception_mid_iteration"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "030",
+        "diff_sha256": "b2d102cc2ae675a754980fc36adabc3386154a508d4f279e331337acf5a15283",
+        "extra_sha256": "ac88ff445011fe324683bfca92043bae523cc91d53d2d4c30aacfea18ae4c5e1",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_edit_history_matches_index_rebuilt_from_the_last_revision"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_edit_history_matches_index_rebuilt_from_the_last_revision"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "031",
+        "diff_sha256": "147e322e6fb65e3693f0d0bdb15e2f6c4f5376139d6ba2c310578c4e499b8fa1",
+        "extra_sha256": "4887a23ef81f9357363792b404c600bd9240e7380641324a3065f0e056266598",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_late_failure_is_repeatable_with_other_groups_and_reused_seats"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_late_failure_is_repeatable_with_other_groups_and_reused_seats"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "032",
+        "diff_sha256": "0a43e0bc4eca6a33c390d7497e9f46bf5e4815fdaa09aa3ccf32b8d97737adb4",
+        "extra_sha256": "eb96e1625c5dc8aee00c35b41d8778c35e0772be5d33f5b8fbebd770d4d3a33c",
+        "original_count": 5,
+        "additional": [
+          "test_extra_acceptance.py::test_reentrant_report_has_its_own_snapshot"
+        ],
+        "failed_before": [],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "034",
+        "diff_sha256": "f95386912072d8935109360631b90326911e390314b62ea78a70b54ad6cfe4c2",
+        "extra_sha256": "942ae563acda8b3863b050f33ca4f479e1a8a2ab915bd6a635785e1de31651c1",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_three_generations_with_a_cancelled_waiter_and_a_late_error"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_three_generations_with_a_cancelled_waiter_and_a_late_error"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "035",
+        "diff_sha256": "3b69f41ca05eb339ea7f7667fd2cc5c2d56ac225a32584bd6da81567519331c8",
+        "extra_sha256": "91cf5c52d68ce2485a8dff9d59bb4313f383b29f97f9528805743c6599cdeba0",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_ports_nested_paths_and_preserving_first_occurrence"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_ports_nested_paths_and_preserving_first_occurrence"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "036",
+        "diff_sha256": "b9ceae2982f0f2132558cd2feb3e30d01324dd9bfbb15dad3e7c3d9bbaa8a405",
+        "extra_sha256": "29b7bdb76fd50ad48609e7983b2c37eefe26ba477532c2d85ea11af2450c0dcb",
+        "original_count": 8,
+        "additional": [
+          "test_extra_acceptance.py::test_alternation_metacharacters_are_literal_and_longest_first"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_alternation_metacharacters_are_literal_and_longest_first"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "037",
+        "diff_sha256": "292121fd0094f48b4c7287f68266f7c2dfc8cd9606d4ce0b4bcb232dca11ab6e",
+        "extra_sha256": "8d5664b5963f8a0da214baf1ca62513629018ed57723abc42e5a08b6f8ecefbc",
+        "original_count": 8,
+        "additional": [
+          "test_extra_acceptance.py::test_cross_product_of_escaped_values_and_uri_symbols"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_cross_product_of_escaped_values_and_uri_symbols"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "038",
+        "diff_sha256": "763f5b3672c76706f5d112b690b94afba0f0f14bdbda958ec6b5fd3bc76c1b5e",
+        "extra_sha256": "ea8741e9393f07854850bdebd92cd3e030a12f751e0e6ac41b0b54dd4eb0dd5e",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_all_missing_null_falsy_and_populated_combinations"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_all_missing_null_falsy_and_populated_combinations"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "039",
+        "diff_sha256": "3a4e6578b8c768208be53bfc70160d3ce86e87eafb3e166d77b71a1247b65084",
+        "extra_sha256": "e014988afc6f4f34a39853eb5127141eda97b897b712870b7e7c5b2f3b6f4d1e",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_minutes_covered_equal_a_discrete_oracle_after_reordering"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_minutes_covered_equal_a_discrete_oracle_after_reordering"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "040",
+        "diff_sha256": "d25f1670c6a146a8310e826732d3e6af63a8d61949fbc1811853765c85e4d887",
+        "extra_sha256": "81f804c9cc55ebe675e581781c51bf532649a9edc46d02e6974810a8571dbff5",
+        "original_count": 8,
+        "additional": [
+          "test_extra_acceptance.py::test_nested_delivery_preserves_token_identity_and_rechecks_outer_turn"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_nested_delivery_preserves_token_identity_and_rechecks_outer_turn"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "043",
+        "diff_sha256": "c6086873d8010336f93fab10246cf73e37bccbeab48618345729f07b8285921f",
+        "extra_sha256": "efb1ee79eb2a40d8cc8bc30bccf47d7ada9d1cc5bd178473fb76e58bb6cf33fb",
+        "original_count": 6,
+        "additional": [
+          "test_extra_acceptance.py::test_remove_all_tags_after_partial_edit"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_remove_all_tags_after_partial_edit"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/Baseline-SingleFile",
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      },
+      {
+        "case_id": "056",
+        "diff_sha256": "37dbc009248d12816a40129894d6fd587cdcf993dbaf78e3c5bb90f5a4306827",
+        "extra_sha256": "1e9377649e79edd401ef39ee6915c066d54d6ca1cd815092be6cf02219c448ca",
+        "original_count": 7,
+        "additional": [
+          "test_extra_acceptance.py::test_old_response_while_replacement_still_pending"
+        ],
+        "failed_before": [
+          "test_extra_acceptance.py::test_old_response_while_replacement_still_pending"
+        ],
+        "failed_after": [],
+        "runs": [
+          "v3/SingleShot-AST",
+          "v3/RepoPilot-Full"
+        ]
+      }
+    ]
+  }
+}

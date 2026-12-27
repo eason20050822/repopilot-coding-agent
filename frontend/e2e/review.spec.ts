@@ -20,7 +20,7 @@ test('长题名和审批操作都在手机视口内', async ({page}) => {
 test('被拦截的候选不能显示为验证成功', async ({page}) => {
   // The real engine is deterministic. Inject the event shape for a malformed
   // model response so this state stays testable without a commercial model.
-  await page.route('**/data/runs/001.json', async route => {
+  await page.route('**/data/v3/runs-v3/001.json', async route => {
     const original = await route.fetch()
     const run:Replay = await original.json()
     const result = run.events.at(-1)!
@@ -30,7 +30,10 @@ test('被拦截的候选不能显示为验证成功', async ({page}) => {
     const bad = { ...enter, seq:enter.seq+1, kind:'info' as const, message:'Invalid hunk', data:{ blocked:true } }
     const skipped = { ...bad, seq:bad.seq+1, data:{ rolled_back:false, syntax_ok:false } }
     Object.assign(report, { status:'failed', diff:'', summary:'候选已拦截' })
-    Object.assign(report.attempts[0], { passed:false, applied:false, syntax_ok:false })
+    report.attempts = [{
+      ...report.attempts[0], passed:false, applied:false, syntax_ok:false,
+      rolled_back:false, regressions:[], failures:[], detail:'Invalid hunk',
+    }]
     run.events = [...run.events.slice(0,index+1), bad, skipped, run.events.at(-2)!, result]
     await route.fulfill({ json:run })
   })

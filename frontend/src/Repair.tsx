@@ -2,10 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, CheckCheck, ChevronDown, CircleCheck, CircleX, Copy, Download,
   FileDiff, History, Pause, Play, RotateCcw, ShieldCheck, SkipForward, Square, Workflow, X } from 'lucide-react'
 import { download } from './api'
-import { CATEGORIES, STEPS } from './types'
-import type { CaseInfo, Stage, TraceEvent, RunRow, Report } from './types'
+import { CATEGORIES, STEPS, VERSIONS, parseVersion } from './types'
+import type { CaseInfo, Stage, TraceEvent, RunRow, Report, Version } from './types'
 import type { Controller } from './useRun'
 import type { Connection } from './Dialogs'
+import { Dialog } from './Dialogs'
 import DiffView from './DiffView'
 import Explorer from './Explorer'
 import Terminal from './Terminal'
@@ -16,7 +17,7 @@ type Props = {
   run: Controller; current?: CaseInfo; connection: Connection
   openPicker: () => void; openHistory: () => void; openGraph: (id:string) => void
   custom?: { path: string; issue: string }
-  changeVersion: (v: 'v1'|'v2') => void; historyRow?: RunRow
+  changeVersion: (v: Version) => void; historyRow?: RunRow
 }
 
 function review(events:TraceEvent[], report:Report | undefined, index:number) {
@@ -67,6 +68,7 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const [copied, setCopied] = useState('')
   const [issueOpen, setIssueOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [showRanking, setShowRanking] = useState(false)
   useEffect(() => { setNode(undefined); setSelected(undefined); setCopied('') }, [current, run.runId, run.version, busy])
   useEffect(() => { if (phase === 'waiting') setSelected(undefined) }, [phase])
   const diff = diffs.find(e => e.attempt === selected) ?? diffs.at(-1)
@@ -75,7 +77,9 @@ export default function Repair({ run, current, connection, openPicker, openHisto
   const target = diff?.data.target || events.filter(e => e.data.targets).at(-1)?.data.targets?.[0] || ''
   const inspect = review(events, report, attempt)
   const previous = events.find(e => e.node === 'SELF_HEAL_REFLECT' && e.kind === 'info' && e.attempt === attempt - 1)
-  const localized = events.find(e => e.attempt === attempt && e.data.full_tokens)
+  const localized = events.filter(e => e.attempt === attempt && e.data.full_tokens && (!diff || e.seq < diff.seq)).at(-1)
+  const candidates = events.find(e => e.attempt === attempt && e.data.candidates)?.data.candidates
+  useEffect(() => { setShowRanking(false) }, [current?.id, attempt, run.runId, run.version])
   const waiting = phase === 'waiting'
   const showHitl = source === 'history' && busy ? execution?.hitl ?? waiting : hitl
   const reviewGroup = useRef<HTMLDivElement>(null)
@@ -154,8 +158,8 @@ export default function Repair({ run, current, connection, openPicker, openHisto
     <section className="rp-pipeline">
       <div className="rp-process"><Workflow size={16}/><strong>{actual?.runner === 'python' ? 'Python' : 'LangGraph'}</strong>
         <select className="rp-version" value={actual?.version ?? run.version} aria-label="算法版本"
-          onChange={e => changeVersion(e.target.value === 'v1' ? 'v1' : 'v2')} disabled={locked || source === 'history'}>
-          <option value="v1">v1</option><option value="v2">v2</option>
+          onChange={e => changeVersion(parseVersion(e.target.value))} disabled={locked || source === 'history'}>
+          {VERSIONS.map(v => <option value={v} key={v}>{v}</option>)}
         </select>
         <div ref={outcomeLabel} className={'rp-outcome ' + className} role="status" tabIndex={-1}>
           {final ? <CircleCheck size={15}/> : <i/>}{outcome}</div>
@@ -193,7 +197,8 @@ export default function Repair({ run, current, connection, openPicker, openHisto
         </div>
         <DiffView diff={diff?.data.diff || ''}/>
         {diff && <aside className="rp-reason" aria-label="修复依据">
-          <div><b>本轮思路</b><span title={diff.message}>{diff.message}</span></div>
+          <div><b>本轮思路</b><span title={diff.message}>{diff.message}</span>
+            {!!candidates?.length && <button onClick={() => setShowRanking(true)}>候选排序</button>}</div>
           {previous && <div><b>上轮反馈</b><span title={previous.message}>{previous.message}</span>
             {!waiting && <button onClick={() => setSelected(attempt - 1)}>查看上轮</button>}</div>}
         </aside>}
@@ -213,6 +218,19 @@ export default function Repair({ run, current, connection, openPicker, openHisto
       </section>
       <Terminal events={events} attempt={attempt}/>
     </div>
+    {showRanking && candidates && <Dialog title={'第 ' + attempt + ' 轮 · 候选排序'} close={() => setShowRanking(false)}>
+      <div className="rp-dialog-content rp-candidates">
+        <p>最多展示三个不同的补丁。排名结合问题描述、静态关系、覆盖与回归反馈。分数只用于本轮排序，不能当作成功概率。</p>
+        <ol>{candidates.map((candidate, index) => <li key={index}>
+          <strong>#{index + 1}　{candidate.rule}</strong>
+          <span>{candidate.score} 分{index === 0 ? ' · 已选中' : ''}</span>
+          <code>{candidate.target} · L{candidate.line}</code>
+          <p>{candidate.reason}</p>
+          <small>{candidate.sites} 处编辑　锚点行覆盖　失败 {candidate.failed_hits} 项 / 通过 {candidate.passed_hits} 项</small>
+        </li>)}</ol>
+        <p>覆盖数取自修改前的测试。只有选中并经批准的补丁才会进入验证，未试候选没有测试结论。</p>
+      </div>
+    </Dialog>}
     <footer className="rp-summary">
       <div><span>策略</span><code>{actual?.strategy ?? 'RepoPilot-Full'}</code></div>
       <div><span>推理引擎</span>{(actual?.engine ?? (connection.remote ? 'remote' : 'local')) === 'local' ? '本地规则' : '远程模型'}</div>

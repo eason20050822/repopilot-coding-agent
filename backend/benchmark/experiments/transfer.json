@@ -1,0 +1,4462 @@
+{
+  "identity": {
+    "solver_sha256": "a58b91af9cded8ab8ca961d477339c85c4097b312d734f6d4ab59979efdd2b77",
+    "blind_sha256": "a04681af670ea19728e601396374eb4ae646758650c2f0b57d76389a038cfd3e",
+    "freeze_commit": "1d748a5d5722ab5d37bd76aeed938ad346b5a68c",
+    "upstream_commit": "4257f44b0ff1181dedaedee6a447e133219fcebf",
+    "files_sha256": "f06232bbb1d5e569aa7f31803dc14d855c24a4a6e3c0fee4cd13ac8cfeb56612",
+    "study_sha256": "e34b8978a04b28a3e33c6244f6a7402b627e3032297efc1538090f0748df3f9a",
+    "model": "qwen2.5-coder-7b-instruct-q4_k_m",
+    "weights_sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c"
+  },
+  "at": "2026-12-27T14:19:16.901201+00:00",
+  "python": "3.12.16",
+  "arms": {
+    "v2": {
+      "runs": {
+        "bucketsort": {
+          "spec_sha256": "8a678ce0aa3c358073616bc34f06e2a1324490829d4d67e43553f7a2ab8e7b8e",
+          "baseline": {
+            "passed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data1-expected1]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data2-expected2]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data3-expected3]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data4-expected4]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data5-expected5]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "c892c675718560fd5c3ac44e5dfed2bf69518dbbb807048e4f01de6fbd485eec",
+              "rule": "method",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "e1eb6d8628526c4763f11752b14bd135112c42f4384eef1ef9b260de6159feb3",
+              "rule": "arithmetic",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 7
+            },
+            {
+              "sha256": "9a5ef24069ff0ff282d152270c6428a68d6209953033bd3b556070a821b9b8cc",
+              "rule": "arithmetic",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ],
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ],
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ]
+          ]
+        },
+        "find_first_in_sorted": {
+          "spec_sha256": "d3b6506ca43173ca203067ae360bd1fce2f2ed2a198fc417d968585360df5e91",
+          "baseline": {
+            "passed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data0-2]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data3-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data5-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data6-7]"
+            ],
+            "failed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data1--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data2--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data4--1]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "cfbecfb3b63eb226e6d866db2a03f55759bc80bb46619d7f5a0143fcf31856fc",
+              "rule": "boundary",
+              "target": "python_programs/find_first_in_sorted.py:find_first_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "7bda8388a82e2a59ae027a2c0d7926c9799c2fea6dd5c6a693a73c36534bcd40",
+              "rule": "boundary",
+              "target": "python_programs/find_first_in_sorted.py:find_first_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ],
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ]
+          ]
+        },
+        "find_in_sorted": {
+          "spec_sha256": "b19b0c8c5611d80cb9c13d69601a27933b79a007e28bc7d1b5769aeeb1d919d2",
+          "baseline": {
+            "passed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data0-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data2-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data3-8]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data4--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data5-6]"
+            ],
+            "failed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data1--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data6--1]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "9648ff681e931b7c68604e9c4983c67cf058c4235dd5e7fbad2ed2943325ba43",
+              "rule": "boundary",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "fb62bdd507b6624840a2b5e5454e68279880fc50c008bea4029e0a2dfd6e5a81",
+              "rule": "boundary",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "a7aacad63e62efc8bd50a60907b3e1c1286d235c265ccbed8e59a6a21db43000",
+              "rule": "ceil-div",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ]
+          ]
+        },
+        "flatten": {
+          "spec_sha256": "31c36b81831df5ea97e69a09a9a67fb6e505d1f92e282e4bd0a1478ecf35e466",
+          "baseline": {
+            "passed": [
+              "tests/test_flatten.py::test_flatten[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_flatten.py::test_flatten[input_data0-expected0]",
+              "tests/test_flatten.py::test_flatten[input_data2-expected2]",
+              "tests/test_flatten.py::test_flatten[input_data3-expected3]",
+              "tests/test_flatten.py::test_flatten[input_data4-expected4]",
+              "tests/test_flatten.py::test_flatten[input_data5-expected5]",
+              "tests/test_flatten.py::test_flatten[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/flatten.py:flatten"
+            ]
+          ]
+        },
+        "is_valid_parenthesization": {
+          "spec_sha256": "ae37564bc1e2d0aba66b0abe6b03db62e08892ebf015aa3235961efa6a21e5c3",
+          "baseline": {
+            "passed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data0-True]",
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data1-False]"
+            ],
+            "failed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data2-False]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "bcc7ecbf4522ca08a15f2017030b4f2a4dcb989e0cbcc81830c674c9c804b7fc",
+              "rule": "boundary",
+              "target": "python_programs/is_valid_parenthesization.py:is_valid_parenthesization",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 2
+            },
+            {
+              "sha256": "7d436a365d40ad64f1a86d15438b99ee270c26bea5180b802a7bf490bb856c12",
+              "rule": "predicate",
+              "target": "python_programs/is_valid_parenthesization.py:is_valid_parenthesization",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 2
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ],
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ],
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ]
+          ]
+        },
+        "kheapsort": {
+          "spec_sha256": "0b09170efd7e720c2cbb96958311ea2a6170fd3220406ffbf78879354e46e5ed",
+          "baseline": {
+            "passed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data1-expected1]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data2-expected2]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data3-expected3]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "487abf2fd6196da6cc79106cd4c2883c54c3346579a5d01699894602c3074799",
+              "rule": "slice-end",
+              "target": "python_programs/kheapsort.py:kheapsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/kheapsort.py:kheapsort"
+            ],
+            [
+              "python_programs/kheapsort.py:kheapsort"
+            ]
+          ]
+        },
+        "knapsack": {
+          "spec_sha256": "932ade7fc2bdcbb8b870e47f24fd5b39ca977077a067d6cfff5d9bf800daa52b",
+          "baseline": {
+            "passed": [
+              "tests/test_knapsack.py::test_knapsack[input_data0-19]",
+              "tests/test_knapsack.py::test_knapsack[input_data2-1458]",
+              "tests/test_knapsack.py::test_knapsack[input_data8-1735]"
+            ],
+            "failed": [
+              "tests/test_knapsack.py::test_knapsack[input_data1-30]",
+              "tests/test_knapsack.py::test_knapsack[input_data3-51]",
+              "tests/test_knapsack.py::test_knapsack[input_data4-107]",
+              "tests/test_knapsack.py::test_knapsack[input_data5-150]",
+              "tests/test_knapsack.py::test_knapsack[input_data6-900]",
+              "tests/test_knapsack.py::test_knapsack[input_data7-309]"
+            ],
+            "skipped": [
+              "tests/test_knapsack.py::test_knapsack[input_data9-13549094]"
+            ]
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "a434e5502aeb99377bf76feadc73e35aac430fb1792ce65b90ef870e497f883f",
+              "rule": "boundary",
+              "target": "python_programs/knapsack.py:knapsack",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/knapsack.py:knapsack"
+            ]
+          ]
+        },
+        "kth": {
+          "spec_sha256": "6ed22400f6537e7da03dd9b70c3435103e36a929a700dde9a2042d7356cbfcc9",
+          "baseline": {
+            "passed": [
+              "tests/test_kth.py::test_kth[input_data2-3]",
+              "tests/test_kth.py::test_kth[input_data3-2]",
+              "tests/test_kth.py::test_kth[input_data4-34]"
+            ],
+            "failed": [
+              "tests/test_kth.py::test_kth[input_data0-5]",
+              "tests/test_kth.py::test_kth[input_data1-7]",
+              "tests/test_kth.py::test_kth[input_data5-6]",
+              "tests/test_kth.py::test_kth[input_data6-322]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "be1d07efa1533f6da340907fcc29a68403f85b5f05ec964e6e97ca2e6c1cf726",
+              "rule": "boundary",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "003c2575a339a3edd8adcc57f3b431e0bb2c35ebccbc70a899ddf6e40debe1d2",
+              "rule": "boundary",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "693da54e4d4a5540df3b3d5bcb9c4b0fa7e38c2e8159d67fdff2f4458f30905d",
+              "rule": "boundary",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 3,
+              "passed": false,
+              "timeout": false,
+              "failed": 7
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/kth.py:kth"
+            ],
+            [
+              "python_programs/kth.py:kth"
+            ],
+            [
+              "python_programs/kth.py:kth"
+            ]
+          ]
+        },
+        "lcs_length": {
+          "spec_sha256": "f7e29f0f88eaebe3c438372f405d44dbcdd14a838bc6e2c8e3eb7386e01801fa",
+          "baseline": {
+            "passed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data2-0]"
+            ],
+            "failed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data0-2]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data1-4]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data3-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data4-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data5-7]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data6-6]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data7-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data8-3]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "e25fa2f3e9cfc53b5e36cf251a9634bf195b4376e17d067fc37b47916bd994d5",
+              "rule": "range-end",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "7f96eac4ee423ed521f8424128cdcae56e1daf5677b5716c58952df24618f10b",
+              "rule": "predicate",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "b0125b2920ffbc3f22e9df22407bc30a5e4d8bfc8553125c5f51d0306e2739fe",
+              "rule": "range-end",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ],
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ],
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ]
+          ]
+        },
+        "levenshtein": {
+          "spec_sha256": "a599a6c2289687e4f25e13e87098ad6ba166c60ca7e9719d34e9ba3b14917b48",
+          "baseline": {
+            "passed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data5-0]"
+            ],
+            "failed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data0-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data1-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data2-8]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data4-2]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data6-4]"
+            ],
+            "skipped": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data3-42]"
+            ]
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "8ca4808634cf700d7638f2cc9957e3ea8449f8de78a219591bf5abdcf47ebc11",
+              "rule": "boolean",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "63af0ff63b02430e9d80f0812ee128e11067b28d4f554e243996241a9c4ad264",
+              "rule": "arithmetic",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "dc8f990b32748f9ce21cb0a403575e1911951b0cd38ba5720a1a8247697f6e40",
+              "rule": "predicate",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ]
+          ]
+        },
+        "lis": {
+          "spec_sha256": "d990ea9b7c2a37492a8b73c17288cb3e5b928f9eaa31a66da50676d956e3482c",
+          "baseline": {
+            "passed": [
+              "tests/test_lis.py::test_lis[input_data0-0]",
+              "tests/test_lis.py::test_lis[input_data1-1]",
+              "tests/test_lis.py::test_lis[input_data2-4]",
+              "tests/test_lis.py::test_lis[input_data3-1]",
+              "tests/test_lis.py::test_lis[input_data4-4]",
+              "tests/test_lis.py::test_lis[input_data5-1]",
+              "tests/test_lis.py::test_lis[input_data6-3]",
+              "tests/test_lis.py::test_lis[input_data7-2]"
+            ],
+            "failed": [
+              "tests/test_lis.py::test_lis[input_data10-3]",
+              "tests/test_lis.py::test_lis[input_data11-4]",
+              "tests/test_lis.py::test_lis[input_data8-3]",
+              "tests/test_lis.py::test_lis[input_data9-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "297d4eb32c198cf72e5c46d3de71ca4c14585108c72b8e06bb273d87dd55c5d1",
+              "rule": "boundary",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "c93d6dba996a58108709ee46f4854b9848f6872a98047ff645fb7887ec9a3af5",
+              "rule": "range-end",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 7,
+              "passed": false,
+              "timeout": false,
+              "failed": 11
+            },
+            {
+              "sha256": "cd98c6448dfd7eb247024c3c94c0c7e26e487b7d031f81ad7d2c22c9ed552d26",
+              "rule": "boolean",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 7,
+              "passed": false,
+              "timeout": false,
+              "failed": 11
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ]
+          ]
+        },
+        "longest_common_subsequence": {
+          "spec_sha256": "b25d86f64a1d09e2ee0c1a6cd6cecf011cd3414736202855c073e3c9b95a09ff",
+          "baseline": {
+            "passed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data0-eadac]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data1-aary]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data2-MJAU]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data4-1234]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data8-BCD]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data9-begceb]"
+            ],
+            "failed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data3-tsitest]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data5-bcba]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data6-TAAG]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data7-BCBA]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "949bd2b9b166396eb34ae2c5c4a8a81922d77e6dc4f34488e2fe72f9585d3dbc",
+              "rule": "arithmetic",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            },
+            {
+              "sha256": "19075c35e4cbd12c86fd41731c3aa044a721567652b93e24fa045abade9b7790",
+              "rule": "boolean",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            },
+            {
+              "sha256": "8d301d8aedea60926a1824c7d73c8b3e551d40f320838474ec00fd8770c215ee",
+              "rule": "builtin",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ]
+          ]
+        },
+        "max_sublist_sum": {
+          "spec_sha256": "e78f3551a86f8d6a003949f18e2140ab5f91e7cb7f1a8d2731b68529e7ebec56",
+          "baseline": {
+            "passed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data2-12]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data4-0]"
+            ],
+            "failed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data0-5]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data1-4]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data3-19]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data5-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "f06e545778374b91243f5ebede121fea876604d6e53304b8eca352afaab6e3c6",
+              "rule": "builtin",
+              "target": "python_programs/max_sublist_sum.py:max_sublist_sum",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "d2014d44190911b4c1f1c3b5913ef199bfc29885e29c098b9922017f21c74194",
+              "rule": "arithmetic",
+              "target": "python_programs/max_sublist_sum.py:max_sublist_sum",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ]
+          ]
+        },
+        "mergesort": {
+          "spec_sha256": "68a8fd66c8e177817ad958ef21eeba6604e3ff8a09f9cb00aec7233a66a13cad",
+          "baseline": {
+            "passed": [
+              "tests/test_mergesort.py::test_mergesort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_mergesort.py::test_mergesort[input_data1-expected1]",
+              "tests/test_mergesort.py::test_mergesort[input_data10-expected10]",
+              "tests/test_mergesort.py::test_mergesort[input_data11-expected11]",
+              "tests/test_mergesort.py::test_mergesort[input_data12-expected12]",
+              "tests/test_mergesort.py::test_mergesort[input_data13-expected13]",
+              "tests/test_mergesort.py::test_mergesort[input_data2-expected2]",
+              "tests/test_mergesort.py::test_mergesort[input_data3-expected3]",
+              "tests/test_mergesort.py::test_mergesort[input_data4-expected4]",
+              "tests/test_mergesort.py::test_mergesort[input_data5-expected5]",
+              "tests/test_mergesort.py::test_mergesort[input_data6-expected6]",
+              "tests/test_mergesort.py::test_mergesort[input_data7-expected7]",
+              "tests/test_mergesort.py::test_mergesort[input_data8-expected8]",
+              "tests/test_mergesort.py::test_mergesort[input_data9-expected9]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "839b994edb44840776a2d16d755ffbbe929c525e3c6e48cec99ef60176532b3d",
+              "rule": "slice-end",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13
+            },
+            {
+              "sha256": "aa7ba27f085499006bc6417d8d2d7080d193669ee78bbfb8582afd43a759dc5a",
+              "rule": "preserve-falsy",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13
+            },
+            {
+              "sha256": "c0cc923302780d098658c871ca1759706e0d3130a5548c9089ca67fce0f00ffa",
+              "rule": "ceil-div",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/mergesort.py:mergesort.merge",
+              "python_programs/mergesort.py:mergesort"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ]
+          ]
+        },
+        "next_palindrome": {
+          "spec_sha256": "0144fe911bf069ff322d10b6e404b2abf0fd40b8c7ea241d3ed81e036c4de2ea",
+          "baseline": {
+            "passed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data0-expected0]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data1-expected1]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data2-expected2]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "725b6f4803342d6d9819faf886b848a132806c94a16f3f83f22a484895762253",
+              "rule": "remove-offset",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 2
+            },
+            {
+              "sha256": "48f19c35668636e70755842b1c3a38ae00bd345f2fa8926acc63102eb076b6a1",
+              "rule": "boundary",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1
+            },
+            {
+              "sha256": "5532725e3a6b798d4aa0385288031ac621c6a8a1ac4dbebda064700c4a632d64",
+              "rule": "ceil-div",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 3,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ],
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ],
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ]
+          ]
+        },
+        "next_permutation": {
+          "spec_sha256": "db19e5d8b63a982fae5bc3c62e0b93dc379d4dc3ff3f79744c99558ed6bb2818",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_next_permutation.py::test_next_permutation[input_data0-expected0]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data1-expected1]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data2-expected2]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data3-expected3]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data4-expected4]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data5-expected5]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data6-expected6]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data7-expected7]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "7f1679631fbdbf13ebab9cc3e1157520f8357da4b504e26eadf0b95d08a9b476",
+              "rule": "range-end",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "1cf9191e4ed6a498c2c59e09dd3fd1f155538f8b2dcedecdf3d36a5114330bed",
+              "rule": "boundary",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "bbd6b565168478fa168198db75ff33cd4945200758b619904382461d2fd2b985",
+              "rule": "range-end",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ],
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ],
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ]
+          ]
+        },
+        "possible_change": {
+          "spec_sha256": "5c4e9f7b64c97c9805ea2d20de438d5b4437070aa475ae392f007c677d52eb3b",
+          "baseline": {
+            "passed": [
+              "tests/test_possible_change.py::test_possible_change[input_data0-0]"
+            ],
+            "failed": [
+              "tests/test_possible_change.py::test_possible_change[input_data1-4]",
+              "tests/test_possible_change.py::test_possible_change[input_data2-121]",
+              "tests/test_possible_change.py::test_possible_change[input_data3-18]",
+              "tests/test_possible_change.py::test_possible_change[input_data4-16]",
+              "tests/test_possible_change.py::test_possible_change[input_data5-568]",
+              "tests/test_possible_change.py::test_possible_change[input_data6-786]",
+              "tests/test_possible_change.py::test_possible_change[input_data7-817]",
+              "tests/test_possible_change.py::test_possible_change[input_data8-981]",
+              "tests/test_possible_change.py::test_possible_change[input_data9-20]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "aadc3adb1909e111a90a79c536f67e583194c1cf028e12e87409c5331dec3a3e",
+              "rule": "arithmetic",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            },
+            {
+              "sha256": "b76ff8cea2643cf7c35555f77406fdf7195d502b9c72799578df5e538c9842c6",
+              "rule": "arithmetic",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            },
+            {
+              "sha256": "58970f83d3f62f552bc729c5b700e557f6e53f9ed0855a89aa60922bdb14a97f",
+              "rule": "predicate",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ]
+          ]
+        },
+        "powerset": {
+          "spec_sha256": "481db2a62eb2023ee859cf03ff8cc608482dbff02fabc09ec4e1580c5d8aa20d",
+          "baseline": {
+            "passed": [
+              "tests/test_powerset.py::test_powerset[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_powerset.py::test_powerset[input_data0-expected0]",
+              "tests/test_powerset.py::test_powerset[input_data1-expected1]",
+              "tests/test_powerset.py::test_powerset[input_data2-expected2]",
+              "tests/test_powerset.py::test_powerset[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "dadb709d029fc42d64bcc2cc69485160d779781fb2f8f754d143634c44bb6ff3",
+              "rule": "presence",
+              "target": "python_programs/powerset.py:powerset",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "33044d43652d44915d7d7443523a082f560b6d7804ad9c06d8b202fbd0c5c5f4",
+              "rule": "arithmetic",
+              "target": "python_programs/powerset.py:powerset",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ]
+          ]
+        },
+        "quicksort": {
+          "spec_sha256": "73ea728c4a79402ac53ac0ddd609f2db5a977e88722a0bf87e71f075fd3857fc",
+          "baseline": {
+            "passed": [
+              "tests/test_quicksort.py::test_quicksort[input_data0-expected0]",
+              "tests/test_quicksort.py::test_quicksort[input_data10-expected10]",
+              "tests/test_quicksort.py::test_quicksort[input_data11-expected11]",
+              "tests/test_quicksort.py::test_quicksort[input_data12-expected12]",
+              "tests/test_quicksort.py::test_quicksort[input_data2-expected2]",
+              "tests/test_quicksort.py::test_quicksort[input_data3-expected3]",
+              "tests/test_quicksort.py::test_quicksort[input_data4-expected4]",
+              "tests/test_quicksort.py::test_quicksort[input_data5-expected5]",
+              "tests/test_quicksort.py::test_quicksort[input_data6-expected6]",
+              "tests/test_quicksort.py::test_quicksort[input_data7-expected7]",
+              "tests/test_quicksort.py::test_quicksort[input_data8-expected8]",
+              "tests/test_quicksort.py::test_quicksort[input_data9-expected9]"
+            ],
+            "failed": [
+              "tests/test_quicksort.py::test_quicksort[input_data1-expected1]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "53777b0d2c8f225971a851e010915e04f607a8e1952b51d93a4294930a21f96a",
+              "rule": "boundary",
+              "target": "python_programs/quicksort.py:quicksort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/quicksort.py:quicksort"
+            ]
+          ]
+        },
+        "rpn_eval": {
+          "spec_sha256": "1b437a543276f587cb8402527af767cba9b9d378e1d013e27e89a22e0187fdd5",
+          "baseline": {
+            "passed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data1-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data3-14.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data4-23.0]"
+            ],
+            "failed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data0-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data2-8.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data5-14.0]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "388e20568baeeaa0b94c50df77c2553b0db7b80d815228311def95c2b4461281",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 3,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "9aec329604ae419d01a6db0596c9ff305396dfefaa7d6d92be9f923a76b67bb5",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 3
+            },
+            {
+              "sha256": "bece37a28bec4596931fa64f69576b9411d9ce266cd117a6a8904e4160d6f655",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ]
+          ]
+        },
+        "shunting_yard": {
+          "spec_sha256": "6cbafb953d4861bf014f585c78eb34c1dfc250d749f15d0ac8e32b38d3ee83dc",
+          "baseline": {
+            "passed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data0-expected0]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data2-expected2]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data3-expected3]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data4-expected4]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data5-expected5]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "81799348f778175856a3f8ae8360ba69c2bb183a9a0b271c42253fb119cb25f8",
+              "rule": "strict-int",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "d584f05ff95bfc6ccee88f4b0850b6541eef57f2da86ff1caf0b221555f60748",
+              "rule": "boundary",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "60903241c4ac25bf6a824ab7592438bf90f88ad3f4b253a4409d0fde5428e1ba",
+              "rule": "boolean",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ],
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ],
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ]
+          ]
+        },
+        "wrap": {
+          "spec_sha256": "ba368b0a2aeadcba7f79fff20626c1edd018885942539e212448f9012fbff29d",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_wrap.py::test_wrap[input_data0-expected0]",
+              "tests/test_wrap.py::test_wrap[input_data1-expected1]",
+              "tests/test_wrap.py::test_wrap[input_data2-expected2]",
+              "tests/test_wrap.py::test_wrap[input_data3-expected3]",
+              "tests/test_wrap.py::test_wrap[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "c3d45293c1c890acdecd2825edab962131ca67d9b7e19d1ee1a900e1098d9e6c",
+              "rule": "boundary",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "1d4b40d64501fbd7fd960057a1a530b1aee2e3171c30c9ccb8bf5fa9e70fe513",
+              "rule": "slice-end",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "66acab0d09f12b0b972d52e3864c19ec2c19c469ccea7e57019e8561954f9d9c",
+              "rule": "remove-offset",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/wrap.py:wrap"
+            ],
+            [
+              "python_programs/wrap.py:wrap"
+            ],
+            [
+              "python_programs/wrap.py:wrap"
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "total": 22,
+        "passed": [
+          "find_first_in_sorted",
+          "knapsack",
+          "quicksort"
+        ],
+        "clean": [],
+        "first": 2,
+        "proposed": 53,
+        "compiled": 53,
+        "rolled_back": 50,
+        "timeouts": 0,
+        "pytest": 75,
+        "regressions": 14
+      }
+    },
+    "v3": {
+      "runs": {
+        "bucketsort": {
+          "spec_sha256": "8a678ce0aa3c358073616bc34f06e2a1324490829d4d67e43553f7a2ab8e7b8e",
+          "baseline": {
+            "passed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data1-expected1]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data2-expected2]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data3-expected3]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data4-expected4]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data5-expected5]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "e8080e0495ee672d8171d127365d9c588a1f2a0b63f324c4b0f63a57b2077710",
+              "rule": "reusable-iterable",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "c892c675718560fd5c3ac44e5dfed2bf69518dbbb807048e4f01de6fbd485eec",
+              "rule": "method",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "9a5ef24069ff0ff282d152270c6428a68d6209953033bd3b556070a821b9b8cc",
+              "rule": "arithmetic",
+              "target": "python_programs/bucketsort.py:bucketsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ],
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ],
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ]
+          ]
+        },
+        "find_first_in_sorted": {
+          "spec_sha256": "d3b6506ca43173ca203067ae360bd1fce2f2ed2a198fc417d968585360df5e91",
+          "baseline": {
+            "passed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data0-2]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data3-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data5-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data6-7]"
+            ],
+            "failed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data1--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data2--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data4--1]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cfbecfb3b63eb226e6d866db2a03f55759bc80bb46619d7f5a0143fcf31856fc",
+              "rule": "boundary",
+              "target": "python_programs/find_first_in_sorted.py:find_first_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "4c4678fee55b98cf3a4c35b4851e7c3138e1ce5785fae21091cef0a9535a71b3",
+              "rule": "boolean",
+              "target": "python_programs/find_first_in_sorted.py:find_first_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 7
+            },
+            {
+              "sha256": "6bede92662409b7f751af9c3def869d49189a0d1e63f95d9024003235f3feb22",
+              "rule": "remove-offset",
+              "target": "python_programs/find_first_in_sorted.py:find_first_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 7
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ],
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ],
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ]
+          ]
+        },
+        "find_in_sorted": {
+          "spec_sha256": "b19b0c8c5611d80cb9c13d69601a27933b79a007e28bc7d1b5769aeeb1d919d2",
+          "baseline": {
+            "passed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data0-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data2-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data3-8]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data4--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data5-6]"
+            ],
+            "failed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data1--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data6--1]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "fb62bdd507b6624840a2b5e5454e68279880fc50c008bea4029e0a2dfd6e5a81",
+              "rule": "boundary",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "9648ff681e931b7c68604e9c4983c67cf058c4235dd5e7fbad2ed2943325ba43",
+              "rule": "boundary",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 4,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "a7aacad63e62efc8bd50a60907b3e1c1286d235c265ccbed8e59a6a21db43000",
+              "rule": "ceil-div",
+              "target": "python_programs/find_in_sorted.py:find_in_sorted",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted",
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch"
+            ]
+          ]
+        },
+        "flatten": {
+          "spec_sha256": "31c36b81831df5ea97e69a09a9a67fb6e505d1f92e282e4bd0a1478ecf35e466",
+          "baseline": {
+            "passed": [
+              "tests/test_flatten.py::test_flatten[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_flatten.py::test_flatten[input_data0-expected0]",
+              "tests/test_flatten.py::test_flatten[input_data2-expected2]",
+              "tests/test_flatten.py::test_flatten[input_data3-expected3]",
+              "tests/test_flatten.py::test_flatten[input_data4-expected4]",
+              "tests/test_flatten.py::test_flatten[input_data5-expected5]",
+              "tests/test_flatten.py::test_flatten[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/flatten.py:flatten"
+            ]
+          ]
+        },
+        "is_valid_parenthesization": {
+          "spec_sha256": "ae37564bc1e2d0aba66b0abe6b03db62e08892ebf015aa3235961efa6a21e5c3",
+          "baseline": {
+            "passed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data0-True]",
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data1-False]"
+            ],
+            "failed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data2-False]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "7d436a365d40ad64f1a86d15438b99ee270c26bea5180b802a7bf490bb856c12",
+              "rule": "predicate",
+              "target": "python_programs/is_valid_parenthesization.py:is_valid_parenthesization",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 2
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ],
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ]
+          ]
+        },
+        "kheapsort": {
+          "spec_sha256": "0b09170efd7e720c2cbb96958311ea2a6170fd3220406ffbf78879354e46e5ed",
+          "baseline": {
+            "passed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data1-expected1]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data2-expected2]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data3-expected3]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "487abf2fd6196da6cc79106cd4c2883c54c3346579a5d01699894602c3074799",
+              "rule": "slice-end",
+              "target": "python_programs/kheapsort.py:kheapsort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/kheapsort.py:kheapsort"
+            ],
+            [
+              "python_programs/kheapsort.py:kheapsort"
+            ]
+          ]
+        },
+        "knapsack": {
+          "spec_sha256": "932ade7fc2bdcbb8b870e47f24fd5b39ca977077a067d6cfff5d9bf800daa52b",
+          "baseline": {
+            "passed": [
+              "tests/test_knapsack.py::test_knapsack[input_data0-19]",
+              "tests/test_knapsack.py::test_knapsack[input_data2-1458]",
+              "tests/test_knapsack.py::test_knapsack[input_data8-1735]"
+            ],
+            "failed": [
+              "tests/test_knapsack.py::test_knapsack[input_data1-30]",
+              "tests/test_knapsack.py::test_knapsack[input_data3-51]",
+              "tests/test_knapsack.py::test_knapsack[input_data4-107]",
+              "tests/test_knapsack.py::test_knapsack[input_data5-150]",
+              "tests/test_knapsack.py::test_knapsack[input_data6-900]",
+              "tests/test_knapsack.py::test_knapsack[input_data7-309]"
+            ],
+            "skipped": [
+              "tests/test_knapsack.py::test_knapsack[input_data9-13549094]"
+            ]
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "a434e5502aeb99377bf76feadc73e35aac430fb1792ce65b90ef870e497f883f",
+              "rule": "boundary",
+              "target": "python_programs/knapsack.py:knapsack",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/knapsack.py:knapsack"
+            ]
+          ]
+        },
+        "kth": {
+          "spec_sha256": "6ed22400f6537e7da03dd9b70c3435103e36a929a700dde9a2042d7356cbfcc9",
+          "baseline": {
+            "passed": [
+              "tests/test_kth.py::test_kth[input_data2-3]",
+              "tests/test_kth.py::test_kth[input_data3-2]",
+              "tests/test_kth.py::test_kth[input_data4-34]"
+            ],
+            "failed": [
+              "tests/test_kth.py::test_kth[input_data0-5]",
+              "tests/test_kth.py::test_kth[input_data1-7]",
+              "tests/test_kth.py::test_kth[input_data5-6]",
+              "tests/test_kth.py::test_kth[input_data6-322]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "44b13f6d11d5a06d581eb033b3cfd786c76ad99635b5929af7075c4859697934",
+              "rule": "reusable-iterable",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "be1d07efa1533f6da340907fcc29a68403f85b5f05ec964e6e97ca2e6c1cf726",
+              "rule": "boundary",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "b04b2dd9eab92e1b7efb1e9a6a7940080ac3c4b16a1b7892b59519c08830f904",
+              "rule": "arithmetic",
+              "target": "python_programs/kth.py:kth",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/kth.py:kth"
+            ],
+            [
+              "python_programs/kth.py:kth"
+            ],
+            [
+              "python_programs/kth.py:kth"
+            ]
+          ]
+        },
+        "lcs_length": {
+          "spec_sha256": "f7e29f0f88eaebe3c438372f405d44dbcdd14a838bc6e2c8e3eb7386e01801fa",
+          "baseline": {
+            "passed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data2-0]"
+            ],
+            "failed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data0-2]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data1-4]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data3-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data4-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data5-7]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data6-6]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data7-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data8-3]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "e25fa2f3e9cfc53b5e36cf251a9634bf195b4376e17d067fc37b47916bd994d5",
+              "rule": "range-end",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "b0125b2920ffbc3f22e9df22407bc30a5e4d8bfc8553125c5f51d0306e2739fe",
+              "rule": "range-end",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            },
+            {
+              "sha256": "e1509f59b5d0dced14c299070052861cd38367ab81acfdc06b33284f15f294df",
+              "rule": "remove-offset",
+              "target": "python_programs/lcs_length.py:lcs_length",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ],
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ],
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ]
+          ]
+        },
+        "levenshtein": {
+          "spec_sha256": "a599a6c2289687e4f25e13e87098ad6ba166c60ca7e9719d34e9ba3b14917b48",
+          "baseline": {
+            "passed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data5-0]"
+            ],
+            "failed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data0-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data1-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data2-8]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data4-2]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data6-4]"
+            ],
+            "skipped": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data3-42]"
+            ]
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "8ca4808634cf700d7638f2cc9957e3ea8449f8de78a219591bf5abdcf47ebc11",
+              "rule": "boolean",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "dc8f990b32748f9ce21cb0a403575e1911951b0cd38ba5720a1a8247697f6e40",
+              "rule": "predicate",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "79f6997b5f6d528f53e77b2f95fbf0c3887291f6effea658c29ee2674ecd53ae",
+              "rule": "predicate",
+              "target": "python_programs/levenshtein.py:levenshtein",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ]
+          ]
+        },
+        "lis": {
+          "spec_sha256": "d990ea9b7c2a37492a8b73c17288cb3e5b928f9eaa31a66da50676d956e3482c",
+          "baseline": {
+            "passed": [
+              "tests/test_lis.py::test_lis[input_data0-0]",
+              "tests/test_lis.py::test_lis[input_data1-1]",
+              "tests/test_lis.py::test_lis[input_data2-4]",
+              "tests/test_lis.py::test_lis[input_data3-1]",
+              "tests/test_lis.py::test_lis[input_data4-4]",
+              "tests/test_lis.py::test_lis[input_data5-1]",
+              "tests/test_lis.py::test_lis[input_data6-3]",
+              "tests/test_lis.py::test_lis[input_data7-2]"
+            ],
+            "failed": [
+              "tests/test_lis.py::test_lis[input_data10-3]",
+              "tests/test_lis.py::test_lis[input_data11-4]",
+              "tests/test_lis.py::test_lis[input_data8-3]",
+              "tests/test_lis.py::test_lis[input_data9-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "297d4eb32c198cf72e5c46d3de71ca4c14585108c72b8e06bb273d87dd55c5d1",
+              "rule": "boundary",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "fe7ec97077295a6bd6e04070472bbe768ad36a7af9c7aa72e635a57df370fa10",
+              "rule": "boundary",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "cd98c6448dfd7eb247024c3c94c0c7e26e487b7d031f81ad7d2c22c9ed552d26",
+              "rule": "boolean",
+              "target": "python_programs/lis.py:lis",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 7,
+              "passed": false,
+              "timeout": false,
+              "failed": 11
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ]
+          ]
+        },
+        "longest_common_subsequence": {
+          "spec_sha256": "b25d86f64a1d09e2ee0c1a6cd6cecf011cd3414736202855c073e3c9b95a09ff",
+          "baseline": {
+            "passed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data0-eadac]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data1-aary]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data2-MJAU]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data4-1234]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data8-BCD]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data9-begceb]"
+            ],
+            "failed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data3-tsitest]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data5-bcba]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data6-TAAG]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data7-BCBA]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "8d301d8aedea60926a1824c7d73c8b3e551d40f320838474ec00fd8770c215ee",
+              "rule": "builtin",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            },
+            {
+              "sha256": "19075c35e4cbd12c86fd41731c3aa044a721567652b93e24fa045abade9b7790",
+              "rule": "boolean",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            },
+            {
+              "sha256": "949bd2b9b166396eb34ae2c5c4a8a81922d77e6dc4f34488e2fe72f9585d3dbc",
+              "rule": "arithmetic",
+              "target": "python_programs/longest_common_subsequence.py:longest_common_subsequence",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 6,
+              "passed": false,
+              "timeout": false,
+              "failed": 10
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ]
+          ]
+        },
+        "max_sublist_sum": {
+          "spec_sha256": "e78f3551a86f8d6a003949f18e2140ab5f91e7cb7f1a8d2731b68529e7ebec56",
+          "baseline": {
+            "passed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data2-12]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data4-0]"
+            ],
+            "failed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data0-5]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data1-4]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data3-19]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data5-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "f06e545778374b91243f5ebede121fea876604d6e53304b8eca352afaab6e3c6",
+              "rule": "builtin",
+              "target": "python_programs/max_sublist_sum.py:max_sublist_sum",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "d2014d44190911b4c1f1c3b5913ef199bfc29885e29c098b9922017f21c74194",
+              "rule": "arithmetic",
+              "target": "python_programs/max_sublist_sum.py:max_sublist_sum",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ]
+          ]
+        },
+        "mergesort": {
+          "spec_sha256": "68a8fd66c8e177817ad958ef21eeba6604e3ff8a09f9cb00aec7233a66a13cad",
+          "baseline": {
+            "passed": [
+              "tests/test_mergesort.py::test_mergesort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_mergesort.py::test_mergesort[input_data1-expected1]",
+              "tests/test_mergesort.py::test_mergesort[input_data10-expected10]",
+              "tests/test_mergesort.py::test_mergesort[input_data11-expected11]",
+              "tests/test_mergesort.py::test_mergesort[input_data12-expected12]",
+              "tests/test_mergesort.py::test_mergesort[input_data13-expected13]",
+              "tests/test_mergesort.py::test_mergesort[input_data2-expected2]",
+              "tests/test_mergesort.py::test_mergesort[input_data3-expected3]",
+              "tests/test_mergesort.py::test_mergesort[input_data4-expected4]",
+              "tests/test_mergesort.py::test_mergesort[input_data5-expected5]",
+              "tests/test_mergesort.py::test_mergesort[input_data6-expected6]",
+              "tests/test_mergesort.py::test_mergesort[input_data7-expected7]",
+              "tests/test_mergesort.py::test_mergesort[input_data8-expected8]",
+              "tests/test_mergesort.py::test_mergesort[input_data9-expected9]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "839b994edb44840776a2d16d755ffbbe929c525e3c6e48cec99ef60176532b3d",
+              "rule": "slice-end",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13
+            },
+            {
+              "sha256": "c0cc923302780d098658c871ca1759706e0d3130a5548c9089ca67fce0f00ffa",
+              "rule": "ceil-div",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13
+            },
+            {
+              "sha256": "4b3968864395d5cc3fdd2281f58ebf9caac72e439b6117882a4fd476e4b30511",
+              "rule": "predicate",
+              "target": "python_programs/mergesort.py:mergesort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 14
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ]
+          ]
+        },
+        "next_palindrome": {
+          "spec_sha256": "0144fe911bf069ff322d10b6e404b2abf0fd40b8c7ea241d3ed81e036c4de2ea",
+          "baseline": {
+            "passed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data0-expected0]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data1-expected1]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data2-expected2]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "377fadd7f0ebd7c24f3d622fa4ec247fa99c599fef3a422fbf41fca6af527c44",
+              "rule": "arithmetic",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1
+            },
+            {
+              "sha256": "36c09b3f516bd030a6f826bb653308a476cc93394716782e6522de429aaea50e",
+              "rule": "arithmetic",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1
+            },
+            {
+              "sha256": "a21046fb332f2721a4f642885d4b5997271877fd1435a937a609f9a0e329b9c4",
+              "rule": "arithmetic",
+              "target": "python_programs/next_palindrome.py:next_palindrome",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ],
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ],
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ]
+          ]
+        },
+        "next_permutation": {
+          "spec_sha256": "db19e5d8b63a982fae5bc3c62e0b93dc379d4dc3ff3f79744c99558ed6bb2818",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_next_permutation.py::test_next_permutation[input_data0-expected0]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data1-expected1]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data2-expected2]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data3-expected3]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data4-expected4]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data5-expected5]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data6-expected6]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data7-expected7]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "1cf9191e4ed6a498c2c59e09dd3fd1f155538f8b2dcedecdf3d36a5114330bed",
+              "rule": "boundary",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "710d8aeb3a23c101c551815ab54ed9957b67eefda6ea44a9902d696bc5eae00d",
+              "rule": "boundary",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            },
+            {
+              "sha256": "124f047658225d684b31701975754b4b83f7da77e00b33fafc213bab1378588e",
+              "rule": "remove-offset",
+              "target": "python_programs/next_permutation.py:next_permutation",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 8
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ],
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ],
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ]
+          ]
+        },
+        "possible_change": {
+          "spec_sha256": "5c4e9f7b64c97c9805ea2d20de438d5b4437070aa475ae392f007c677d52eb3b",
+          "baseline": {
+            "passed": [
+              "tests/test_possible_change.py::test_possible_change[input_data0-0]"
+            ],
+            "failed": [
+              "tests/test_possible_change.py::test_possible_change[input_data1-4]",
+              "tests/test_possible_change.py::test_possible_change[input_data2-121]",
+              "tests/test_possible_change.py::test_possible_change[input_data3-18]",
+              "tests/test_possible_change.py::test_possible_change[input_data4-16]",
+              "tests/test_possible_change.py::test_possible_change[input_data5-568]",
+              "tests/test_possible_change.py::test_possible_change[input_data6-786]",
+              "tests/test_possible_change.py::test_possible_change[input_data7-817]",
+              "tests/test_possible_change.py::test_possible_change[input_data8-981]",
+              "tests/test_possible_change.py::test_possible_change[input_data9-20]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "785a509b0802feed962089a752aeed00ce7ef874f3649b5901e55b420eec2db2",
+              "rule": "boundary",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            },
+            {
+              "sha256": "aadc3adb1909e111a90a79c536f67e583194c1cf028e12e87409c5331dec3a3e",
+              "rule": "arithmetic",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            },
+            {
+              "sha256": "b76ff8cea2643cf7c35555f77406fdf7195d502b9c72799578df5e538c9842c6",
+              "rule": "arithmetic",
+              "target": "python_programs/possible_change.py:possible_change",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 9
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ]
+          ]
+        },
+        "powerset": {
+          "spec_sha256": "481db2a62eb2023ee859cf03ff8cc608482dbff02fabc09ec4e1580c5d8aa20d",
+          "baseline": {
+            "passed": [
+              "tests/test_powerset.py::test_powerset[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_powerset.py::test_powerset[input_data0-expected0]",
+              "tests/test_powerset.py::test_powerset[input_data1-expected1]",
+              "tests/test_powerset.py::test_powerset[input_data2-expected2]",
+              "tests/test_powerset.py::test_powerset[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "dadb709d029fc42d64bcc2cc69485160d779781fb2f8f754d143634c44bb6ff3",
+              "rule": "presence",
+              "target": "python_programs/powerset.py:powerset",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "33044d43652d44915d7d7443523a082f560b6d7804ad9c06d8b202fbd0c5c5f4",
+              "rule": "arithmetic",
+              "target": "python_programs/powerset.py:powerset",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ]
+          ]
+        },
+        "quicksort": {
+          "spec_sha256": "73ea728c4a79402ac53ac0ddd609f2db5a977e88722a0bf87e71f075fd3857fc",
+          "baseline": {
+            "passed": [
+              "tests/test_quicksort.py::test_quicksort[input_data0-expected0]",
+              "tests/test_quicksort.py::test_quicksort[input_data10-expected10]",
+              "tests/test_quicksort.py::test_quicksort[input_data11-expected11]",
+              "tests/test_quicksort.py::test_quicksort[input_data12-expected12]",
+              "tests/test_quicksort.py::test_quicksort[input_data2-expected2]",
+              "tests/test_quicksort.py::test_quicksort[input_data3-expected3]",
+              "tests/test_quicksort.py::test_quicksort[input_data4-expected4]",
+              "tests/test_quicksort.py::test_quicksort[input_data5-expected5]",
+              "tests/test_quicksort.py::test_quicksort[input_data6-expected6]",
+              "tests/test_quicksort.py::test_quicksort[input_data7-expected7]",
+              "tests/test_quicksort.py::test_quicksort[input_data8-expected8]",
+              "tests/test_quicksort.py::test_quicksort[input_data9-expected9]"
+            ],
+            "failed": [
+              "tests/test_quicksort.py::test_quicksort[input_data1-expected1]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "53777b0d2c8f225971a851e010915e04f607a8e1952b51d93a4294930a21f96a",
+              "rule": "boundary",
+              "target": "python_programs/quicksort.py:quicksort",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/quicksort.py:quicksort"
+            ]
+          ]
+        },
+        "rpn_eval": {
+          "spec_sha256": "1b437a543276f587cb8402527af767cba9b9d378e1d013e27e89a22e0187fdd5",
+          "baseline": {
+            "passed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data1-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data3-14.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data4-23.0]"
+            ],
+            "failed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data0-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data2-8.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data5-14.0]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "388e20568baeeaa0b94c50df77c2553b0db7b80d815228311def95c2b4461281",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 3,
+              "passed": false,
+              "timeout": false,
+              "failed": 6
+            },
+            {
+              "sha256": "9aec329604ae419d01a6db0596c9ff305396dfefaa7d6d92be9f923a76b67bb5",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval.op",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 3
+            },
+            {
+              "sha256": "bece37a28bec4596931fa64f69576b9411d9ce266cd117a6a8904e4160d6f655",
+              "rule": "arithmetic",
+              "target": "python_programs/rpn_eval.py:rpn_eval.op",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 2,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval.op",
+              "python_programs/rpn_eval.py:rpn_eval"
+            ]
+          ]
+        },
+        "shunting_yard": {
+          "spec_sha256": "6cbafb953d4861bf014f585c78eb34c1dfc250d749f15d0ac8e32b38d3ee83dc",
+          "baseline": {
+            "passed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data0-expected0]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data2-expected2]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data3-expected3]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data4-expected4]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data5-expected5]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "81799348f778175856a3f8ae8360ba69c2bb183a9a0b271c42253fb119cb25f8",
+              "rule": "strict-int",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "60903241c4ac25bf6a824ab7592438bf90f88ad3f4b253a4409d0fde5428e1ba",
+              "rule": "boolean",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            },
+            {
+              "sha256": "d584f05ff95bfc6ccee88f4b0850b6541eef57f2da86ff1caf0b221555f60748",
+              "rule": "boundary",
+              "target": "python_programs/shunting_yard.py:shunting_yard",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ],
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ],
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ]
+          ]
+        },
+        "wrap": {
+          "spec_sha256": "ba368b0a2aeadcba7f79fff20626c1edd018885942539e212448f9012fbff29d",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_wrap.py::test_wrap[input_data0-expected0]",
+              "tests/test_wrap.py::test_wrap[input_data1-expected1]",
+              "tests/test_wrap.py::test_wrap[input_data2-expected2]",
+              "tests/test_wrap.py::test_wrap[input_data3-expected3]",
+              "tests/test_wrap.py::test_wrap[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "c3d45293c1c890acdecd2825edab962131ca67d9b7e19d1ee1a900e1098d9e6c",
+              "rule": "boundary",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "ed68e4a595235fa2ee2939414d577bba5c22146d34eebd16d1fdf7379b0a6e9f",
+              "rule": "method",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            },
+            {
+              "sha256": "1d4b40d64501fbd7fd960057a1a530b1aee2e3171c30c9ccb8bf5fa9e70fe513",
+              "rule": "slice-end",
+              "target": "python_programs/wrap.py:wrap",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 5
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/wrap.py:wrap"
+            ],
+            [
+              "python_programs/wrap.py:wrap"
+            ],
+            [
+              "python_programs/wrap.py:wrap"
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "total": 22,
+        "passed": [
+          "knapsack",
+          "quicksort"
+        ],
+        "clean": [],
+        "first": 2,
+        "proposed": 53,
+        "compiled": 53,
+        "rolled_back": 51,
+        "timeouts": 0,
+        "pytest": 75,
+        "regressions": 12
+      }
+    },
+    "body": {
+      "runs": {
+        "bucketsort": {
+          "spec_sha256": "8a678ce0aa3c358073616bc34f06e2a1324490829d4d67e43553f7a2ab8e7b8e",
+          "baseline": {
+            "passed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_bucketsort.py::test_bucketsort[input_data1-expected1]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data2-expected2]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data3-expected3]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data4-expected4]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data5-expected5]",
+              "tests/test_bucketsort.py::test_bucketsort[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "bd3a0eca00df77b0b604f316df2de8df961e1d637dbbb411144b0bb522613043",
+              "rule": "chat.completions",
+              "target": "python_programs/bucketsort.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 410,
+                  "completion_tokens": 107
+                },
+                "input_sha256": "de51af7d0d561a844cde4c53110ffa039ce8e6481d1b77a1aef651fb139f31f3",
+                "response_sha256": "acc7b840c3e4ecea4891591b859056d3831e038183a0b657fc0b6ac5a14496c4",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/bucketsort.py:bucketsort"
+            ]
+          ]
+        },
+        "find_first_in_sorted": {
+          "spec_sha256": "d3b6506ca43173ca203067ae360bd1fce2f2ed2a198fc417d968585360df5e91",
+          "baseline": {
+            "passed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data0-2]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data3-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data5-6]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data6-7]"
+            ],
+            "failed": [
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data1--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data2--1]",
+              "tests/test_find_first_in_sorted.py::test_find_first_in_sorted[input_data4--1]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "ec35eddca53bfad220501bd03c6359ec65b8bd04eb68830d6f1553d81b0b8327",
+              "rule": "chat.completions",
+              "target": "python_programs/find_first_in_sorted.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 470,
+                  "completion_tokens": 174
+                },
+                "input_sha256": "5f8663c1ca369b031eaa4750112baf0bf54ab7abe928cbd53bd8a8e13d1c51b5",
+                "response_sha256": "9960cdd60f8180bfa2b43c51726763a50e961aac7bd7914fb249ac2c2aa66f6e",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/find_first_in_sorted.py:find_first_in_sorted"
+            ]
+          ]
+        },
+        "find_in_sorted": {
+          "spec_sha256": "b19b0c8c5611d80cb9c13d69601a27933b79a007e28bc7d1b5769aeeb1d919d2",
+          "baseline": {
+            "passed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data0-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data2-3]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data3-8]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data4--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data5-6]"
+            ],
+            "failed": [
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data1--1]",
+              "tests/test_find_in_sorted.py::test_find_in_sorted[input_data6--1]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 560,
+                  "completion_tokens": 166
+                },
+                "input_sha256": "8bf38eccebeb646f073e15629f946a7c1871c350f4f597a446ed79314389f4e2",
+                "response_sha256": "47f97a533c182cd67e2674fd7af635f7f2d680daa7b5a62e415a7be285b484d4",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 590,
+                  "completion_tokens": 172
+                },
+                "input_sha256": "54dd78d97f0cb80ef3a2a5859de5fb3c7cd8ced4a0312741ef24dee9b0bcc724",
+                "response_sha256": "ef8bcca8db4c84a3c60045e3d622d4537dbb6c48031f95fcbcda68a3e78120c2",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 590,
+                  "completion_tokens": 172
+                },
+                "input_sha256": "54dd78d97f0cb80ef3a2a5859de5fb3c7cd8ced4a0312741ef24dee9b0bcc724",
+                "response_sha256": "ef8bcca8db4c84a3c60045e3d622d4537dbb6c48031f95fcbcda68a3e78120c2",
+                "conversion": "invalid"
+              }
+            }
+          ],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ],
+            [
+              "python_programs/find_in_sorted.py:find_in_sorted.binsearch",
+              "python_programs/find_in_sorted.py:find_in_sorted"
+            ]
+          ]
+        },
+        "flatten": {
+          "spec_sha256": "31c36b81831df5ea97e69a09a9a67fb6e505d1f92e282e4bd0a1478ecf35e466",
+          "baseline": {
+            "passed": [
+              "tests/test_flatten.py::test_flatten[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_flatten.py::test_flatten[input_data0-expected0]",
+              "tests/test_flatten.py::test_flatten[input_data2-expected2]",
+              "tests/test_flatten.py::test_flatten[input_data3-expected3]",
+              "tests/test_flatten.py::test_flatten[input_data4-expected4]",
+              "tests/test_flatten.py::test_flatten[input_data5-expected5]",
+              "tests/test_flatten.py::test_flatten[input_data6-expected6]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "507e43958de7fc23a8a7190149138246f5e3a26aeba5176904005da1033fd6c0",
+              "rule": "chat.completions",
+              "target": "python_programs/flatten.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 414,
+                  "completion_tokens": 82
+                },
+                "input_sha256": "e018418511d2bdc7fc93b25b7f4258868b3ae4d7207c7dc60884ebcf00953b10",
+                "response_sha256": "a12a22d6da9a8587ca8a38f8b43c0a7fc8073ec15f2c6b35a0df39374aa4006d",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/flatten.py:flatten"
+            ]
+          ]
+        },
+        "is_valid_parenthesization": {
+          "spec_sha256": "ae37564bc1e2d0aba66b0abe6b03db62e08892ebf015aa3235961efa6a21e5c3",
+          "baseline": {
+            "passed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data0-True]",
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data1-False]"
+            ],
+            "failed": [
+              "tests/test_is_valid_parenthesization.py::test_is_valid_parenthesization[input_data2-False]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 425,
+                  "completion_tokens": 101
+                },
+                "input_sha256": "cb1c15b1ee7861e2fac77e8f4dcbc911dcb8eb79d863788ceb0fc17add78a254",
+                "response_sha256": "93bec7b4a841f567ed19cf723e608937f207fee9b0b687434c2f82eeff66b5fc",
+                "conversion": "unchanged"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 455,
+                  "completion_tokens": 104
+                },
+                "input_sha256": "2bbd7fadc0bdd9c6d569c24975da6de907cd3d0a18137f248fd01078fba04eed",
+                "response_sha256": "b97e00294c18f58e7be1cd19c38bba5364e8bb762ddc67d77ee22e4f1c317397",
+                "conversion": "unchanged"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 455,
+                  "completion_tokens": 104
+                },
+                "input_sha256": "2bbd7fadc0bdd9c6d569c24975da6de907cd3d0a18137f248fd01078fba04eed",
+                "response_sha256": "b97e00294c18f58e7be1cd19c38bba5364e8bb762ddc67d77ee22e4f1c317397",
+                "conversion": "unchanged"
+              }
+            }
+          ],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ],
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ],
+            [
+              "python_programs/is_valid_parenthesization.py:is_valid_parenthesization"
+            ]
+          ]
+        },
+        "kheapsort": {
+          "spec_sha256": "0b09170efd7e720c2cbb96958311ea2a6170fd3220406ffbf78879354e46e5ed",
+          "baseline": {
+            "passed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_kheapsort.py::test_kheapsort[input_data1-expected1]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data2-expected2]",
+              "tests/test_kheapsort.py::test_kheapsort[input_data3-expected3]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "72ba01afa60c93732981e03312c550b7aa14110c040795206484a1d1c481080d",
+              "rule": "chat.completions",
+              "target": "python_programs/kheapsort.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 580,
+                  "completion_tokens": 114
+                },
+                "input_sha256": "e2489e453bcc1c28ea94f92d881b896ecd43294942e167b5ba748abac981b248",
+                "response_sha256": "af5613a6f9bf728858371507e3d79f7f151115a14c0adc476bdace5d47d2ab62",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/kheapsort.py:kheapsort"
+            ]
+          ]
+        },
+        "knapsack": {
+          "spec_sha256": "932ade7fc2bdcbb8b870e47f24fd5b39ca977077a067d6cfff5d9bf800daa52b",
+          "baseline": {
+            "passed": [
+              "tests/test_knapsack.py::test_knapsack[input_data0-19]",
+              "tests/test_knapsack.py::test_knapsack[input_data2-1458]",
+              "tests/test_knapsack.py::test_knapsack[input_data8-1735]"
+            ],
+            "failed": [
+              "tests/test_knapsack.py::test_knapsack[input_data1-30]",
+              "tests/test_knapsack.py::test_knapsack[input_data3-51]",
+              "tests/test_knapsack.py::test_knapsack[input_data4-107]",
+              "tests/test_knapsack.py::test_knapsack[input_data5-150]",
+              "tests/test_knapsack.py::test_knapsack[input_data6-900]",
+              "tests/test_knapsack.py::test_knapsack[input_data7-309]"
+            ],
+            "skipped": [
+              "tests/test_knapsack.py::test_knapsack[input_data9-13549094]"
+            ]
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "4315c226f9267d69d2fcd65ce4e98974a55bb8d045c73f9f550d7f771d2eb591",
+              "rule": "chat.completions",
+              "target": "python_programs/knapsack.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 588,
+                  "completion_tokens": 177
+                },
+                "input_sha256": "7272c71ef5f32ff09e6e6af2fc81ad6922cec31c09359339906a38d7ab8fd26c",
+                "response_sha256": "ada242112eaa8ce2cdaa4980d782542870c532b5900d47336cd1993e588be1dd",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "ce9dd7fb6a7563e844e1e31815bf773d2220c549b570ab6e2f6967527da3981e",
+              "rule": "chat.completions",
+              "target": "python_programs/knapsack.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 810,
+                  "completion_tokens": 189
+                },
+                "input_sha256": "a27f2cdc36949f1ae666f216d27565da88e49984302935a0b6270f553e310b90",
+                "response_sha256": "c23a40aee9986bdf5d218ece3d3c45e0108f8f807f9e0141b586ece7d21fa546",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "4315c226f9267d69d2fcd65ce4e98974a55bb8d045c73f9f550d7f771d2eb591",
+              "rule": "chat.completions",
+              "target": "python_programs/knapsack.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 6,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 814,
+                  "completion_tokens": 186
+                },
+                "input_sha256": "dda5b6804f8180917d1a30eb739e5224697b5ce23c303ab3b32b2f236962a37c",
+                "response_sha256": "271da3b1757e3c8e48651d37a37e612b8a776d6f40c30b225fd32c01ac94bf40",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/knapsack.py:knapsack"
+            ],
+            [
+              "python_programs/knapsack.py:knapsack"
+            ],
+            [
+              "python_programs/knapsack.py:knapsack"
+            ]
+          ]
+        },
+        "kth": {
+          "spec_sha256": "6ed22400f6537e7da03dd9b70c3435103e36a929a700dde9a2042d7356cbfcc9",
+          "baseline": {
+            "passed": [
+              "tests/test_kth.py::test_kth[input_data2-3]",
+              "tests/test_kth.py::test_kth[input_data3-2]",
+              "tests/test_kth.py::test_kth[input_data4-34]"
+            ],
+            "failed": [
+              "tests/test_kth.py::test_kth[input_data0-5]",
+              "tests/test_kth.py::test_kth[input_data1-7]",
+              "tests/test_kth.py::test_kth[input_data5-6]",
+              "tests/test_kth.py::test_kth[input_data6-322]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "1e956ac1d0633cbf5b661934cb4c1d56684fe4bd4a0dd3ffc8575b29838ad6b5",
+              "rule": "chat.completions",
+              "target": "python_programs/kth.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 454,
+                  "completion_tokens": 160
+                },
+                "input_sha256": "285922815e6985ec95c3fd0f34b1b3452222045e9e6443f1a338a5b79bce6b67",
+                "response_sha256": "0b42444ed83b7ea86e9f38ce812cfdd9c75eb90972143adf207ef1eef2efc15e",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/kth.py:kth"
+            ]
+          ]
+        },
+        "lcs_length": {
+          "spec_sha256": "f7e29f0f88eaebe3c438372f405d44dbcdd14a838bc6e2c8e3eb7386e01801fa",
+          "baseline": {
+            "passed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data2-0]"
+            ],
+            "failed": [
+              "tests/test_lcs_length.py::test_lcs_length[input_data0-2]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data1-4]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data3-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data4-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data5-7]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data6-6]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data7-3]",
+              "tests/test_lcs_length.py::test_lcs_length[input_data8-3]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "135a9b20b6848618aae21fb490ea4f17c9f9c74c6bd2814fc8629ec793dbb0c3",
+              "rule": "chat.completions",
+              "target": "python_programs/lcs_length.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 437,
+                  "completion_tokens": 129
+                },
+                "input_sha256": "309544005e5e85bd983dad00931cd12ea0f676029304127a6c85f1cfd5385805",
+                "response_sha256": "58d7a641857dae55385609d08ac5f6d09fc0fb22a74084b7567518bd49201c1e",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/lcs_length.py:lcs_length"
+            ]
+          ]
+        },
+        "levenshtein": {
+          "spec_sha256": "a599a6c2289687e4f25e13e87098ad6ba166c60ca7e9719d34e9ba3b14917b48",
+          "baseline": {
+            "passed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data5-0]"
+            ],
+            "failed": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data0-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data1-3]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data2-8]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data4-2]",
+              "tests/test_levenshtein.py::test_levenshtein[input_data6-4]"
+            ],
+            "skipped": [
+              "tests/test_levenshtein.py::test_levenshtein[input_data3-42]"
+            ]
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "82a2e59b6708cb147791eab25f9a86d12bb0e28c5827b3f6876db4c0b1a9d496",
+              "rule": "chat.completions",
+              "target": "python_programs/levenshtein.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 543,
+                  "completion_tokens": 164
+                },
+                "input_sha256": "016fa9e5efe071fa5d5cf19270c80b6ccfd03268495f19fb4acec737d5ac6520",
+                "response_sha256": "c4d7f46648c53395753db76101e9a9e38ab663bc66bc225d5dfb8ed34a917fe7",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "82a2e59b6708cb147791eab25f9a86d12bb0e28c5827b3f6876db4c0b1a9d496",
+              "rule": "chat.completions",
+              "target": "python_programs/levenshtein.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 759,
+                  "completion_tokens": 161
+                },
+                "input_sha256": "17de43fcc31eeb4ad17086fb2716fb31d70667bb7288ee416c78dde64150ce86",
+                "response_sha256": "c3fb59eff6f2501c948ffc518b258e414cdfa4ab3bdbb88b7c6bd8a0d90ba1f7",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "82a2e59b6708cb147791eab25f9a86d12bb0e28c5827b3f6876db4c0b1a9d496",
+              "rule": "chat.completions",
+              "target": "python_programs/levenshtein.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 759,
+                  "completion_tokens": 161
+                },
+                "input_sha256": "17de43fcc31eeb4ad17086fb2716fb31d70667bb7288ee416c78dde64150ce86",
+                "response_sha256": "c3fb59eff6f2501c948ffc518b258e414cdfa4ab3bdbb88b7c6bd8a0d90ba1f7",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ],
+            [
+              "python_programs/levenshtein.py:levenshtein"
+            ]
+          ]
+        },
+        "lis": {
+          "spec_sha256": "d990ea9b7c2a37492a8b73c17288cb3e5b928f9eaa31a66da50676d956e3482c",
+          "baseline": {
+            "passed": [
+              "tests/test_lis.py::test_lis[input_data0-0]",
+              "tests/test_lis.py::test_lis[input_data1-1]",
+              "tests/test_lis.py::test_lis[input_data2-4]",
+              "tests/test_lis.py::test_lis[input_data3-1]",
+              "tests/test_lis.py::test_lis[input_data4-4]",
+              "tests/test_lis.py::test_lis[input_data5-1]",
+              "tests/test_lis.py::test_lis[input_data6-3]",
+              "tests/test_lis.py::test_lis[input_data7-2]"
+            ],
+            "failed": [
+              "tests/test_lis.py::test_lis[input_data10-3]",
+              "tests/test_lis.py::test_lis[input_data11-4]",
+              "tests/test_lis.py::test_lis[input_data8-3]",
+              "tests/test_lis.py::test_lis[input_data9-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "ab62066073d71b2a03b10162e20d5d1b54c4aab15d1e22e57a17a8c39303e8a2",
+              "rule": "chat.completions",
+              "target": "python_programs/lis.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 469,
+                  "completion_tokens": 183
+                },
+                "input_sha256": "b55c74db730b54735e40abd0bfc7730f49a49103bde3ecb5e650492789ba40bd",
+                "response_sha256": "4126f810807ba79ee998f99c4861f71fe929f937168c1649e608251a627816e1",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "20f9f5e0f714f593534af58f4f36639356c1df08244fdd077b55fda1d55a3738",
+              "rule": "chat.completions",
+              "target": "python_programs/lis.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 652,
+                  "completion_tokens": 175
+                },
+                "input_sha256": "4152659bc4a9a01b7b99d2e08993524d02ed106cc6fa976b26bc14950dc861b2",
+                "response_sha256": "6c6fc6f7d3e15ad8cc1a96a1b69ba0279eda881331f8573e1755f99faa70041e",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "20f9f5e0f714f593534af58f4f36639356c1df08244fdd077b55fda1d55a3738",
+              "rule": "chat.completions",
+              "target": "python_programs/lis.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 593,
+                  "completion_tokens": 170
+                },
+                "input_sha256": "5d080569178cd0ff0fe15129011b5ac2a96937cc12329e865666db7e7e4a69dd",
+                "response_sha256": "4ac39c72d7ab7959bcddb5fc995b4134f7160957dbbbb4c6b056ecaeaeeacd9c",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ],
+            [
+              "python_programs/lis.py:lis"
+            ]
+          ]
+        },
+        "longest_common_subsequence": {
+          "spec_sha256": "b25d86f64a1d09e2ee0c1a6cd6cecf011cd3414736202855c073e3c9b95a09ff",
+          "baseline": {
+            "passed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data0-eadac]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data1-aary]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data2-MJAU]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data4-1234]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data8-BCD]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data9-begceb]"
+            ],
+            "failed": [
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data3-tsitest]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data5-bcba]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data6-TAAG]",
+              "tests/test_longest_common_subsequence.py::test_longest_common_subsequence[input_data7-BCBA]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "2d7652227b3d81858dbc31167ae1b608697786f715ff878c74a16572cf397bb1",
+              "rule": "chat.completions",
+              "target": "python_programs/longest_common_subsequence.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 3,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 502,
+                  "completion_tokens": 326
+                },
+                "input_sha256": "4cf4044047c77b3ed02e7cf801d92382692f8832c6d36ab1eab0a2ea382f05f9",
+                "response_sha256": "2669e36252a71961a023b6a46983263c8bf0566c42a0f7b6ba2d2014806b7d1a",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "2d7652227b3d81858dbc31167ae1b608697786f715ff878c74a16572cf397bb1",
+              "rule": "chat.completions",
+              "target": "python_programs/longest_common_subsequence.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 3,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 902,
+                  "completion_tokens": 332
+                },
+                "input_sha256": "b7c895d65b5ce3061551ac33131cf3875e3e3e8ab04d700e57447b661fb1a752",
+                "response_sha256": "85f7c246ca62ab2c8b9c7a9877e315137e8fbfa1a0c28de44bec1e6bafb1ce50",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "2d7652227b3d81858dbc31167ae1b608697786f715ff878c74a16572cf397bb1",
+              "rule": "chat.completions",
+              "target": "python_programs/longest_common_subsequence.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 3,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 902,
+                  "completion_tokens": 332
+                },
+                "input_sha256": "b7c895d65b5ce3061551ac33131cf3875e3e3e8ab04d700e57447b661fb1a752",
+                "response_sha256": "85f7c246ca62ab2c8b9c7a9877e315137e8fbfa1a0c28de44bec1e6bafb1ce50",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ],
+            [
+              "python_programs/longest_common_subsequence.py:longest_common_subsequence"
+            ]
+          ]
+        },
+        "max_sublist_sum": {
+          "spec_sha256": "e78f3551a86f8d6a003949f18e2140ab5f91e7cb7f1a8d2731b68529e7ebec56",
+          "baseline": {
+            "passed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data2-12]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data4-0]"
+            ],
+            "failed": [
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data0-5]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data1-4]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data3-19]",
+              "tests/test_max_sublist_sum.py::test_max_sublist_sum[input_data5-6]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "3ec7d5cea90fe5bebc3f46e292af4177abf0f28c0458ff538a18b3cc5cac6abb",
+              "rule": "chat.completions",
+              "target": "python_programs/max_sublist_sum.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 441,
+                  "completion_tokens": 121
+                },
+                "input_sha256": "93af5cdedea43f20176e12fc401605b900a6814068176809cb665ffb69e3d48d",
+                "response_sha256": "583dd24ae07c8db13df8bdf235ae4f63f39a645c9656301e3875221d2fa3fd3a",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "3ec7d5cea90fe5bebc3f46e292af4177abf0f28c0458ff538a18b3cc5cac6abb",
+              "rule": "chat.completions",
+              "target": "python_programs/max_sublist_sum.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 610,
+                  "completion_tokens": 127
+                },
+                "input_sha256": "e536a64a400eab15e6d306a6201944de71571dc9e2c27081de1d4be3c20e58aa",
+                "response_sha256": "78bde6958b34a8cb7678383a074918450295ec61cede7ede1f96a08df9a913ea",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "3ec7d5cea90fe5bebc3f46e292af4177abf0f28c0458ff538a18b3cc5cac6abb",
+              "rule": "chat.completions",
+              "target": "python_programs/max_sublist_sum.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 1,
+              "passed": false,
+              "timeout": false,
+              "failed": 1,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 610,
+                  "completion_tokens": 127
+                },
+                "input_sha256": "e536a64a400eab15e6d306a6201944de71571dc9e2c27081de1d4be3c20e58aa",
+                "response_sha256": "78bde6958b34a8cb7678383a074918450295ec61cede7ede1f96a08df9a913ea",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ],
+            [
+              "python_programs/max_sublist_sum.py:max_sublist_sum"
+            ]
+          ]
+        },
+        "mergesort": {
+          "spec_sha256": "68a8fd66c8e177817ad958ef21eeba6604e3ff8a09f9cb00aec7233a66a13cad",
+          "baseline": {
+            "passed": [
+              "tests/test_mergesort.py::test_mergesort[input_data0-expected0]"
+            ],
+            "failed": [
+              "tests/test_mergesort.py::test_mergesort[input_data1-expected1]",
+              "tests/test_mergesort.py::test_mergesort[input_data10-expected10]",
+              "tests/test_mergesort.py::test_mergesort[input_data11-expected11]",
+              "tests/test_mergesort.py::test_mergesort[input_data12-expected12]",
+              "tests/test_mergesort.py::test_mergesort[input_data13-expected13]",
+              "tests/test_mergesort.py::test_mergesort[input_data2-expected2]",
+              "tests/test_mergesort.py::test_mergesort[input_data3-expected3]",
+              "tests/test_mergesort.py::test_mergesort[input_data4-expected4]",
+              "tests/test_mergesort.py::test_mergesort[input_data5-expected5]",
+              "tests/test_mergesort.py::test_mergesort[input_data6-expected6]",
+              "tests/test_mergesort.py::test_mergesort[input_data7-expected7]",
+              "tests/test_mergesort.py::test_mergesort[input_data8-expected8]",
+              "tests/test_mergesort.py::test_mergesort[input_data9-expected9]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "6cc853672729359948d7f58e8dafc3b0855414d7c509c7f72c92eea7f6d8b9b0",
+              "rule": "chat.completions",
+              "target": "python_programs/mergesort.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 569,
+                  "completion_tokens": 153
+                },
+                "input_sha256": "23e02451e403e859214254eb6b6d9ad797d423e1f71a90791f2cc1653a24804c",
+                "response_sha256": "17befecae58de68989c3fe99369790180abf022cd6d3fdb71d852b20d7ce4673",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 680,
+                  "completion_tokens": 244
+                },
+                "input_sha256": "d567b32dd1735d9edd244152723016688e5ea2c62c52711b67fb246f4521743c",
+                "response_sha256": "138aa4dc18cb0d38267f71c361b68289202624a87703ab51f4036e701b40c133",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "6cc853672729359948d7f58e8dafc3b0855414d7c509c7f72c92eea7f6d8b9b0",
+              "rule": "chat.completions",
+              "target": "python_programs/mergesort.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 13,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 599,
+                  "completion_tokens": 150
+                },
+                "input_sha256": "7142eb9baa15a20c10ec3aaa3b9a339bbe78f1b39bb7f4225d6eae7e163cd1a0",
+                "response_sha256": "5bfe4336ef96d1e931123298ef2c907645e90e0ddb1d9075767386efef7d5b75",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 3,
+          "retrievals": [
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ],
+            [
+              "python_programs/mergesort.py:mergesort",
+              "python_programs/mergesort.py:mergesort.merge"
+            ]
+          ]
+        },
+        "next_palindrome": {
+          "spec_sha256": "0144fe911bf069ff322d10b6e404b2abf0fd40b8c7ea241d3ed81e036c4de2ea",
+          "baseline": {
+            "passed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data0-expected0]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data1-expected1]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data2-expected2]",
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_next_palindrome.py::test_next_palindrome[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "02c9cb7790a8519777fb0776d01053f41d90144895b6d427e3d27d01477ed6d7",
+              "rule": "chat.completions",
+              "target": "python_programs/next_palindrome.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 550,
+                  "completion_tokens": 227
+                },
+                "input_sha256": "2da43253344817f7eac5f5067ff6baa547f86c29105c86dc1474cebd9718f83c",
+                "response_sha256": "dc0a21ade8d33627e776bf8f6ed612ed0c465e4734b7165e9cd034f3de0420fb",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/next_palindrome.py:next_palindrome"
+            ]
+          ]
+        },
+        "next_permutation": {
+          "spec_sha256": "db19e5d8b63a982fae5bc3c62e0b93dc379d4dc3ff3f79744c99558ed6bb2818",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_next_permutation.py::test_next_permutation[input_data0-expected0]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data1-expected1]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data2-expected2]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data3-expected3]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data4-expected4]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data5-expected5]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data6-expected6]",
+              "tests/test_next_permutation.py::test_next_permutation[input_data7-expected7]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "140d7cab3a9704f32c1767ab2ce04586a876e7e7fe506813d08a7fbe6c41efe5",
+              "rule": "chat.completions",
+              "target": "python_programs/next_permutation.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 477,
+                  "completion_tokens": 173
+                },
+                "input_sha256": "7d1cf9a386cd40207bae8e7dce540bcc972b86b801b118f8828dbfb970f2ef36",
+                "response_sha256": "02007e14644482459f080268ecd25005ffa0d97b244f5b09c5c3b3d68fbbbb7a",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/next_permutation.py:next_permutation"
+            ]
+          ]
+        },
+        "possible_change": {
+          "spec_sha256": "5c4e9f7b64c97c9805ea2d20de438d5b4437070aa475ae392f007c677d52eb3b",
+          "baseline": {
+            "passed": [
+              "tests/test_possible_change.py::test_possible_change[input_data0-0]"
+            ],
+            "failed": [
+              "tests/test_possible_change.py::test_possible_change[input_data1-4]",
+              "tests/test_possible_change.py::test_possible_change[input_data2-121]",
+              "tests/test_possible_change.py::test_possible_change[input_data3-18]",
+              "tests/test_possible_change.py::test_possible_change[input_data4-16]",
+              "tests/test_possible_change.py::test_possible_change[input_data5-568]",
+              "tests/test_possible_change.py::test_possible_change[input_data6-786]",
+              "tests/test_possible_change.py::test_possible_change[input_data7-817]",
+              "tests/test_possible_change.py::test_possible_change[input_data8-981]",
+              "tests/test_possible_change.py::test_possible_change[input_data9-20]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 589,
+                  "completion_tokens": 159
+                },
+                "input_sha256": "4efa81fc21ec9927e6d8e6d02dd848fbf86351e57bac5c9e7362e8fca9f779f0",
+                "response_sha256": "f32962057182cb1235ce66301568c9c93b8980170b65ef6c129d18bee3aabb85",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 619,
+                  "completion_tokens": 159
+                },
+                "input_sha256": "0e6baf178cf00aac2ee55d658506c22ec9501832dc3b365655eb05b3b3a80131",
+                "response_sha256": "f32962057182cb1235ce66301568c9c93b8980170b65ef6c129d18bee3aabb85",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 619,
+                  "completion_tokens": 159
+                },
+                "input_sha256": "0e6baf178cf00aac2ee55d658506c22ec9501832dc3b365655eb05b3b3a80131",
+                "response_sha256": "f32962057182cb1235ce66301568c9c93b8980170b65ef6c129d18bee3aabb85",
+                "conversion": "invalid"
+              }
+            }
+          ],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ],
+            [
+              "python_programs/possible_change.py:possible_change"
+            ]
+          ]
+        },
+        "powerset": {
+          "spec_sha256": "481db2a62eb2023ee859cf03ff8cc608482dbff02fabc09ec4e1580c5d8aa20d",
+          "baseline": {
+            "passed": [
+              "tests/test_powerset.py::test_powerset[input_data3-expected3]"
+            ],
+            "failed": [
+              "tests/test_powerset.py::test_powerset[input_data0-expected0]",
+              "tests/test_powerset.py::test_powerset[input_data1-expected1]",
+              "tests/test_powerset.py::test_powerset[input_data2-expected2]",
+              "tests/test_powerset.py::test_powerset[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "48da855c6638d04b7e572140d866cc0ba3b8816eae74fc77aadeef9c5bdf4957",
+              "rule": "chat.completions",
+              "target": "python_programs/powerset.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 465,
+                  "completion_tokens": 92
+                },
+                "input_sha256": "516dd7e5f18ca97557d23a5e56efba09fe5b0f806f8e4e8481f285702f3db9d7",
+                "response_sha256": "6f3bc80ba53abed13a38cb76cc0a7287e0b2a8197c73f3cb18d26416d787d052",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "48da855c6638d04b7e572140d866cc0ba3b8816eae74fc77aadeef9c5bdf4957",
+              "rule": "chat.completions",
+              "target": "python_programs/powerset.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 684,
+                  "completion_tokens": 94
+                },
+                "input_sha256": "42913538407e24f9926a9b7c7c74576b5d441de1c32fd05fe4ddc5684d8e559a",
+                "response_sha256": "8d47ac3b1cb82b3498fd2b1fef72dd512700ecf43b1efcf3c45622c1bcc0f5d9",
+                "conversion": "converted"
+              }
+            },
+            {
+              "sha256": "48da855c6638d04b7e572140d866cc0ba3b8816eae74fc77aadeef9c5bdf4957",
+              "rule": "chat.completions",
+              "target": "python_programs/powerset.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": true,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 4,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 684,
+                  "completion_tokens": 94
+                },
+                "input_sha256": "42913538407e24f9926a9b7c7c74576b5d441de1c32fd05fe4ddc5684d8e559a",
+                "response_sha256": "8d47ac3b1cb82b3498fd2b1fef72dd512700ecf43b1efcf3c45622c1bcc0f5d9",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 4,
+          "retrievals": [
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ],
+            [
+              "python_programs/powerset.py:powerset"
+            ]
+          ]
+        },
+        "quicksort": {
+          "spec_sha256": "73ea728c4a79402ac53ac0ddd609f2db5a977e88722a0bf87e71f075fd3857fc",
+          "baseline": {
+            "passed": [
+              "tests/test_quicksort.py::test_quicksort[input_data0-expected0]",
+              "tests/test_quicksort.py::test_quicksort[input_data10-expected10]",
+              "tests/test_quicksort.py::test_quicksort[input_data11-expected11]",
+              "tests/test_quicksort.py::test_quicksort[input_data12-expected12]",
+              "tests/test_quicksort.py::test_quicksort[input_data2-expected2]",
+              "tests/test_quicksort.py::test_quicksort[input_data3-expected3]",
+              "tests/test_quicksort.py::test_quicksort[input_data4-expected4]",
+              "tests/test_quicksort.py::test_quicksort[input_data5-expected5]",
+              "tests/test_quicksort.py::test_quicksort[input_data6-expected6]",
+              "tests/test_quicksort.py::test_quicksort[input_data7-expected7]",
+              "tests/test_quicksort.py::test_quicksort[input_data8-expected8]",
+              "tests/test_quicksort.py::test_quicksort[input_data9-expected9]"
+            ],
+            "failed": [
+              "tests/test_quicksort.py::test_quicksort[input_data1-expected1]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 386,
+                  "completion_tokens": 119
+                },
+                "input_sha256": "37c7406558d3bbbb2797379ab5312cdd6906d159e907e1ed514a74472552e1fc",
+                "response_sha256": "275672360b02ac1bbbccfb7bb5c12c2ace17468fcc2c8254a89e65d4d5434883",
+                "conversion": "unchanged"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 416,
+                  "completion_tokens": 114
+                },
+                "input_sha256": "fc3c593c255740d136510c2fa7700237b8b1dd7a5eed061070e66a8210edf202",
+                "response_sha256": "63401898463d16e1e9e5d245e461bef37d74004dbeb3fa43d6877e7725f1e1ee",
+                "conversion": "unchanged"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 416,
+                  "completion_tokens": 114
+                },
+                "input_sha256": "fc3c593c255740d136510c2fa7700237b8b1dd7a5eed061070e66a8210edf202",
+                "response_sha256": "63401898463d16e1e9e5d245e461bef37d74004dbeb3fa43d6877e7725f1e1ee",
+                "conversion": "unchanged"
+              }
+            }
+          ],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/quicksort.py:quicksort"
+            ],
+            [
+              "python_programs/quicksort.py:quicksort"
+            ],
+            [
+              "python_programs/quicksort.py:quicksort"
+            ]
+          ]
+        },
+        "rpn_eval": {
+          "spec_sha256": "1b437a543276f587cb8402527af767cba9b9d378e1d013e27e89a22e0187fdd5",
+          "baseline": {
+            "passed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data1-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data3-14.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data4-23.0]"
+            ],
+            "failed": [
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data0-4.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data2-8.0]",
+              "tests/test_rpn_eval.py::test_rpn_eval[input_data5-14.0]"
+            ],
+            "skipped": []
+          },
+          "status": "failed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 603,
+                  "completion_tokens": 254
+                },
+                "input_sha256": "f708454f745eb370669691f2766b205ccf17cca8a2b575813a515b26f630001f",
+                "response_sha256": "b453693611875201f6769f13421abd26f9e5223af9a467e234fb1148d65eb49e",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 633,
+                  "completion_tokens": 220
+                },
+                "input_sha256": "715bc1b5e2b7ed9a6b8bcb7cb1185ca4718969f8a5e9d38b018f73ce20431b98",
+                "response_sha256": "4502baba025186a656d845a2d1872ccf2f8e5b188c6cfcdff9b500f99a9cd2bf",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 633,
+                  "completion_tokens": 220
+                },
+                "input_sha256": "715bc1b5e2b7ed9a6b8bcb7cb1185ca4718969f8a5e9d38b018f73ce20431b98",
+                "response_sha256": "4502baba025186a656d845a2d1872ccf2f8e5b188c6cfcdff9b500f99a9cd2bf",
+                "conversion": "invalid"
+              }
+            }
+          ],
+          "pytest": 1,
+          "retrievals": [
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ],
+            [
+              "python_programs/rpn_eval.py:rpn_eval",
+              "python_programs/rpn_eval.py:rpn_eval.op"
+            ]
+          ]
+        },
+        "shunting_yard": {
+          "spec_sha256": "6cbafb953d4861bf014f585c78eb34c1dfc250d749f15d0ac8e32b38d3ee83dc",
+          "baseline": {
+            "passed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data0-expected0]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data1-expected1]"
+            ],
+            "failed": [
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data2-expected2]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data3-expected3]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data4-expected4]",
+              "tests/test_shunting_yard.py::test_shunting_yard[input_data5-expected5]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "cd0297883b02c88a3f0c5497c1b982c30db1069814534bd35a356bb7ca3eb982",
+              "rule": "chat.completions",
+              "target": "",
+              "applied": false,
+              "compiled": false,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": false,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "not_applicable",
+                "usage": {
+                  "prompt_tokens": 603,
+                  "completion_tokens": 184
+                },
+                "input_sha256": "7e9273b6b6654c6147c989bb48779986d7db098997171e09d37d5a9800fc8fc8",
+                "response_sha256": "a6d84865ea9bcdd9ab037e42fabd7d935a79f79e549f18897dfebba59cd191e5",
+                "conversion": "invalid"
+              }
+            },
+            {
+              "sha256": "1954721d25fca411dba3cdf7ffbf5338a62617d152deb71aeab4122b0d1bb14a",
+              "rule": "chat.completions",
+              "target": "python_programs/shunting_yard.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 633,
+                  "completion_tokens": 215
+                },
+                "input_sha256": "80f33b168b2912b8c6fa7c0ced03051d16c5db32d465bb8b4da2edcba84f1f74",
+                "response_sha256": "539474172b82c156775c5a64be8d02a383a2689987a211cf45ee51a20d5f430d",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ],
+            [
+              "python_programs/shunting_yard.py:shunting_yard"
+            ]
+          ]
+        },
+        "wrap": {
+          "spec_sha256": "ba368b0a2aeadcba7f79fff20626c1edd018885942539e212448f9012fbff29d",
+          "baseline": {
+            "passed": [],
+            "failed": [
+              "tests/test_wrap.py::test_wrap[input_data0-expected0]",
+              "tests/test_wrap.py::test_wrap[input_data1-expected1]",
+              "tests/test_wrap.py::test_wrap[input_data2-expected2]",
+              "tests/test_wrap.py::test_wrap[input_data3-expected3]",
+              "tests/test_wrap.py::test_wrap[input_data4-expected4]"
+            ],
+            "skipped": []
+          },
+          "status": "passed",
+          "attempts": [
+            {
+              "sha256": "d204b687f8c1a44c21a680137c95b89334fd5fae53aefed36023a561cc91e94a",
+              "rule": "chat.completions",
+              "target": "python_programs/wrap.py",
+              "applied": true,
+              "compiled": true,
+              "rolled_back": false,
+              "regressions": 0,
+              "passed": true,
+              "timeout": false,
+              "failed": 0,
+              "model": {
+                "review": "approve",
+                "usage": {
+                  "prompt_tokens": 503,
+                  "completion_tokens": 131
+                },
+                "input_sha256": "a8b1f0f6df5c1ab240358897d15d2acd135037d8700ba4678bc7d2916bd2ff3d",
+                "response_sha256": "191266b6b77a1e6180cd3180b5fad813c2248a6cc97bb0141dbae04e3360c6de",
+                "conversion": "converted"
+              }
+            }
+          ],
+          "pytest": 2,
+          "retrievals": [
+            [
+              "python_programs/wrap.py:wrap"
+            ]
+          ]
+        }
+      },
+      "metrics": {
+        "total": 22,
+        "passed": [
+          "bucketsort",
+          "find_first_in_sorted",
+          "flatten",
+          "kheapsort",
+          "kth",
+          "lcs_length",
+          "next_palindrome",
+          "next_permutation",
+          "shunting_yard",
+          "wrap"
+        ],
+        "clean": [],
+        "first": 9,
+        "proposed": 47,
+        "compiled": 30,
+        "rolled_back": 20,
+        "timeouts": 0,
+        "pytest": 52,
+        "regressions": 1
+      }
+    }
+  }
+}

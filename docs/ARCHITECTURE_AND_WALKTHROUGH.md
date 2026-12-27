@@ -2,11 +2,11 @@
 
 两个包裹连包装恰好重 2,000 克。铁路报价 640 分，航空报价 960 分。程序选了航空。为什么只改一个等号，系统还要读两个模块、跑两次测试？
 
-从 [001 的问题描述](../backend/benchmark/repos/001_freight_fit/case.json) 出发，用默认的 **v2、本地规则引擎、RepoPilot-Full** 走一次完整流程。再用 021 的两版记录追踪一次错误修改怎样被发现和撤销。
+从 [001 的问题描述](../backend/benchmark/repos/001_freight_fit/case.json) 出发，指定 **v2、本地规则引擎、RepoPilot-Full** 走一次完整流程。用 021 追踪回滚，再看 034 和 054 的候选组合。当前默认是 v3，入门例子显式选择 v2，方便先看一次就能成功的流程。
 
 1. 打开 [001 的 v2 回放](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=001&version=v2)，点「回放修复」。先看「问题描述」，再找代码树中 `Offer` 下面的 `accepts`、补丁里的一处比较符变化和验证终端里的测试结果。
 2. 在本机用下一节的命令复现。第一次在原始代码副本上测得的结果叫**基线**。第二次在打过补丁的副本上运行相同测试。比较两次通过的测试名称，才能知道改动是否破坏了旧行为。
-3. 先读 [run_repair](../backend/graph/runner.py) 如何安排步骤，再看 [apply_and_verify](../backend/graph/nodes.py) 怎样决定一次修改能否保留。第 4 节有 021 逐轮复盘，第 8 节可以查到 40 个自建工程的汇总。
+3. 先读 [run_repair](../backend/graph/runner.py) 如何安排步骤，再看 [apply_and_verify](../backend/graph/nodes.py) 怎样决定一次修改能否保留。第 4 节有 021 逐轮复盘，第 8 节可以查到 70 个自建工程的分组结果。
 
 > 公开页面播放仓库中已保存的运行记录。点击批准只会推进回放进度。要亲自创建临时目录、修改代码、启动 pytest，请连接本机服务或直接调用 Python。修复成功会交付一份可审查的补丁，原项目保持原样。
 
@@ -26,11 +26,11 @@
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend --list
-.\.venv\Scripts\python.exe -m backend --case 001
+.\.venv\Scripts\python.exe -m backend --case 001 --version v2
 .\.venv\Scripts\python.exe -m backend --case 021 --version v1 --runner langgraph --review --patch review-021.patch
 ```
 
-第二条用默认 v2，自动验证候选。加 `--verbose` 可以查看 pytest 日志，其中可能含源码。第三条固定 v1 和 LangGraph，每一轮都要求批准。输入 `y` 继续，直接回车拒绝。只有状态为 `passed` 且有补丁时才导出文件。导出目录必须已存在，文件名须以 `.patch` 或 `.diff` 结尾，不能覆盖已有文件，也不能写入被修项目或题库。再次演示时请换新文件名或省略 `--patch`。
+第二条指定 v2，自动验证候选。加 `--verbose` 可以查看 pytest 日志，其中可能含源码。第三条固定 v1 和 LangGraph，每一轮都要求批准。输入 `y` 继续，直接回车拒绝。只有状态为 `passed` 且有补丁时才导出文件。导出目录必须已存在，文件名须以 `.patch` 或 `.diff` 结尾，不能覆盖已有文件，也不能写入被修项目或题库。再次演示时请换新文件名或省略 `--patch`。
 
 `--version` 选择算法版本，`--strategy` 选择如何检索和是否重试，`--runner` 选择由谁调度节点。试着在第二条命令后加 `--strategy SingleShot-AST`。001 在这个单轮策略下会返回 `failed`，退出码为 1。对比完整组首轮通过的记录，可以看到基线线索在首次提议补丁前就能影响结果。各策略的输入与预算见第 8 节。
 
@@ -139,7 +139,7 @@ AST 是抽象语法树。Python 的 `ast.parse` 可以把 `weight < self.limit_g
 
 **BM25 为什么有用？** 出现在少数函数里的 `freight` 通常比到处都有的 `return` 更能定位问题。BM25 给稀有词更高的权重，重复命中带来的增益逐渐变小，同时考虑函数长短。两版对精确匹配的符号名都加 8 分。相邻节点只传播一次原始得分，取单条边的最大奖励，避免循环调用反复放大分数。
 
-| 观察点 | v1 | 默认 v2 |
+| 观察点 | v1 | v2 |
 | --- | --- | --- |
 | 哪些符号参与定位排序 | 全索引排序后再剔除测试文件和类定义，测试会间接影响词频和邻居分数 | 先过滤测试文件和类定义，再计算词频与平均长度。只有两端都参与排序的调用边才能传分 |
 | 完整组的首次查询 | 问题描述 | 问题描述加基线线索。按栈帧逆序，命中函数行号范围的加分为 `18 / (深度 + 1)`，最后一帧深度为 0 |
@@ -191,6 +191,18 @@ v2 依次选出 `cheapest`、`book_freight`、`Offer.accepts`，输出 `211 302`
 **远程引擎**需要显式启用。在 [.env.example](../.env.example) 查看服务端配置项。[config.py](../backend/config.py) 校验端点，[remote.py](../backend/engine/remote.py) 把问题、选中代码与上一轮反馈（含差异，反馈字段最多 4,000 字符）发到所配端点的 `/chat/completions`，取回统一差异文本。命令行默认 `--engine local`，即使配置了密钥也要用 `--engine remote` 才会发送。Python 和 HTTP 请求还支持 `engine="auto"`，此时按密钥是否存在选择。远程请求失败会给出错误。
 
 远程调用前先确认你有权将这些代码发给该端点。人工审批发生在补丁生成之后，只控制是否继续应用补丁。服务端配置的密钥不需要填写到浏览器里。兼容性测试使用 [MockTransport 构造响应](../tests/test_models.py)，具体厂商是否支持当前请求字段仍需按实际端点验证。
+
+### v3 怎样从行覆盖走到多处修改
+
+跟着 [034 的第二轮](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v3)读。管理员刚换了上传限额，旧请求这时才结束。如果它照常写入，新的限额会变旧。如果它清理的是后继任务，另一个请求还可能重复拉取。
+
+1. [基线工作进程](../backend/sandbox/_worker.py)在完整策略中记录每条生产代码行被哪些测试执行过。相同用例里即使循环多次，也只计一次。传回求解器的是失败与通过用例各自的命中数。
+2. [evidence.py](../backend/engine/v3/evidence.py) 的 `prioritize` 结合词项排名、栈帧、意图和函数内最可疑行。若 F 项失败，某行被 f 项失败、p 项通过覆盖，`ochiai` 给它的分数为 `f / sqrt(F * (f + p))`，无有效命中时给零。覆盖带来关联证据，无法判断限额比较符应不应该包含等号。
+3. [model.py](../backend/engine/v3/model.py) 中，一个 `Unit` 包装检索到的源码和语法树。一份 `Plan` 可包含多个位置的编辑。[lifetime.py](../backend/engine/v3/lifetime.py) 等模块利用方法之间的关系摘要，寻找先登记任务、后写入结果、最后清理的结构。关联依据来自当前项目，参考函数只在跑完后计算命中率。
+4. [search.py](../backend/engine/v3/search.py) 的 `candidates` 对每个片段最多取 256 个计划。生成提案时最多检查前 64 个，跳过重复、冲突和编译不过的差异。界面显示最多三个可选计划，只有获选计划进入实际审批和验证。分数用于排序，并非成功概率。
+5. 在[原始事件](../frontend/public/data/v3/runs-v3/034.json)中查找 `PLAN_PATCH`。首轮 28 分的候选把大小判断从 `<=` 改为 `<`，破坏一项测试并回滚。第二轮的 `task-ownership` 得 48 分，包含三处修改。它局部导入异步库，并在回填与清理前分别确认登记的是当前任务。两轮的选中行都是 3 个失败和 3 个通过用例覆盖，关系证据使它们可以区分。
+
+**还有一种组合发生在两个轮次之间。** 查看 [054](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=054&version=v3)。一次深拷贝让失败数从 4 变成 1 且未新增回归。代码仍回滚，只在历史里记住有进展的差异。下一轮可以在原始片段上重新合成这个差异，再尝试与另一处不重叠的编辑一起提交。组合提案仍计一轮。该例后两轮都破坏了已有测试，因此最终没有成功补丁。
 
 ### 怎样读一段 Unified Diff
 
@@ -370,52 +382,70 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 
 **为什么面试现场双击一个 HTML 就能回放？** 在 `frontend` 执行 `npm run build:offline` 时，[build_offline.mjs](../frontend/scripts/build_offline.mjs) 让 Vite 将界面代码合并成一个模块，把样式、图标、字体和第三方许可一起保存。它只读取已公开的题目、实测轨迹、工具清单和评测文件，写入不可执行的 JSON 标签。写入前先转义小于号，日志中的源代码不能提前关闭标签。
 
-单文件里的 [api.ts](../frontend/src/api.ts) 从页面读取这些标签，阻止连接本机服务。线上页面和单文件共用同一个回放状态机。切换题目时不需要网络，点击批准仅推进已保存的事件。运行 `npm run test:offline`，[检查脚本](../frontend/scripts/check_offline.mjs) 会将浏览器设为离线，从磁盘打开页面，逐份比对 84 个数据文件，走完 021 的两轮审批，再检查下载的补丁与原始评测结果。
+单文件里的 [api.ts](../frontend/src/api.ts) 从页面读取这些标签，阻止连接本机服务。线上页面和单文件共用同一个回放状态机。切换题目时不需要网络，点击批准仅推进已保存的事件。运行 `npm run test:offline`，[检查脚本](../frontend/scripts/check_offline.mjs) 会将浏览器设为离线，从磁盘打开页面，逐份比对全部内嵌数据文件，走完 021 的两轮审批，再检查下载的补丁与原始评测结果。
 
 ### 对照 021 的两个版本
 
-1. 直接进入工作台时，默认题号为 021，算法版本为 v2。在流程栏「LangGraph」旁边找到版本下拉框，切换到 v1。任务运行、暂停或等待审批时要先结束当前任务。打开历史记录时，版本随记录固定。
-2. 离线模式读取 [v2 的 runs/021.json](../frontend/public/data/runs/021.json) 或 [v1 的 runs-v1/021.json](../frontend/public/data/runs-v1/021.json)。地址中的 `#/repair?case=021&version=v1` 可以直接定位初版。实时模式把版本写入下一次 `POST /api/runs` 的请求体。
-3. 打开[评测看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval)，切换评测版本和「全部」「开发题」「新增题」题组。在「开发题」选 021，点「回放 v1 完整流程」或「回放 v2 完整流程」，会切回对应版本的离线工作台。三种策略的逐轮数据都可查，工作台录制的是完整策略。
+1. 直接进入工作台时，默认题号为 034，算法版本为 v3。打开项目选择器，输入 021。在流程栏「LangGraph」旁边找到版本下拉框，切换到 v1。任务运行、暂停或等待审批时要先结束当前任务。打开历史记录时，版本随记录固定。
+2. 离线模式读取 [v2 的记录](../frontend/public/data/v3/runs-v2/021.json) 或 [v1 的记录](../frontend/public/data/v3/runs-v1/021.json)。地址中的 `#/repair?case=021&version=v1` 可以直接定位初版。实时模式把版本写入下一次 `POST /api/runs` 的请求体。
+3. 打开[评测看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval)，默认先看冻结后的 30 题。切换到「首批题」并选 021，点「回放 v1 完整流程」或「回放 v2 完整流程」，会切回对应版本的离线工作台。三种策略的逐轮数据都可查，工作台录制的是完整策略。
 
 | 想追踪的交互 | 建议阅读的源码 |
 | --- | --- |
 | 选题、连接本机、查看历史 | [Dialogs.tsx](../frontend/src/Dialogs.tsx) 管理弹窗，[api.ts](../frontend/src/api.ts) 封装请求与补丁下载。 |
-| 回放与实时数据怎样互换 | [types.ts](../frontend/src/types.ts) 声明事件类型，[useRun.ts](../frontend/src/useRun.ts) 用定时器重放 [001.json](../frontend/public/data/runs/001.json)，或通过 `EventSource` 追加本机事件。倍速只改变展示节奏。 |
+| 回放与实时数据怎样互换 | [types.ts](../frontend/src/types.ts) 声明事件类型，[useRun.ts](../frontend/src/useRun.ts) 用定时器重放 [001.json](../frontend/public/data/v3/runs-v3/001.json)，或通过 `EventSource` 追加本机事件。倍速只改变展示节奏。 |
 | 同时切换节点、代码树、补丁和终端 | [Repair.tsx](../frontend/src/Repair.tsx) 选择轮次，[Explorer.tsx](../frontend/src/Explorer.tsx) 展示文件与符号，[Terminal.tsx](../frontend/src/Terminal.tsx) 显示基线与所选轮次的 pytest 输出，「反思」汇总各轮反馈。 |
 | 红绿两列怎样逐行对齐 | [diff.ts](../frontend/src/diff.ts) 解析文件头、差异块和行号，[DiffView.tsx](../frontend/src/DiffView.tsx) 呈现并排或统一视图。真正的补丁校验在 Python 端。 |
 | 从函数跳到调用方 | [GraphView.tsx](../frontend/src/GraphView.tsx) 读取 `files`、`symbols`、`calls` 和 `imports`，可查找符号、切换节点、查看签名及所属文件。 |
-| 比较策略及失败轮次 | [evaluation.ts](../frontend/src/evaluation.ts) 定义指标类型，[EvalView.tsx](../frontend/src/EvalView.tsx) 用 Recharts 展示结果。点某题可核对失败测试和候选补丁。 |
+| 比较策略及失败轮次 | [evaluation.ts](../frontend/src/evaluation.ts) 定义指标类型，[EvalView.tsx](../frontend/src/EvalView.tsx) 用 Recharts 展示结果。[Study.tsx](../frontend/src/Study.tsx) 按题组展示配对结果、消融、逐题诊断与补充验收。 |
 | 检查工具协议与拒绝记录 | [ToolsView.tsx](../frontend/src/ToolsView.tsx) 展示 [实测调用样例](../frontend/public/data/tools.json)。本机模式可以调用只读工具，读取 `/api/tools` 的工具清单和审计记录。 |
 
 调整配色和通用样式先看 [global.css](../frontend/src/global.css)，调整工作台分栏和手机布局看 [repair.css](../frontend/src/repair.css)。
 
 ## 8. 读懂项目测试和修复评测
 
-项目功能测试放在 [tests](../tests)。[题库](../backend/benchmark/repos) 包含 40 个刻意保留缺陷的 Python 微型工程，边界、状态、异步、解析、回归各 8 个。题库基线本来就应有失败。下面的第一条命令检查项目功能，后面三条分别核对主实验、消融实验和补充验收。它们保留已提交的报告和回放文件。
+项目功能测试放在 [tests](../tests)。[开发题库](../backend/benchmark/repos) 包含 40 个刻意保留缺陷的 Python 微型工程，[冻结后题库](../backend/benchmark/blind_repos) 包含 30 个。合计边界、状态、异步、解析、回归各 14 个。题库基线本来就应有失败。下面的第一条命令检查项目功能，其余命令分别核对主实验、组件消融、补充验收、输入变体和公开报告。它们保留已提交的报告和回放文件。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m backend.benchmark.run_swe_eval --check
-.\.venv\Scripts\python.exe -m backend.benchmark.controls --check
-.\.venv\Scripts\python.exe -m backend.benchmark.verify_patches --check
+.\.venv\Scripts\python.exe -m backend.benchmark.v3_controls --check
+.\.venv\Scripts\python.exe -m backend.benchmark.v3_acceptance --check
+.\.venv\Scripts\python.exe -m backend.benchmark.robustness --check
+.\.venv\Scripts\python.exe -m backend.benchmark.v3_report --check
 ```
 
 ### 主实验核对什么
 
-[catalog.py](../backend/benchmark/catalog.py) 按题号加载 `case.json`，清单只含题号、类别、标题和问题描述。具体行为由各题的 pytest 测试约束。[run_swe_eval.py](../backend/benchmark/run_swe_eval.py) 默认跑两个版本，每版 40 题、3 种策略，共 240 次独立修复任务。一次任务包含基线和零次或多次补丁验证。各组固定本地引擎与 LangGraph，每次测试限时 30 秒，检查题库指纹和各组基线是否一致。
+[catalog.py](../backend/benchmark/catalog.py) 按题号加载 `case.json`，清单只含题号、类别、标题和问题描述。具体行为由各题的 pytest 测试约束。[run_swe_eval.py](../backend/benchmark/run_swe_eval.py) 默认通过 [generalization.py](../backend/benchmark/generalization.py) 跑三个版本，每版 70 题、3 种策略，共 630 次独立修复任务。一次任务包含基线和零次或多次补丁验证。各组固定本地引擎与 LangGraph，每次测试限时 30 秒，检查题库指纹和各组基线是否一致。基线异常将中止评测。错误候选导致的超时计入失败与回滚，[记录器](../backend/benchmark/recording.py) 会核对退出码、耗时和回滚状态。
 
-每一次 `LOCALIZE` 事件中的 `targets` 按检索顺序保存片段标识。待求解结束，[localization.py](../backend/benchmark/localization.py) 才读取[独立位置标注](../backend/benchmark/locations/)并比较排名。每题指定一个参考函数，标注不进入模型、索引或测试副本。打开 [005](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=005&version=v2)，注意首轮没有召回 `occupancy_events`，第二轮才选中。对照 [026](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=026&version=v2)，那里三次检索都包含参考函数，但候选没有表达需要的排序规则。
+每一次 `LOCALIZE` 事件中的 `targets` 按检索顺序保存片段标识。待求解结束，[localization.py](../backend/benchmark/localization.py) 才读取[开发题位置标注](../backend/benchmark/locations/)及[新题位置标注](../backend/benchmark/blind_locations/)并比较排名。每题指定一个参考函数，标注不进入模型、索引或测试副本。打开 [005](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=005&version=v2)，注意首轮没有召回 `occupancy_events`，第二轮才选中。对照 [026](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=026&version=v2)，那里三次检索都包含参考函数，但候选没有表达需要的排序规则。
 
 | 策略 | 如何选代码 | 预算 |
 | --- | --- | --- |
 | `Baseline-SingleFile` | 用问题中的词与文件名、源码匹配，选一个生产文件的前 12,000 字符 | 最多一次 |
 | `SingleShot-AST` | 以问题描述检索函数，不引入基线失败线索 | 最多一次 |
-| `RepoPilot-Full` | 检索函数，使用验证反馈重试。v2 从基线开始引入失败线索 | 最多三次 |
+| `RepoPilot-Full` | 检索函数，使用验证反馈重试。v2 从基线开始引入失败线索，v3 还使用生产行覆盖 | 最多三次 |
 
-核对命令比较关键修复决策和指标，忽略时钟和平台相关的报错格式。要另存一份 v2 实验，可执行 `.\.venv\Scripts\python.exe -m backend.benchmark.run_swe_eval --version v2 --output .local/walkthrough`。省略 `--check` 和 `--output` 时，单版本写入 `.local/v1` 或 `.local/v2`，双版本会更新仓库内的主实验结果、报告和前端数据。
+核对命令比较关键修复决策和指标，忽略时钟和平台相关的报错格式。要另存 v3 实验，运行 `python -m backend.benchmark.run_swe_eval --version v3 --output .local/walkthrough`。不加参数会更新三版主实验结果及 210 份回放。单独运行 v3 时默认输出到 `.local/latest`。历史的 40 题用 `--version both --check` 重跑 v1 与 v2。
 
-### 用五个对照条件拆开看变化
+### v3 在冻结后怎样验证
+
+[freeze.py](../backend/benchmark/freeze.py) 按文件内容校验求解器与题库。[register_blind.py](../backend/benchmark/register_blind.py) 在推理前逐题复现故障和验收前置条件。新增项目不进入开发目录，额外测试与参考位置也放在项目外。[v3_controls.py](../backend/benchmark/v3_controls.py) 保留预算、基线和验证路径，执行 5 组共 350 次组件实验。切断调用图边只影响开发题 031。去掉静态关系摘要会失去 9 题，包含新盲测的 043 和 056。移除行覆盖保住了通过项，降低了曾回归的题数。
+
+[robustness.py](../backend/benchmark/robustness.py) 在开发集运行 240 次输入变体，用于检查对命名与题面线索的依赖。[v3_acceptance.py](../backend/benchmark/v3_acceptance.py) 对成功补丁去重，检查原测试及补充验收。[v3_report.py](../backend/benchmark/v3_report.py) 汇总[主实验记录](../backend/benchmark/experiments/v3.json)和独立实验，生成[评测报告](V3_REPORT.md)、[45 题逐题复盘](V3_CASEBOOK.md)与[看板诊断数据](../frontend/public/data/v3/diagnostics.json)。
+
+### 如何追查候选缺失与排序损失
+
+[candidate_audit.py](../backend/benchmark/candidate_audit.py) 在运行中只记录传给 v2 合成器的上下文或 v3 生成的候选，图结束后再做补丁去重。先验证提案顺序和基线与归档一致，再将每份补丁单独放入一个全新副本。v3 复核每轮前 64 个基础计划中可渲染的修改，还包括实际尝试的跨轮组合。补充验收只在原测试通过后运行。用 Python 3.11 执行 `python -m backend.benchmark.candidate_audit --check` 检查 v2 的旧 15 题，另加 `--blind` 检查 v3 的新 30 题。[前端复核面板](../frontend/src/ExtraStudy.tsx)可展开每份补丁与原始排名。
+
+### 模型输出怎样进入同一套验证
+
+远程路径仍接收 Unified Diff。[完整函数适配器](../scripts/function_adapter.py)要求恰好一个同签名的检索函数。[结构化适配器](../scripts/structured_bridge.py)只接收片段编号和多行函数体，恢复原来的签名、装饰器与缩进，按原行号生成补丁。两者都不会读取题库或执行回答。改变格式不构成安全隔离，运行前仍需审阅补丁和确认项目可信。
+
+[model_report.py](../backend/benchmark/model_report.py) 从归档还原检索输入、转换输出、审批摘要和验证账目。`python -m backend.benchmark.model_report --check` 不需要权重，也不会发起推理。[本机实验记录](LOCAL_MODEL_RESULTS.md)区分未应用、运行后回滚和通过三种状态。[跨来源复核](TRANSFER_RESULTS.md)另用 CPython 3.12 与固定上游项目，不并入自建题。[extra_report.py](../backend/benchmark/extra_report.py)只读取记录并检查一致性。
+
+### 回看旧版 v2 的五个对照条件
 
 [controls.py](../backend/benchmark/controls.py) 通过 Python 驱动在节点边界更改一个条件，保留三次尝试预算、基线、补丁检查和回滚流程。`reference` 重跑完整 v2，逐题核对其候选、测试标识与回滚结果是否匹配 LangGraph 的记录。每个条件都运行 40 题，下面的数据来自 [controls.json](../backend/benchmark/controls.json)。
 
@@ -432,11 +462,13 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 
 ### 读分数时先看分母
 
-**这组实验只覆盖自建工程。** [评测报告](SWE_BENCH_REPORT.md) 中，完整组的三轮内通过数从 v1 的 11/40 变成 v2 的 26/40。001–025 参与过规则调优，v2 在这些开发题上通过 25/25。固定算法后独立编写的 026–040 中，只通过了 033，即 1/15。两组差距很大。这里未使用官方 SWE-bench 数据，不能用这些数字估计真实开源项目或远程模型的修复率。
+**这组实验只覆盖自建工程。** [当前报告](V3_REPORT.md)把 001–040 归入开发集，完整 v3 在这部分通过 40/40。冻结后另写的 041–070，v3 通过 3/30，v2 通过 1/30。v3 曾在 25 题改到参考函数，22 题仍未通过。不能只展示混合汇总。
+
+[历史报告](SWE_BENCH_REPORT.md) 中，完整组的三轮内通过数从 v1 的 11/40 变成 v2 的 26/40。001–025 参与过规则调优，v2 在这些开发题上通过 25/25。固定算法后独立编写的 026–040 中，只通过了 033，即 1/15。两组差距很大。这里未使用官方 SWE-bench 数据，不能用这些数字估计真实开源项目或远程模型的修复率。
 
 - [metrics.py](../backend/benchmark/metrics.py) 按题统计 Pass@1 和 Pass@3，即首轮和最多三轮内通过整套测试的比例。回归率也按题统计，任何一轮破坏了基线通过项都算，即使后来成功回滚。语法合法率的分母则为生成的补丁数。
 - 上下文节省先逐题算 `1 - context_tokens / full_tokens`，再求平均。001 的 v2 是 `1 - 211 / 302 ≈ 30.13%`。分子只取最后一次定位选中的片段与紧凑摘要，分母用全部已索引生产代码。两者都按最长 8 个字符的英文字母、数字、下划线组合及单个中文字符、标点来估算。测试、问题描述、失败反馈和前几轮开销不计入，无法换算为模型账单。小项目的摘要可能使节省率为负。
-- [results.json](../backend/benchmark/results.json) 保留逐题证据，[report.py](../backend/benchmark/report.py) 生成表格，[case_notes.md](../backend/benchmark/case_notes.md) 记录案例分析。[test_evidence.py](../tests/test_evidence.py) 可交叉核对报告与两版回放。[export_tools.py](../backend/benchmark/export_tools.py) 单独录制 MCP 调用示例。
+- [results.json](../backend/benchmark/results.json) 保留旧版逐题证据，[report.py](../backend/benchmark/report.py) 生成表格，[case_notes.md](../backend/benchmark/case_notes.md) 记录案例分析。[test_evidence.py](../tests/test_evidence.py) 可交叉核对报告与两版回放。[export_tools.py](../backend/benchmark/export_tools.py) 单独录制 MCP 调用示例。
 
 ### 最后动手查三个问题
 

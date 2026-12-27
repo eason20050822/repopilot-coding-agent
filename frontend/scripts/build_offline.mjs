@@ -25,12 +25,12 @@ assert(!/url\(\s*['"]?(?:[./]|https?:)/.test(css),'External stylesheet dependenc
 
 // Package only known public files. Escaping "<" prevents a logged source
 // snippet or ticket from closing the inert JSON script tag.
-const getData = async name => JSON.parse(await readFile('public/data/' + name + '.json','utf8'))
+const getData = async name => JSON.parse(await readFile('public/data/' + (name === 'tools' ? '' : 'v3/') + name + '.json','utf8'))
 const cases = await getData('cases')
-const names = ['cases','results','localization','tools']
+const names = ['cases','results','localization','diagnostics','tools']
 for (const { id } of cases) {
   assert(/^\d{3}$/.test(id))
-  names.push('runs/' + id, 'runs-v1/' + id)
+  for (const version of ['v1','v2','v3']) names.push('runs-' + version + '/' + id)
 }
 const inert = (id,value) =>
   '<script type="application/json" id="rp-data-' + id + '">' +

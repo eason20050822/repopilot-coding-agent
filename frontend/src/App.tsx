@@ -3,7 +3,7 @@ import { Activity, BarChart3, Cable, ChevronDown, GitBranch, MonitorPlay, Networ
 import { loadData, remoteRepo } from './api'
 import { Dialog, History, Picker, SettingsPanel } from './Dialogs'
 import type { Connection } from './Dialogs'
-import type { CaseInfo, RunRow } from './types'
+import { parseVersion, type CaseInfo, type RunRow, type Version } from './types'
 import Repair from './Repair'
 import { useRun } from './useRun'
 
@@ -32,8 +32,8 @@ function App() {
   const [custom, setCustom] = useState<{path:string;issue:string}>()
   const [inspectId, setInspectId] = useState('')
   const [record, setRecord] = useState<RunRow>()
-  const [version, setVersion] = useState<'v1'|'v2'>(() =>
-    new URLSearchParams(location.hash.split('?')[1]).get('version') === 'v1' ? 'v1' : 'v2')
+  const [version, setVersion] = useState<Version>(() =>
+    parseVersion(new URLSearchParams(location.hash.split('?')[1]).get('version')))
   const run = useRun(caseId, version, connection.live)
   const current = cases.find(c => c.id === (record?.case_id ?? caseId))
   const graph = run.events.find(e => e.data.graph)?.data.graph
@@ -43,7 +43,7 @@ function App() {
   useEffect(() => {
     loadData<CaseInfo[]>('cases').then(list => {
       setCases(list)
-      setCaseId(list.find(c => c.id === (initialId || '021'))?.id || list[0].id)
+      setCaseId(list.find(c => c.id === initialId)?.id ?? list.find(c => c.id === '034')?.id ?? list[0].id)
     }).catch(() => setError('无法加载题库，请检查站点资源。'))
   }, [])
 
@@ -57,7 +57,7 @@ function App() {
       if (next) {
         setCaseId(next.id)
         setInspectId('')
-        setVersion(params.get('version') === 'v1' ? 'v1' : 'v2')
+        setVersion(parseVersion(params.get('version')))
       }
     }
     window.addEventListener('hashchange',change)
@@ -73,7 +73,7 @@ function App() {
     setError('')
     if (replayVersion) {
       setConnection({live:false, remote:false})
-      setVersion(replayVersion === 'v1' ? 'v1' : 'v2')
+      setVersion(parseVersion(replayVersion))
     }
     if (caseId === id) run.restore()
     else setCaseId(id)

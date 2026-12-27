@@ -23,7 +23,7 @@ const engines = { chromium, firefox, webkit }
 assert(Object.hasOwn(engines, values.browser), 'Choose chromium, firefox or webkit')
 assert(Number.isInteger(width) && width >= 320 && width <= 3840)
 assert(['0.5', '1', '2', '4'].includes(values.speed))
-const data = async name => JSON.parse(await readFile('public/data/' + name + '.json', 'utf8'))
+const data = async name => JSON.parse(await readFile('public/data/v3/' + name + '.json', 'utf8'))
 const cases = await data('cases')
 const server = values.offline ? null : await preview({ preview: { host: '127.0.0.1', port: 0, open: false } })
 const site = server ? 'http://127.0.0.1:' + server.httpServer.address().port + '/'
@@ -52,14 +52,14 @@ try {
   const fits = async () => assert(await page.evaluate(() =>
     document.documentElement.scrollWidth <= window.innerWidth + 1
   ), 'Horizontal overflow')
-  for (const version of ['v2','v1']) {
+  for (const version of ['v3','v2','v1']) {
     for (const {id} of cases) {
       current = version + '/' + id
-      const name = (version === 'v1' ? 'runs-v1/' : 'runs/') + id
+      const name = 'runs-' + version + '/' + id
       const {events} = await data(name)
       const result = events.at(-1).data.report
       const title = result.status === 'passed' ? '修复通过' : '未通过'
-      const response = server && page.waitForResponse(site + 'data/' + name + '.json')
+      const response = server && page.waitForResponse(site + 'data/v3/' + name + '.json')
       await page.goto(site + '#/repair?case=' + id + '&version=' + version)
       const replay = response ? await (await response).json()
         : JSON.parse(await page.locator('[id="rp-data-' + name + '"]').textContent())

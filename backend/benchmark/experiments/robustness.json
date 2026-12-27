@@ -1,0 +1,4938 @@
+{
+  "generated_at": "2026-12-27T13:26:35.842563+00:00",
+  "python": "3.11.9",
+  "experiment": {
+    "source_sha256": "a561320a743340b0632cf3f944f8f0a99b65f9cf170bcdf4f2a54d771fd33015",
+    "neutral": "Repair the observed fault while preserving the existing contract.",
+    "renamings": {
+      "001": {
+        "test_wrapping_can_bump_the_shipment_up_a_tier": "test_probe_000",
+        "test_small_parcel_stays_in_zone": "test_probe_001",
+        "test_overloaded": "test_probe_002",
+        "test_no_matching_route": "test_probe_003",
+        "test_negative_weight_is_rejected": "test_probe_004",
+        "test_largest_supported_load": "test_probe_005",
+        "test_full_box_uses_the_economy_rate": "test_probe_006",
+        "test_freight": "test_unit_007",
+        "tariffs": "part_008",
+        "freight": "part_009",
+        "cheapest": "routine_010",
+        "book_freight": "routine_011",
+        "Parcel": "Obj_012",
+        "Offer": "Obj_013"
+      },
+      "002": {
+        "test_zero_page_size": "test_probe_000",
+        "test_snapshot_fits_in_one_page": "test_probe_001",
+        "test_resume_from_saved_cursor": "test_probe_002",
+        "test_out_of_bounds_cursor": "test_probe_003",
+        "test_full_pages_do_not_generate_an_empty_job": "test_probe_004",
+        "test_count_preserves_integer_precision": "test_probe_005",
+        "test_backfill": "test_unit_006",
+        "test_already_complete": "test_probe_007",
+        "page_window": "part_008",
+        "backfill_plan": "routine_009",
+        "backfill": "part_010",
+        "Window": "Obj_011",
+        "PageJob": "Obj_012"
+      },
+      "003": {
+        "working_days": "routine_000",
+        "workdays": "part_001",
+        "test_range_validation": "test_probe_002",
+        "test_payroll": "test_unit_003",
+        "test_one_day_employee": "test_probe_004",
+        "test_month_boundary": "test_probe_005",
+        "test_holiday_on_last_day": "test_probe_006",
+        "test_exclude_holidays_and_weekends": "test_probe_007",
+        "test_disjoint": "test_probe_008",
+        "test_contracted_end_precedes_period_end": "test_probe_009",
+        "payroll": "part_010",
+        "payable_days": "routine_011",
+        "dates_in_period": "routine_012",
+        "Contract": "Obj_013"
+      },
+      "004": {
+        "time_bins": "part_000",
+        "test_readings_on_both_sides_of_trigger": "test_probe_001",
+        "test_largest_magnitude_out_of_order": "test_probe_002",
+        "test_large_precision": "test_probe_003",
+        "test_invalid_period": "test_probe_004",
+        "test_exact_negative_boundary": "test_probe_005",
+        "test_empty_recording": "test_probe_006",
+        "test_earlier_negative_bin": "test_probe_007",
+        "test_capture": "test_unit_008",
+        "summarize_capture": "routine_009",
+        "capture": "part_010",
+        "Reading": "Obj_011",
+        "Clock": "Obj_012"
+      },
+      "005": {
+        "test_simultaneous_handovers": "test_probe_000",
+        "test_rooms": "test_unit_001",
+        "test_room_count_falls_in_a_gap": "test_probe_002",
+        "test_reuse_between_adjacent_slots": "test_probe_003",
+        "test_overlap_survives_handover": "test_probe_004",
+        "test_invalid_booking": "test_probe_005",
+        "test_independent_sites": "test_probe_006",
+        "test_empty_plan": "test_probe_007",
+        "peak_occupancy": "routine_008",
+        "occupancy_events": "routine_009",
+        "occupancy": "part_010",
+        "minimum_rooms": "routine_011",
+        "meeting_plan": "part_012",
+        "Meeting": "Obj_013"
+      },
+      "006": {
+        "test_upgrade_keeps_usage_and_ignores_unknown_accounts": "test_probe_000",
+        "test_suspension_stops_the_next_submission": "test_probe_001",
+        "test_quota_feed": "test_unit_002",
+        "test_invalid_quota_does_not_change_state": "test_probe_003",
+        "test_incomplete_change_keeps_the_limit": "test_probe_004",
+        "sync_limits": "routine_005",
+        "quota_feed": "part_006",
+        "quota_account": "part_007",
+        "PlanChange": "Obj_008",
+        "Account": "Obj_009"
+      },
+      "007": {
+        "test_scanning_same_booking_twice_is_idempotent": "test_probe_000",
+        "test_rejected_group_can_rebook_without_partial_updates": "test_probe_001",
+        "test_party_size_reduces_inventory": "test_probe_002",
+        "test_manifest_matches_accepted_bookings": "test_probe_003",
+        "test_empty_party_is_rejected": "test_probe_004",
+        "test_boarding_desk": "test_unit_005",
+        "flight_manifest": "part_006",
+        "boarding_desk": "part_007",
+        "Manifest": "Obj_008",
+        "BoardingDesk": "Obj_009"
+      },
+      "008": {
+        "test_shift_queue": "test_unit_000",
+        "test_reset_advances_only_one_warehouse": "test_probe_001",
+        "test_preview_does_not_accept_negative_lengths": "test_probe_002",
+        "test_open_monitor_observes_reset": "test_probe_003",
+        "test_completion_updates_monitors_in_order": "test_probe_004",
+        "test_all_monitors_track_the_new_shift_even_after_empty_reset": "test_probe_005",
+        "shift_queue": "part_006",
+        "queue_monitor": "part_007",
+        "ShiftQueue": "Obj_008",
+        "QueueMonitor": "Obj_009"
+      },
+      "009": {
+        "test_sections_keep_insertion_order_and_trim_extra_spaces": "test_probe_000",
+        "test_removing_a_heading_from_draft_preserves_the_release": "test_probe_001",
+        "test_release_archive": "test_unit_002",
+        "test_prior_release_keeps_original_section_contents": "test_probe_003",
+        "test_empty_draft_is_not_published": "test_probe_004",
+        "test_duplicate_tags_cannot_overwrite_history": "test_probe_005",
+        "release_draft": "part_006",
+        "release_archive": "part_007",
+        "ReleaseArchive": "Obj_008",
+        "Draft": "Obj_009"
+      },
+      "010": {
+        "test_order_events": "test_unit_000",
+        "test_one_time_subscription_cannot_suppress_the_next_listener": "test_probe_001",
+        "test_listeners_read_committed_state_in_registration_order": "test_probe_002",
+        "test_late_subscriber_starts_at_next_purchase": "test_probe_003",
+        "test_invalid_orders_are_silent": "test_probe_004",
+        "test_duplicate_subscription_and_delivery_do_not_double_bill": "test_probe_005",
+        "order_events": "part_006",
+        "order_desk": "part_007",
+        "OrderEvents": "Obj_008",
+        "OrderDesk": "Obj_009"
+      },
+      "011": {
+        "test_zero_lifetime_always_fetches": "test_probe_000",
+        "test_refresh_on_deadline": "test_probe_001",
+        "test_negative_lifetime_rejected": "test_probe_002",
+        "test_late_fetch_uses_new_lifetime": "test_probe_003",
+        "test_free_delivery_reused_until_deadline": "test_probe_004",
+        "test_different_routes_have_independent_records": "test_probe_005",
+        "test_delivery_quotes": "test_unit_006",
+        "quote_cache": "part_007",
+        "delivery_quotes": "part_008",
+        "StoredQuote": "Obj_009",
+        "QuoteService": "Obj_010",
+        "QuoteCache": "Obj_011"
+      },
+      "012": {
+        "test_switch_locale_then_return": "test_probe_000",
+        "test_shop_and_department_have_separate_entries": "test_probe_001",
+        "test_regional_variants_are_distinct": "test_probe_002",
+        "test_localized_catalog": "test_unit_003",
+        "test_incomplete_request_is_rejected_before_loading": "test_probe_004",
+        "test_equivalent_locale_spellings_reuse_result": "test_probe_005",
+        "localized_catalog": "part_006",
+        "catalog_keys": "part_007",
+        "Selection": "Obj_008",
+        "Catalog": "Obj_009"
+      },
+      "013": {
+        "test_update_only_affects_changed_entry": "test_probe_000",
+        "test_unicode_equivalent_handles": "test_probe_001",
+        "test_rename_using_padded_handle": "test_probe_002",
+        "test_profile_book": "test_unit_003",
+        "test_invalid_update_leaves_existing_cache": "test_probe_004",
+        "test_cold_rename_does_not_require_a_cached_entry": "test_probe_005",
+        "profile_table": "part_006",
+        "profile_book": "part_007",
+        "canonical": "routine_008",
+        "ProfileTable": "Obj_009",
+        "ProfileBook": "Obj_010"
+      },
+      "014": {
+        "test_underflow_rejected": "test_probe_000",
+        "test_stock_control": "test_unit_001",
+        "test_same_sku_preserves_both_writes": "test_probe_002",
+        "test_failed_save_releases_sku_for_retry": "test_probe_003",
+        "test_empty_sku_rejected": "test_probe_004",
+        "test_another_sku_can_finish_while_first_is_saving": "test_probe_005",
+        "stock_control": "part_006",
+        "sku_locks": "part_007",
+        "LockPool": "Obj_008",
+        "Inventory": "Obj_009"
+      },
+      "015": {
+        "title_for": "routine_000",
+        "test_slow_offline_result_stays_with_its_link": "test_probe_001",
+        "test_link_previews": "test_unit_002",
+        "test_fast_second_link_keeps_its_title": "test_probe_003",
+        "test_empty_title_fallback": "test_probe_004",
+        "test_duplicate_links_count_as_separate_requests": "test_probe_005",
+        "test_blank_links_are_removed": "test_probe_006",
+        "preview_fetch": "part_007",
+        "load_titles": "routine_008",
+        "link_previews": "part_009",
+        "PreviewService": "Obj_010",
+        "Card": "Obj_011"
+      },
+      "016": {
+        "test_valid_shelves_are_sorted_and_zero_padded": "test_probe_000",
+        "test_receiving": "test_unit_001",
+        "test_nonpositive_counts_are_not_restocked": "test_probe_002",
+        "test_non_ascii_digits_and_lowercase_rejected": "test_probe_003",
+        "test_empty_batch": "test_probe_004",
+        "test_corrupt_scan_does_not_change_valid_totals": "test_probe_005",
+        "shelf_label": "part_006",
+        "receiving": "part_007",
+        "receive_batch": "routine_008",
+        "decode_label": "routine_009",
+        "Shelf": "Obj_010",
+        "Receipt": "Obj_011"
+      },
+      "017": {
+        "test_title_preserves_inner_punctuation_and_spaces": "test_probe_000",
+        "test_repeated_key": "test_probe_001",
+        "test_negative_duration": "test_probe_002",
+        "test_missing_audio": "test_probe_003",
+        "test_episode_import": "test_unit_004",
+        "test_defaults_and_comments": "test_probe_005",
+        "test_audio_url_with_port": "test_probe_006",
+        "read_field": "routine_007",
+        "parse_descriptor": "routine_008",
+        "load_episode": "routine_009",
+        "episode_import": "part_010",
+        "episode_fields": "part_011",
+        "Episode": "Obj_012"
+      },
+      "018": {
+        "test_zero_disables_retries": "test_probe_000",
+        "test_retry_queue": "test_unit_001",
+        "test_other_invalid_counts": "test_probe_002",
+        "test_delay_is_capped": "test_probe_003",
+        "test_default_backoff": "test_probe_004",
+        "test_boolean_settings_rejected": "test_probe_005",
+        "schedule_retries": "routine_006",
+        "retry_settings": "part_007",
+        "retry_queue": "part_008",
+        "read_count": "routine_009",
+        "parse_policy": "routine_010",
+        "Policy": "Obj_011"
+      },
+      "019": {
+        "test_keyword_index": "test_unit_000",
+        "test_german_spellings_share_first_display_form": "test_probe_001",
+        "test_final_sigma": "test_probe_002",
+        "test_empty_label": "test_probe_003",
+        "test_duplicate_record_preserves_first_label": "test_probe_004",
+        "test_composed_accent_matches_but_ascii_does_not": "test_probe_005",
+        "keyword_text": "part_006",
+        "keyword_index": "part_007",
+        "key_for": "routine_008",
+        "Match": "Obj_009",
+        "KeywordIndex": "Obj_010"
+      },
+      "020": {
+        "test_sum_uses_rounded_lines": "test_probe_000",
+        "test_round_after_multiplication": "test_probe_001",
+        "test_quantity_must_be_positive": "test_probe_002",
+        "test_large_unit_price": "test_probe_003",
+        "test_invoice_import": "test_unit_004",
+        "test_half_cent_ties": "test_probe_005",
+        "test_bad_price_rejected": "test_probe_006",
+        "quoted_price": "part_007",
+        "parse_unit": "routine_008",
+        "line_total": "routine_009",
+        "invoice_import": "part_010",
+        "import_invoice": "routine_011",
+        "Invoice": "Obj_012"
+      },
+      "021": {
+        "test_visible_from_first_minute": "test_probe_000",
+        "test_no_early_display": "test_probe_001",
+        "test_invalid_slot": "test_probe_002",
+        "test_handover_to_next_service": "test_probe_003",
+        "test_empty_after_last_train": "test_probe_004",
+        "test_combined_board_preserves_platform_order": "test_probe_005",
+        "test_canceled_service_never_shown": "test_probe_006",
+        "test_board": "test_unit_007",
+        "station_display": "part_008",
+        "platform_slots": "part_009",
+        "display_lines": "routine_010",
+        "departure_board": "routine_011",
+        "Slot": "Obj_012"
+      },
+      "022": {
+        "track_settings": "part_000",
+        "test_named_track_without_samples": "test_probe_001",
+        "test_mute_is_per_track": "test_probe_002",
+        "test_mixer": "test_unit_003",
+        "test_missing_metadata_uses_preset": "test_probe_004",
+        "test_explicit_volume_overrides_muted_preset": "test_probe_005",
+        "test_blank_title_uses_original_label": "test_probe_006",
+        "sound_mixer": "part_007",
+        "settings_for": "routine_008",
+        "render_mix": "routine_009",
+        "Track": "Obj_010",
+        "Preset": "Obj_011",
+        "Channel": "Obj_012"
+      },
+      "023": {
+        "test_releases": "test_unit_000",
+        "test_owner_lists_are_independent": "test_probe_001",
+        "test_ordinary_tagged_image": "test_probe_002",
+        "test_incomplete_entry_is_not_recorded": "test_probe_003",
+        "test_explicit_port_is_part_of_repository": "test_probe_004",
+        "test_duplicate_import_ignores_line_whitespace": "test_probe_005",
+        "release_catalog": "part_006",
+        "parse_release": "routine_007",
+        "image_reference": "part_008",
+        "Image": "Obj_009",
+        "Catalog": "Obj_010"
+      },
+      "024": {
+        "test_styles_do_not_relax_required_format": "test_probe_000",
+        "test_playlist": "test_unit_001",
+        "test_one_style_may_match_mixed_case_input": "test_probe_002",
+        "test_empty_search_keeps_every_track": "test_probe_003",
+        "test_alternative_styles_preserve_album_order": "test_probe_004",
+        "test_all_required_formats_must_match": "test_probe_005",
+        "test_absent_style": "test_probe_006",
+        "select_tracks": "routine_007",
+        "music_library": "part_008",
+        "music_filters": "part_009",
+        "Song": "Obj_010",
+        "Filters": "Obj_011"
+      },
+      "025": {
+        "test_unsupported_export_mode": "test_probe_000",
+        "test_review_of_single_last_line": "test_probe_001",
+        "test_review_captures_both_marked_lines": "test_probe_002",
+        "test_excerpt": "test_unit_003",
+        "test_empty_batch": "test_probe_004",
+        "test_batch_still_omits_stop_line": "test_probe_005",
+        "test_batch_includes_entire_document": "test_probe_006",
+        "summary": "routine_007",
+        "line_selection": "part_008",
+        "export_excerpt": "routine_009",
+        "excerpt_export": "part_010",
+        "Selection": "Obj_011",
+        "Excerpt": "Obj_012"
+      },
+      "026": {
+        "test_same_day_handover_in_either_import_order": "test_probe_000",
+        "test_rental_calendar": "test_unit_001",
+        "test_overlap_inside_a_longer_rental": "test_probe_002",
+        "test_no_bookings_for_this_item": "test_probe_003",
+        "test_multiple_pickups_and_returns_with_ongoing_rental": "test_probe_004",
+        "test_empty_query_rejected": "test_probe_005",
+        "test_bookings_touching_only_the_query_endpoints": "test_probe_006",
+        "rental_ledger": "part_007",
+        "rental_calendar": "part_008",
+        "peak_usage": "routine_009",
+        "RentalCalendar": "Obj_010",
+        "Rental": "Obj_011"
+      },
+      "027": {
+        "test_one_byte_at_a_time_with_empty_reads": "test_probe_000",
+        "test_meter_readings": "test_unit_001",
+        "test_invalid_row_number_counts_comments": "test_probe_002",
+        "test_first_record_ready_before_more_data_arrives": "test_probe_003",
+        "test_export_with_comments_and_final_row_without_newline": "test_probe_004",
+        "test_each_possible_packet_boundary": "test_probe_005",
+        "test_corrupt_or_truncated_utf8_is_rejected": "test_probe_006",
+        "test_ascii_fields_and_crlf_split_across_packets": "test_probe_007",
+        "parse_reading": "routine_008",
+        "meter_readings": "part_009",
+        "meter_lines": "part_010",
+        "iter_readings": "routine_011",
+        "iter_lines": "routine_012",
+        "Reading": "Obj_013"
+      },
+      "028": {
+        "transit_planner": "part_000",
+        "transit_fares": "part_001",
+        "test_two_transfers_unlock_a_cheaper_fare": "test_probe_002",
+        "test_transit_planner": "test_unit_003",
+        "test_same_station": "test_probe_004",
+        "test_one_transfer_to_airport": "test_probe_005",
+        "test_nonstop_is_not_always_the_best_option": "test_probe_006",
+        "test_negative_transfer_limit_rejected": "test_probe_007",
+        "test_free_shuttle_loop_does_not_connect_separate_lines": "test_probe_008",
+        "test_equal_fares_to_a_shared_interchange": "test_probe_009",
+        "test_direct_only": "test_probe_010",
+        "cheapest_fare": "routine_011",
+        "TransitPlanner": "Obj_012",
+        "Ride": "Obj_013"
+      },
+      "029": {
+        "test_walk_ins_appear_on_the_open_board": "test_probe_000",
+        "test_shift_dispatch": "test_unit_001",
+        "test_invalid_replacement_preserves_the_current_shift": "test_probe_002",
+        "test_handover_reassigns_badges_and_retires_old_ones": "test_probe_003",
+        "test_duty_listing_is_read_only": "test_probe_004",
+        "test_closing_shift_clears_every_display": "test_probe_005",
+        "shift_dispatch": "part_006",
+        "crew_roster": "part_007",
+        "badge_key": "routine_008",
+        "ShiftRoster": "Obj_009",
+        "DispatchBoard": "Obj_010"
+      },
+      "030": {
+        "test_withdraw_after_several_edits": "test_probe_000",
+        "test_retagging_keeps_other_photos_and_unchanged_labels": "test_probe_001",
+        "test_republishing_same_labels_updates_title_once": "test_probe_002",
+        "test_photo_gallery": "test_unit_003",
+        "test_label_variants_count_once_per_photo": "test_probe_004",
+        "test_invalid_edit_preserves_published_photo": "test_probe_005",
+        "test_clearing_all_labels_removes_unused_sidebar_entries": "test_probe_006",
+        "photo_labels": "part_007",
+        "photo_gallery": "part_008",
+        "label_key": "routine_009",
+        "Photo": "Obj_010",
+        "LabelIndex": "Obj_011",
+        "Gallery": "Obj_012"
+      },
+      "031": {
+        "venue_inventory": "part_000",
+        "test_unknown_section_leaves_an_existing_hold_usable": "test_probe_001",
+        "test_replacement_reuses_own_seats_and_releases_omitted_sections": "test_probe_002",
+        "test_rejected_new_group_does_not_consume_any_seats": "test_probe_003",
+        "test_multiple_lines_for_one_section_count_together": "test_probe_004",
+        "test_group_holds": "test_unit_005",
+        "test_failed_change_keeps_both_groups_accounted_for": "test_probe_006",
+        "test_cancel_returns_seats_only_once": "test_probe_007",
+        "test_bad_quantity_is_rejected_before_changing_a_hold": "test_probe_008",
+        "group_lines": "routine_009",
+        "group_holds": "part_010",
+        "SoldOut": "Obj_011",
+        "SeatInventory": "Obj_012",
+        "HoldDesk": "Obj_013"
+      },
+      "032": {
+        "test_watcher_added_during_delivery_starts_on_next_incident": "test_probe_000",
+        "test_unsubscribe_only_removes_that_registration": "test_probe_001",
+        "test_team_routing_and_order": "test_probe_002",
+        "test_one_shot_watcher_does_not_hide_the_next_subscription": "test_probe_003",
+        "test_incident_feed": "test_unit_004",
+        "test_empty_incident_cannot_be_sent": "test_probe_005",
+        "notice_bus": "part_006",
+        "incident_feed": "part_007",
+        "NoticeBus": "Obj_008",
+        "IncidentFeed": "Obj_009",
+        "Incident": "Obj_010"
+      },
+      "033": {
+        "test_weight_and_normalized_destination_reach_the_carrier": "test_probe_000",
+        "test_shipping_desk": "test_unit_001",
+        "test_providers_overlap": "test_probe_002",
+        "test_prices_stay_with_carriers_when_responses_arrive_in_reverse": "test_probe_003",
+        "test_no_coverage": "test_probe_004",
+        "test_invalid_parcel": "test_probe_005",
+        "test_free_shipping_is_available": "test_probe_006",
+        "test_first_decline_only_removes_the_carrier_that_declined": "test_probe_007",
+        "shipping_desk": "part_008",
+        "query_carriers": "routine_009",
+        "carrier_pool": "part_010",
+        "_request": "routine_011",
+        "ShippingOption": "Obj_012",
+        "ShippingDesk": "Obj_013",
+        "OutsideServiceArea": "Obj_014"
+      },
+      "034": {
+        "upload_guard": "part_000",
+        "test_upload_guard": "test_unit_001",
+        "test_reuses_team_limits_and_invalidates_only_the_named_team": "test_probe_002",
+        "test_old_success_arriving_last_cannot_undo_a_policy_change": "test_probe_003",
+        "test_old_failure_does_not_split_the_replacement_lookup": "test_probe_004",
+        "test_lookup_failure_can_be_retried": "test_probe_005",
+        "test_invalidated_response_cannot_refill_an_empty_cache": "test_probe_006",
+        "test_concurrent_checks_share_one_read": "test_probe_007",
+        "team_key": "routine_008",
+        "policy_cache": "part_009",
+        "UploadGuard": "Obj_010",
+        "PolicyCache": "Obj_011"
+      },
+      "035": {
+        "test_rejects_truncated_digest": "test_probe_000",
+        "test_preserves_port_and_digest_with_no_tag": "test_probe_001",
+        "test_preserves_order_and_skips_duplicate_pulls": "test_probe_002",
+        "test_port_and_explicit_tag_have_separate_meanings": "test_probe_003",
+        "test_empty_explicit_tag_is_rejected": "test_probe_004",
+        "test_digest_pin_does_not_gain_a_default_tag": "test_probe_005",
+        "test_deploy_queue": "test_unit_006",
+        "test_default_tag_is_applied_to_port_qualified_repository": "test_probe_007",
+        "pull_queue": "routine_008",
+        "parse_image_ref": "routine_009",
+        "image_reference": "part_010",
+        "deploy_queue": "part_011",
+        "ImageReference": "Obj_012"
+      },
+      "036": {
+        "ticket_digest": "part_000",
+        "test_word_boundaries_exclude_embedded_hits": "test_probe_001",
+        "test_unpaired_punctuation_can_be_subscribed_to": "test_probe_002",
+        "test_pipe_does_not_create_independent_subscriptions": "test_probe_003",
+        "test_longest_phrase_wins_at_same_position": "test_probe_004",
+        "test_keyword_watch": "test_unit_005",
+        "test_empty_subscriptions_are_invalid": "test_probe_006",
+        "test_dot_is_part_of_component_name": "test_probe_007",
+        "test_bracketed_team_marker_includes_brackets": "test_probe_008",
+        "test_alerts_skip_closed_tickets_and_merge_repeated_mentions": "test_probe_009",
+        "pending_alerts": "routine_010",
+        "keyword_watch": "part_011",
+        "Ticket": "Obj_012",
+        "KeywordWatch": "Obj_013"
+      },
+      "037": {
+        "test_sync_pages": "test_unit_000",
+        "test_semicolon_inside_target_stays_in_the_path": "test_probe_001",
+        "test_quoted_parameter_can_include_both_delimiters": "test_probe_002",
+        "test_multiple_relations_and_relative_targets": "test_probe_003",
+        "test_malformed_target_is_rejected": "test_probe_004",
+        "test_first_matching_relation_wins": "test_probe_005",
+        "test_escaped_quotes_do_not_end_the_title": "test_probe_006",
+        "test_empty_header_marks_end_of_feed": "test_probe_007",
+        "test_comma_in_cursor_survives_following_link": "test_probe_008",
+        "sync_pages": "part_009",
+        "parse_links": "routine_010",
+        "page_links": "routine_011",
+        "link_fields": "part_012",
+        "_parts": "routine_013",
+        "_parameter": "routine_014",
+        "PageLinks": "Obj_015",
+        "Link": "Obj_016"
+      },
+      "038": {
+        "test_unconfigured_route_inherits_the_account": "test_probe_000",
+        "test_route_can_print_the_parcel_code_alone": "test_probe_001",
+        "test_null_options_from_the_importer_inherit_individually": "test_probe_002",
+        "test_no_retries_still_books_one_attempt": "test_probe_003",
+        "test_invalid_retry_count_is_rejected": "test_probe_004",
+        "test_explicit_settings_override_a_minimal_account": "test_probe_005",
+        "test_courier_jobs": "test_unit_006",
+        "test_contactless_delivery": "test_probe_007",
+        "courier_rules": "part_008",
+        "courier_jobs": "part_009",
+        "build_dispatch_job": "routine_010",
+        "DispatchJob": "Obj_011",
+        "DeliveryPolicy": "Obj_012"
+      },
+      "039": {
+        "test_separate_closures_stay_in_dispatch_order": "test_probe_000",
+        "test_reversed_closure_is_invalid": "test_probe_001",
+        "test_overlapping_closures_with_another_dock_in_between": "test_probe_002",
+        "test_nested_closure_does_not_shorten_a_longer_one": "test_probe_003",
+        "test_empty_feed": "test_probe_004",
+        "test_duplicate_feed_rows_count_once": "test_probe_005",
+        "test_dock_report": "test_unit_006",
+        "test_adjacent_closures_on_two_busy_docks": "test_probe_007",
+        "parse_closure": "routine_008",
+        "dock_windows": "part_009",
+        "dock_report": "part_010",
+        "consolidate": "routine_011",
+        "build_outage_report": "routine_012",
+        "Closure": "Obj_013"
+      },
+      "040": {
+        "ticket_signals": "part_000",
+        "ticket_board": "part_001",
+        "test_two_live_subscriptions_to_the_same_callback_keep_their_positions": "test_probe_002",
+        "test_ticket_board": "test_unit_003",
+        "test_self_cancellation_does_not_skip_the_next_watcher": "test_probe_004",
+        "test_resubscribing_the_same_watcher_starts_with_the_next_change": "test_probe_005",
+        "test_repeating_the_current_state_is_silent": "test_probe_006",
+        "test_new_watcher_can_see_a_nested_change_but_not_the_current_one": "test_probe_007",
+        "test_first_watcher_can_cancel_a_pending_notification": "test_probe_008",
+        "test_cancelling_one_of_two_matching_subscriptions_during_delivery": "test_probe_009",
+        "test_cancellation_is_idempotent": "test_probe_010",
+        "TicketBoard": "Obj_011",
+        "StatusChange": "Obj_012",
+        "Signal": "Obj_013"
+      }
+    },
+    "arms": {
+      "v2/neutral": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 13,
+          "solved": 21,
+          "proposed": 71,
+          "regressions": 19,
+          "pass1": 32.5,
+          "pass3": 52.5,
+          "regression_rate": 47.5,
+          "avg_attempts": 1.775,
+          "syntax_rate": 100.0,
+          "token_saving": 35.27
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 171,
+            "full_tokens": 302,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "tariffs.py:cheapest",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "c44cb761d92c39619cce69dbc2b941976e3e65f3bedd4f6f5dec80128f17fa59"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "freight.py:Parcel.gross_grams",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "290d953a8db1cbdb57bd5b16e2ceb79c920bf3daafcc758d32513849288626b9"
+              },
+              {
+                "rule": "boundary",
+                "target": "tariffs.py:Offer.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "81c34f9cb1c05bb2997367e9277c195933de2b88a2955cdcae51559896709e2f"
+              }
+            ]
+          },
+          "002": {
+            "status": "failed",
+            "context_tokens": 225,
+            "full_tokens": 316,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "backfill.py:backfill_plan",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "7156753d0ed58317225ca82883f599ccd358f6d254b920de53dadbdf807d2e48"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "backfill.py:backfill_plan",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "43c3272d047901719ae7c1f6c6a9b8bed021e25fd911c50c71f0c3b257ef9770"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "page_window.py:Window.page_count",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "eb78698cc74e7f2ed67cba2f13c39cf8860b8562831c2a898e01a3c6cefe16b5"
+              }
+            ]
+          },
+          "003": {
+            "status": "failed",
+            "context_tokens": 237,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "workdays.py:working_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "56d691f8c975e59aa04433de6c98f285614b76d587bc14a3da7d55de775648fb"
+              },
+              {
+                "rule": "predicate",
+                "target": "workdays.py:working_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "4090e9682460bbdb15d4160070b4349a72820debf0ddb9bd2499bfcd8983a899"
+              },
+              {
+                "rule": "boundary",
+                "target": "payroll.py:payable_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "96c3d3910051cfb47aef4e5204e64dae47161e15671a42a166bc53320224d933"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 203,
+            "full_tokens": 270,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "time_bins.py:Clock.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a2f11b88e6594606d18c41e9d02352182b2ee0ed7ef011040fe4645e8276293"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 311,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "occupancy.py:occupancy_events",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e21ffbf7257d77e80db5753cff7bb3249b7ebf8325bd67a9be88db3a41a96429"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 135,
+            "full_tokens": 277,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "quota_account.py:Account.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "235e48171785354a8291a059d41959fcafbc2254f9ce0b2ff07ed7f5dbfd03ba"
+              }
+            ]
+          },
+          "007": {
+            "status": "failed",
+            "context_tokens": 128,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "boarding_desk.py:BoardingDesk.seats_left",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "e920b3b78dcc7a0450405626d97be7476e29e802703a1279e1547e6eec3905dc"
+              },
+              {
+                "rule": "predicate",
+                "target": "boarding_desk.py:BoardingDesk.board_party",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "c390b2ee6ca006ad8093e04a571fe1c01bd43ecccddcfb34d4a858ce3ea1fa53"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "boarding_desk.py:BoardingDesk.board_party",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "2e7d365110bad73572d2c3324a5031ede34e9107d116e6079197f777c3e2ab46"
+              }
+            ]
+          },
+          "008": {
+            "status": "passed",
+            "context_tokens": 116,
+            "full_tokens": 276,
+            "attempts": [
+              {
+                "rule": "clear-in-place",
+                "target": "shift_queue.py:ShiftQueue.reset_queue",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "9f7f7c46f71b3840ff26280fd0911a3d013ead66a1209a1c74ae26fa275b1fa5"
+              }
+            ]
+          },
+          "009": {
+            "status": "failed",
+            "context_tokens": 154,
+            "full_tokens": 368,
+            "attempts": []
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 95,
+            "full_tokens": 263,
+            "attempts": [
+              {
+                "rule": "predicate",
+                "target": "order_events.py:OrderEvents.unsubscribe",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "766e59e3b1b1159ef800cb84a90cb1e260a22aec09059d43db929963cc54476a"
+              },
+              {
+                "rule": "snapshot-iteration",
+                "target": "order_events.py:OrderEvents.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d988560f1fcff3bf0d1a2670668370dee278aaf3e3317c0ef134897dea0e754c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 142,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "quote_cache.py:QuoteCache.put",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "2ac76ce3a3e810d9b9baccbeeaf2329151af7fe930b246aee5b64701e999619b"
+              },
+              {
+                "rule": "boundary",
+                "target": "quote_cache.py:StoredQuote.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ad15f8b2ae210a7f6418606df0d1588bce63434547627bd97bad2dc282782e80"
+              }
+            ]
+          },
+          "012": {
+            "status": "failed",
+            "context_tokens": 160,
+            "full_tokens": 307,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "catalog_keys.py:Selection.parse",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "68b665019b96c85c2e8b8f4ac9a708ee4406368528f84d55071902c85ee7bf44"
+              }
+            ]
+          },
+          "013": {
+            "status": "passed",
+            "context_tokens": 172,
+            "full_tokens": 328,
+            "attempts": [
+              {
+                "rule": "canonical-key",
+                "target": "profile_book.py:ProfileBook.rename",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d9c269b6977463f4407e01a063940d3692b43af5e54c769a067ca97cd887e44d"
+              }
+            ]
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 191,
+            "full_tokens": 284,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "sku_locks.py:LockPool.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ba2db83812584e44ed5754ac4917e0c6ba4fbd8c6316b7b59961256255a5d61"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 221,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "preview_fetch.py:load_titles",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "aae0b23c65bee2214d99f5fd4f4380bdfd5046d713d6627d6f901f19ff6b8c8b"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 323,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "shelf_label.py:decode_label",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "eaec08cf3a0a250a3356feda8ccaac9c92d527410394cc8a6483e0d97c1da223"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 300,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "episode_fields.py:read_field",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "222cdff4a9cb7ab95f5878932745aaf5362ee92fb5676e0d14e1113ec6ddcb0a"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 269,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "retry_settings.py:read_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "62eb315b370b9310f0d87d69677a0345db733c52896728da99e6de69f36732fc"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "keyword_text.py:key_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "07359360b712b8b04416c44068a40667a57a36f3675ce489c36dd2fea3248415"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 215,
+            "full_tokens": 258,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "quoted_price.py:parse_unit",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7395da5b25e4ab921113fe76d9a3cec99546f1f1d80e98cb8e3da43b569e7ae6"
+              }
+            ]
+          },
+          "021": {
+            "status": "passed",
+            "context_tokens": 194,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "b0db06b48aebd0c6267e136d52c312ad5eab0d71f089c48e5aabb5db3cdf882a"
+              },
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "49491d049f3cc27033e66c42c7020811b7a7ed4dc9f841efbc65dadbe5e77728"
+              }
+            ]
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 142,
+            "full_tokens": 225,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "track_settings.py:settings_for",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "6ca888c9c49b5068aac01d923ab1d73ed7afc956e4bbe1f80ebe1bde56880a94"
+              },
+              {
+                "rule": "preserve-falsy",
+                "target": "track_settings.py:settings_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "00198f496c43ac5d88e9205ed043e7db69de48c320ec4cfa0d450d5b8a58ff62"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 168,
+            "full_tokens": 309,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "image_reference.py:parse_release",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "52def6454884c9aebc1476dbcf2fbf2c119b4ba7cbfe40064c057aa93e00ffb9"
+              },
+              {
+                "rule": "method",
+                "target": "image_reference.py:parse_release",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "68f250cb6fa22ae90c8e88f2116c8094795eb4548a5a865612f692f90dd92683"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 187,
+            "full_tokens": 245,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "79114567ee5ae76447995e1d2e96a4b1a582a8d049273b5eaadaa12be89e58cc"
+              },
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2357ec319ae9f83c6488c17dfcd53e6e93b350de607f1e4c5b338f5dd5e9aef"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 202,
+            "full_tokens": 248,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "line_selection.py:Selection.extract",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "c607969c4011a2597898147d20a0a787db8e3356643f00f3af69735211848a50"
+              },
+              {
+                "rule": "slice-end",
+                "target": "line_selection.py:Selection.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a1f69827e3c720eaa4662e2b590d794fcc96136c147357b7dc3e55fcf8fcbec"
+              }
+            ]
+          },
+          "026": {
+            "status": "failed",
+            "context_tokens": 339,
+            "full_tokens": 449,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "0125717eed3565076acb1d4d6cf9447097f31d3bd00edfb747a20f6bc11d721f"
+              },
+              {
+                "rule": "builtin",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "39063afdbd118f40df6ed350f130a392837df4a8fe1b2c7a191fa84b648ce2d8"
+              },
+              {
+                "rule": "builtin",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "923678c942fb4df93781fbbacff82625f92b2fed04176e4cc82b08cba43b1a0f"
+              }
+            ]
+          },
+          "027": {
+            "status": "failed",
+            "context_tokens": 320,
+            "full_tokens": 350,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "meter_lines.py:iter_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "ff08855bf176fb8d944c68232b4782cd680c6802cefd6f7b48ad1d9001c358f6"
+              },
+              {
+                "rule": "presence",
+                "target": "meter_lines.py:iter_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7ec56dc7a99754bb5b8d2c6301971c7c3d276d83d7ab758b8b10d0de3999417c"
+              },
+              {
+                "rule": "method",
+                "target": "meter_lines.py:iter_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ffab3a4c4a400e7dbbf17068f17f202531502d260da71b2245acdcf0685058fb"
+              }
+            ]
+          },
+          "028": {
+            "status": "failed",
+            "context_tokens": 307,
+            "full_tokens": 414,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "dce9248695e625b49a76cd12630926e5a7a63f91bf1bf6030df5547c76c53661"
+              },
+              {
+                "rule": "boundary",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b3eccafc7bea5a8617d2d312b53a342b113ce946985bb5a4542f440ece83c26e"
+              },
+              {
+                "rule": "remove-offset",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "77807cac19b917d25788afaa3178def9c017f473493bac73c064d16b08715032"
+              }
+            ]
+          },
+          "029": {
+            "status": "failed",
+            "context_tokens": 190,
+            "full_tokens": 355,
+            "attempts": []
+          },
+          "030": {
+            "status": "failed",
+            "context_tokens": 118,
+            "full_tokens": 540,
+            "attempts": [
+              {
+                "rule": "missing-key",
+                "target": "photo_gallery.py:Gallery.withdraw",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1030ee9cbc7cde358981618f5de6bd2ff650f2bfac186f428bb24205b34d7940"
+              },
+              {
+                "rule": "method",
+                "target": "photo_labels.py:label_key",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "58a650858e95891eb902a3b9202e438e540b4916201cdfbd42370385ae64600d"
+              }
+            ]
+          },
+          "031": {
+            "status": "failed",
+            "context_tokens": 201,
+            "full_tokens": 560,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "group_holds.py:group_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "f9062a31ca2ec0977aae5dc6909a2df1f8af7f2020bee97a59ddba24d0c3e9a0"
+              },
+              {
+                "rule": "builtin",
+                "target": "venue_inventory.py:SeatInventory.__init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "33884335ebfe138e504a649965c4f7137f94fd85f48da32d392a717eae6515e4"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "venue_inventory.py:SeatInventory.release",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "6d70ea3f59c2eea46b617a15c61bbc1860751729b77473008c39c7d08bbdca37"
+              }
+            ]
+          },
+          "032": {
+            "status": "failed",
+            "context_tokens": 145,
+            "full_tokens": 354,
+            "attempts": []
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 269,
+            "full_tokens": 384,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "carrier_pool.py:query_carriers",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa"
+              }
+            ]
+          },
+          "034": {
+            "status": "failed",
+            "context_tokens": 166,
+            "full_tokens": 386,
+            "attempts": [
+              {
+                "rule": "predicate",
+                "target": "policy_cache.py:PolicyCache.get",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "78117a70f3fa22467d2d9e441d5d817371d87326e92a2e0d452c035ad2afa959"
+              },
+              {
+                "rule": "predicate",
+                "target": "policy_cache.py:PolicyCache.get",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "9375e8a627f2fcfcc149c047c22bf1adb9c4a4dff45a3047bbc841be39d52305"
+              }
+            ]
+          },
+          "035": {
+            "status": "failed",
+            "context_tokens": 384,
+            "full_tokens": 419,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "image_reference.py:parse_image_ref",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "b4fd2d0aa214f3f1ec4ab4fbbd08e7d259982e32dec8f60b86cb2e41b02f016b"
+              },
+              {
+                "rule": "preserve-falsy",
+                "target": "image_reference.py:parse_image_ref",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "ede07cf811d27169ce9e389c24b60280ad00e1705a42e7f8b50912210f923dea"
+              },
+              {
+                "rule": "presence",
+                "target": "image_reference.py:ImageReference.render",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b6358cd35717ee2ef63fd2f6d87196a790313f69ec08a4875d6896b8ed2d04b7"
+              }
+            ]
+          },
+          "036": {
+            "status": "failed",
+            "context_tokens": 316,
+            "full_tokens": 362,
+            "attempts": [
+              {
+                "rule": "presence",
+                "target": "ticket_digest.py:pending_alerts",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "f68fef814364e7fcd4f0e235a37df287206f60b732b0be093fe05ae583238fa0"
+              },
+              {
+                "rule": "presence",
+                "target": "ticket_digest.py:pending_alerts",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "2f1011e28e235c82119e9def00963e4c2962c0cd12f35853a5c3fdde163bb1f1"
+              },
+              {
+                "rule": "predicate",
+                "target": "keyword_watch.py:KeywordWatch.mentions",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "715772272c4ee5718f8a81d3de9c1369f2eb2145805576a6b712a10fa5de4f0b"
+              }
+            ]
+          },
+          "037": {
+            "status": "failed",
+            "context_tokens": 423,
+            "full_tokens": 520,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "link_fields.py:_parts",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0e60be34ec56b004bfbfdcbefbec99686a36f6519f98544ff01f0e3dd2261816"
+              },
+              {
+                "rule": "method",
+                "target": "sync_pages.py:page_links",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0f35cf10c47e506aad5c49eb61e513045c53e9c4cc25b8c3d08b95cedf3a867a"
+              },
+              {
+                "rule": "method",
+                "target": "sync_pages.py:page_links",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b3b3f8ffee30f52317911a36b554e8ffb43878018e56992cc417796f60781a77"
+              }
+            ]
+          },
+          "038": {
+            "status": "failed",
+            "context_tokens": 211,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "courier_jobs.py:build_dispatch_job",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "e43b51f85f63b4c9af06e7cf3b3de22d55b600ee839c6c09e3c177ac7856f44c"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "courier_jobs.py:build_dispatch_job",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "44cae8edb634e66260356f6afe94a7588e95764bb5b56325b17870a621752a23"
+              },
+              {
+                "rule": "boolean",
+                "target": "courier_rules.py:DeliveryPolicy.for_route",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "0b5d0f4f1917d00061b35d02fbbc7722c672ccb12635ac7f4893e4a669f08522"
+              }
+            ]
+          },
+          "039": {
+            "status": "failed",
+            "context_tokens": 295,
+            "full_tokens": 387,
+            "attempts": [
+              {
+                "rule": "presence",
+                "target": "dock_windows.py:consolidate",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "fc162611c3578e7ce71783cca0d1092eb2801e54b0d1fbe2423615fba6ecc276"
+              },
+              {
+                "rule": "boolean",
+                "target": "dock_windows.py:consolidate",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "a7c2a22cb59ebe8ab711def98398b9356d6a7b04ef9fc5570f59c94f048f14cd"
+              },
+              {
+                "rule": "boundary",
+                "target": "dock_windows.py:consolidate",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "59fb6f442d467b287df3211f72ca4f845e6cf4226a1c055ffd71aff705d94b32"
+              }
+            ]
+          },
+          "040": {
+            "status": "failed",
+            "context_tokens": 136,
+            "full_tokens": 343,
+            "attempts": []
+          }
+        }
+      },
+      "v2/renamed": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 14,
+          "solved": 22,
+          "proposed": 60,
+          "regressions": 17,
+          "pass1": 35.0,
+          "pass3": 55.0,
+          "regression_rate": 42.5,
+          "avg_attempts": 1.5,
+          "syntax_rate": 100.0,
+          "token_saving": 36.46
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 185,
+            "full_tokens": 305,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "part_008.py:routine_010",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "5f93480dfe86380ebfcd0fb3c984a7121e8075c5b83bf52627d7f2a50cbe0ec8"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_008.py:Obj_013.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "88427365bac4bdf754df714268cb461152838a7b704e790dd2e5103380a66d9a"
+              }
+            ]
+          },
+          "002": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 314,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "0088bb562b3179663d04b9869fbb7f0b7d91a1a257912aeadeb99da6a80cbd1a"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "987c8dc616181a987e99b620630157b834787442539bd78da0a2f9b6f0a3921e"
+              },
+              {
+                "rule": "ceil-div",
+                "target": "part_008.py:Obj_011.page_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "efb687cbd7eb927be2aee5f0ad4c414bb6a30867f70be0c89b87a72d3817b48d"
+              }
+            ]
+          },
+          "003": {
+            "status": "passed",
+            "context_tokens": 237,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_010.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f8f91e0893ee87723ec8c3b8abbcfd154d40b2b92728eedc1284eafdbe718de0"
+              },
+              {
+                "rule": "range-end",
+                "target": "part_001.py:routine_012",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "56104d3fb6a71a3922947bb3a985127155aa9de859eb169c01f43c4d63fe95d1"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 104,
+            "full_tokens": 267,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "part_000.py:Obj_012.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "17a5a03cd62c9b92cd750d9889008769b6f7c5249815ddcc7deb04429ca712cf"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 207,
+            "full_tokens": 308,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "part_010.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7f015b326b62a872769a69e8d1919176f94d5f2afbe29e15af42d1955a45ca0f"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 185,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "part_007.py:Obj_009.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7d30ec45b8ec447e344c1ee75acfcacef548e100ce6d74257f865d55d9d87c0d"
+              }
+            ]
+          },
+          "007": {
+            "status": "passed",
+            "context_tokens": 177,
+            "full_tokens": 255,
+            "attempts": [
+              {
+                "rule": "align-arguments",
+                "target": "part_007.py:Obj_009.board_party",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b38d612d07f64d264f7c7deed8eca58624f69e4ccaba309153eb8520e01e6540"
+              }
+            ]
+          },
+          "008": {
+            "status": "failed",
+            "context_tokens": 100,
+            "full_tokens": 268,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "part_007.py:Obj_009.preview",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "af73c0e209ee6bb859718f0a3546a59a13a15cc58d1efac5e6d03a8412ab2bfa"
+              }
+            ]
+          },
+          "009": {
+            "status": "passed",
+            "context_tokens": 184,
+            "full_tokens": 365,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "part_007.py:Obj_008.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "8eb6d6b4f8ecfe91674506f7a271e885e0603dae1ef59347b1de889aedb2a9b9"
+              }
+            ]
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 137,
+            "full_tokens": 256,
+            "attempts": [
+              {
+                "rule": "predicate",
+                "target": "part_007.py:Obj_009.confirm",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "c2c79d813c79040907975a5ffb62acc4cd84dc6da01d19de26c6f0707666009a"
+              },
+              {
+                "rule": "snapshot-iteration",
+                "target": "part_006.py:Obj_008.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d5a9c5ac3d7ab87a81c5e06e7dff75d5c68cd49b48085300884ab1815902513c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 130,
+            "full_tokens": 305,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_007.py:Obj_009.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "65f2d54b52e9256705e8c62e6f9eb37f6b8050d1cf8ae05d28f67315869e4f7a"
+              }
+            ]
+          },
+          "012": {
+            "status": "failed",
+            "context_tokens": 144,
+            "full_tokens": 299,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_007.py:Obj_008.parse",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "dfc61cf7b6c81b96319505d67406ff916ebbfe6f01c173d9c512ecce78638662"
+              }
+            ]
+          },
+          "013": {
+            "status": "failed",
+            "context_tokens": 167,
+            "full_tokens": 321,
+            "attempts": []
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 186,
+            "full_tokens": 280,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "part_007.py:Obj_008.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "2a39162c34df4c4a410cf668fa43b4ff8e52a7c8ead529f3a63fcfba2036cb43"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 144,
+            "full_tokens": 274,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "part_007.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "31de5c3c81f466f16751375a63f8bac3f55d60f2057e3bcd470c609961edf14e"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 222,
+            "full_tokens": 320,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_006.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ff21e7943860f509a4d55c0ed7f2beada00bcb582060efa8dc877bd13481ab3"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 297,
+            "full_tokens": 312,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "part_011.py:routine_007",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1d284f847438fa4c543774231e8aa3fc0b79c611738eae2a72c2a732f1ba96d7"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 251,
+            "full_tokens": 266,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "part_007.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b0146db2d5dcc489f36e172bf004f15e81513df4b0adcba2ae56b9681e3b1eb8"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_006.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "79c855ba81ccfa41e13ce583fabe26152178a9b7e0a253583bfa02a2384542d4"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 212,
+            "full_tokens": 255,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "part_007.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e8179ecc60864de4540a3221dab3515c19d94f593b4c9120e443c536a11d09b4"
+              }
+            ]
+          },
+          "021": {
+            "status": "failed",
+            "context_tokens": 180,
+            "full_tokens": 256,
+            "attempts": []
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 140,
+            "full_tokens": 222,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "part_000.py:routine_008",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "8724e53948222631c826ac90153676e18a95f0a9200326626cb1f8e7495c4cce"
+              },
+              {
+                "rule": "preserve-falsy",
+                "target": "part_000.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "dd45adbe37f1a6e1c83833f38f9953bc6128753c273212a5e3638369aad95c1b"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 177,
+            "full_tokens": 306,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_008.py:routine_007",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "14f351b5d4c67817464c2a4337827a3baabac81c455b28988be00d7cfe54e039"
+              },
+              {
+                "rule": "method",
+                "target": "part_008.py:routine_007",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "195b1f389b8c5b6560971d006abf4316606843a378ed3a17e2f3cb645e4884a1"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 184,
+            "full_tokens": 242,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "part_009.py:Obj_011.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "f31e48e24872f5a5358b904c59e8997c799f5fd09aceb3b73989fb83c9fccea8"
+              },
+              {
+                "rule": "builtin",
+                "target": "part_009.py:Obj_011.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "043019562eca1c490c56141abef1d705b085ebe81a03c412f4d4a8040222c961"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 198,
+            "full_tokens": 243,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "part_008.py:Obj_011.extract",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "dd9025a4a714843a41851efb4300ff0ce2f0dc8bd8d4eca3131c8b7cb22adf91"
+              },
+              {
+                "rule": "slice-end",
+                "target": "part_008.py:Obj_011.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "c7bc7f24065efdb898d6e009092fd3c33c8994f24209bf6be97854e627e5058e"
+              }
+            ]
+          },
+          "026": {
+            "status": "failed",
+            "context_tokens": 295,
+            "full_tokens": 445,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "part_008.py:Obj_010.available",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "ca29cf96c09f862f13cf48fbd1b6d246bc79c8ef5ba36d08b98ea69553b7453a"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "part_008.py:Obj_010.available",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "a4c7c102e53b47cb4721e27d99e311eddebaa469bcd793c3410c4229f173af1d"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_007.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "2f895739d656256e291b38e9c797af69ee364239a992757e9a93a632baf2c520"
+              }
+            ]
+          },
+          "027": {
+            "status": "failed",
+            "context_tokens": 317,
+            "full_tokens": 347,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "part_010.py:routine_012",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "3e537cb4c9d870a6b9c1033e1b34a6b7178db83603250c1a8a237b48d604c84d"
+              },
+              {
+                "rule": "presence",
+                "target": "part_010.py:routine_012",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "50a83b08b42166398196c6ab2ba7d101a35a09367b33fb3885879be2708d78b8"
+              },
+              {
+                "rule": "method",
+                "target": "part_010.py:routine_012",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "885c8fdfd7955a3698357cf28883ce2eae57e25daa53ea1e45f31ad4c63a05ab"
+              }
+            ]
+          },
+          "028": {
+            "status": "failed",
+            "context_tokens": 303,
+            "full_tokens": 410,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_001.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "f86f13ef26b78d020070dcfbb954e9f8fad25c3d788bd580c57434ed683c426c"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_001.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "a87efc81f6906e83070c7325c611fce67d842479192e6780303ec65cab9b7b80"
+              },
+              {
+                "rule": "remove-offset",
+                "target": "part_001.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "52cff8b977bdec878ac5ab796b9fe1a4f62ef661d8f1b6e320eb0dc24c0fbf88"
+              }
+            ]
+          },
+          "029": {
+            "status": "failed",
+            "context_tokens": 161,
+            "full_tokens": 347,
+            "attempts": []
+          },
+          "030": {
+            "status": "failed",
+            "context_tokens": 209,
+            "full_tokens": 534,
+            "attempts": []
+          },
+          "031": {
+            "status": "failed",
+            "context_tokens": 207,
+            "full_tokens": 554,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "c03f59aeac63d125276e7f41e1ce7e44fba94800b1e19b76a986dbfeccff8bb4"
+              },
+              {
+                "rule": "builtin",
+                "target": "part_000.py:Obj_012.__init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ef18c05eaeaac91c2712feebedd177668cd81aada2e261687709ac514c25b491"
+              }
+            ]
+          },
+          "032": {
+            "status": "failed",
+            "context_tokens": 183,
+            "full_tokens": 347,
+            "attempts": []
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 277,
+            "full_tokens": 375,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "part_010.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "614a6eb498538feb0ee9bd141a474ba1f9972bb948f91be1f0327d866a609bd7"
+              }
+            ]
+          },
+          "034": {
+            "status": "failed",
+            "context_tokens": 151,
+            "full_tokens": 382,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_000.py:Obj_010.allows",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "dca6ecd3c153c59938bd332d24767d1eac284826b5b2d6f16645fd2295723d55"
+              }
+            ]
+          },
+          "035": {
+            "status": "failed",
+            "context_tokens": 379,
+            "full_tokens": 413,
+            "attempts": [
+              {
+                "rule": "preserve-falsy",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "a77004c5e2229ba3dea82712c3ac609ddaa9d8e64f09c32b6e27a14bdbfc8fa4"
+              },
+              {
+                "rule": "preserve-falsy",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "d0f861c46e37f0fbd0429e873ca075c9ae2645b615524e244edc618b8fe65f23"
+              },
+              {
+                "rule": "method",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ed1bb98d168c89151866e8033fc115c3260716aec8fdc65cc56c17fe9165c17"
+              }
+            ]
+          },
+          "036": {
+            "status": "failed",
+            "context_tokens": 311,
+            "full_tokens": 356,
+            "attempts": [
+              {
+                "rule": "presence",
+                "target": "part_000.py:routine_010",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "7a6feaf389a47e454dd8042d3771fc3323cd38d87e5b66cf401f7cd92ff1707a"
+              },
+              {
+                "rule": "presence",
+                "target": "part_000.py:routine_010",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "4df2f24904f595afef7cb458597c7223d9c92252ac0434ea084cec3442cab79c"
+              },
+              {
+                "rule": "predicate",
+                "target": "part_011.py:Obj_013.mentions",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "fc6fccd6af0828f0562871a77bc985df37e1f8d775637767ab338178b69e49c7"
+              }
+            ]
+          },
+          "037": {
+            "status": "failed",
+            "context_tokens": 337,
+            "full_tokens": 517,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "part_012.py:routine_013",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "76992f76a975929170a5e22390c2a424e901d06e61c83ce5eea1fa0ee8e32f72"
+              },
+              {
+                "rule": "method",
+                "target": "part_012.py:routine_013",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b576437e7b44a4c92399eb2ea3b88cb97c295cf3becef49586d8a2c97b4e525a"
+              },
+              {
+                "rule": "method",
+                "target": "part_012.py:routine_014",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7adc92957de56a0513f374b5143699ef0aeab9c9957de91bc9b2314e9b8a64e8"
+              }
+            ]
+          },
+          "038": {
+            "status": "failed",
+            "context_tokens": 201,
+            "full_tokens": 261,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "part_009.py:routine_010",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "38827af8d032721e16742f844d67106a0d735ea36f10ec54b189927d81fbb7b0"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "part_009.py:routine_010",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "35c96320568350cf8a91b0b4530d6dcae9e7f63bc0363efdd05d8e8ffc0a1d00"
+              },
+              {
+                "rule": "boolean",
+                "target": "part_008.py:Obj_012.for_route",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "a9d07dba059c1affd16a40e00781d1b5f318209102cb49c1e14a3611e68a520b"
+              }
+            ]
+          },
+          "039": {
+            "status": "failed",
+            "context_tokens": 187,
+            "full_tokens": 383,
+            "attempts": [
+              {
+                "rule": "ceil-div",
+                "target": "part_009.py:Obj_013.minutes",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "28b61d5931b69c7a091df72bfec50e3f9ce6e5ff2d654f754ea730d87f9af2de"
+              },
+              {
+                "rule": "arithmetic",
+                "target": "part_009.py:Obj_013.minutes",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "5071a0670b317696ea3986dfc5d517c91524f7aaea0290f4def33b330e2b966e"
+              },
+              {
+                "rule": "presence",
+                "target": "part_009.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "5a38ca136ae0defe25ec2c18d312c31ccfd4fc27e00eac8a698a51b7771ed0a2"
+              }
+            ]
+          },
+          "040": {
+            "status": "failed",
+            "context_tokens": 130,
+            "full_tokens": 335,
+            "attempts": []
+          }
+        }
+      },
+      "v3/neutral": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 30,
+          "solved": 38,
+          "proposed": 52,
+          "regressions": 8,
+          "pass1": 75.0,
+          "pass3": 95.0,
+          "regression_rate": 20.0,
+          "avg_attempts": 1.3,
+          "syntax_rate": 100.0,
+          "token_saving": 25.56
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 211,
+            "full_tokens": 302,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "tariffs.py:Offer.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "81c34f9cb1c05bb2997367e9277c195933de2b88a2955cdcae51559896709e2f"
+              }
+            ]
+          },
+          "002": {
+            "status": "passed",
+            "context_tokens": 199,
+            "full_tokens": 316,
+            "attempts": [
+              {
+                "rule": "ceil-div",
+                "target": "page_window.py:Window.page_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "031106e5a7139c8e4e39f5b60c6f594ac14251d0951ac6538545ba655b55991c"
+              }
+            ]
+          },
+          "003": {
+            "status": "failed",
+            "context_tokens": 237,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "payroll.py:payable_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "4fd6c8cd22551492a929fcf10c197e82051b59222ad1526574021fe412d4e7dc"
+              },
+              {
+                "rule": "boundary",
+                "target": "payroll.py:payable_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "96c3d3910051cfb47aef4e5204e64dae47161e15671a42a166bc53320224d933"
+              },
+              {
+                "rule": "builtin",
+                "target": "payroll.py:payable_days",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "8b403f947be4cf7e0ebdbec4653d096b6deefa75ac8df0b5dda14bb3fd230fb6"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 270,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "time_bins.py:Clock.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a2f11b88e6594606d18c41e9d02352182b2ee0ed7ef011040fe4645e8276293"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 311,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "occupancy.py:occupancy_events",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e21ffbf7257d77e80db5753cff7bb3249b7ebf8325bd67a9be88db3a41a96429"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 189,
+            "full_tokens": 277,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "quota_account.py:Account.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "615dc4955c8104cd86fdc62ef278c24a77c6ef278ed58b34f2c0176339c4a42c"
+              }
+            ]
+          },
+          "007": {
+            "status": "passed",
+            "context_tokens": 180,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "align-arguments",
+                "target": "boarding_desk.py:BoardingDesk.board_party",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "df65acf5e0596fec86d6265de3265d831f1f5aeda1335d8f6ca1d8c3f66c5143"
+              }
+            ]
+          },
+          "008": {
+            "status": "passed",
+            "context_tokens": 153,
+            "full_tokens": 276,
+            "attempts": [
+              {
+                "rule": "clear-in-place",
+                "target": "shift_queue.py:ShiftQueue.reset_queue",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "9f7f7c46f71b3840ff26280fd0911a3d013ead66a1209a1c74ae26fa275b1fa5"
+              }
+            ]
+          },
+          "009": {
+            "status": "passed",
+            "context_tokens": 258,
+            "full_tokens": 368,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "release_archive.py:ReleaseArchive.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "244e79db6e7aca5f605cbe9708ca7d39206f882c0f9743f1ee42bf009ddade8f"
+              }
+            ]
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 233,
+            "full_tokens": 263,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "order_events.py:OrderEvents.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d988560f1fcff3bf0d1a2670668370dee278aaf3e3317c0ef134897dea0e754c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 170,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "quote_cache.py:QuoteCache.__init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "8de40c015e6c83012ea9ee1cd408e9f1e350d6e3a232672a8cde516844fe26f9"
+              },
+              {
+                "rule": "boundary",
+                "target": "quote_cache.py:StoredQuote.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ad15f8b2ae210a7f6418606df0d1588bce63434547627bd97bad2dc282782e80"
+              }
+            ]
+          },
+          "012": {
+            "status": "passed",
+            "context_tokens": 235,
+            "full_tokens": 307,
+            "attempts": [
+              {
+                "rule": "complete-projection",
+                "target": "catalog_keys.py:Selection.cache_key",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "db4f4bd976edbe8bb510b0bc9e3315ccb3aa87a26e0fd391afa6997ebbea7d4b"
+              }
+            ]
+          },
+          "013": {
+            "status": "passed",
+            "context_tokens": 217,
+            "full_tokens": 328,
+            "attempts": [
+              {
+                "rule": "reuse-key",
+                "target": "profile_book.py:ProfileBook.rename",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d9c269b6977463f4407e01a063940d3692b43af5e54c769a067ca97cd887e44d"
+              }
+            ]
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 281,
+            "full_tokens": 284,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "sku_locks.py:LockPool.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ba2db83812584e44ed5754ac4917e0c6ba4fbd8c6316b7b59961256255a5d61"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 162,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "preview_fetch.py:title_for",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "6c80f619098c850893e9922cbc259da11ca8be55f4419ce936232bb7cdec74e0"
+              },
+              {
+                "rule": "submission-order",
+                "target": "preview_fetch.py:load_titles",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "aae0b23c65bee2214d99f5fd4f4380bdfd5046d713d6627d6f901f19ff6b8c8b"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 323,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "shelf_label.py:decode_label",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "eaec08cf3a0a250a3356feda8ccaac9c92d527410394cc8a6483e0d97c1da223"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 300,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "episode_fields.py:read_field",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "222cdff4a9cb7ab95f5878932745aaf5362ee92fb5676e0d14e1113ec6ddcb0a"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 269,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "retry_settings.py:read_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "62eb315b370b9310f0d87d69677a0345db733c52896728da99e6de69f36732fc"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 321,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "keyword_text.py:key_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "07359360b712b8b04416c44068a40667a57a36f3675ce489c36dd2fea3248415"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 215,
+            "full_tokens": 258,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "quoted_price.py:parse_unit",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7395da5b25e4ab921113fe76d9a3cec99546f1f1d80e98cb8e3da43b569e7ae6"
+              }
+            ]
+          },
+          "021": {
+            "status": "passed",
+            "context_tokens": 194,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "b0db06b48aebd0c6267e136d52c312ad5eab0d71f089c48e5aabb5db3cdf882a"
+              },
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "49491d049f3cc27033e66c42c7020811b7a7ed4dc9f841efbc65dadbe5e77728"
+              }
+            ]
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 142,
+            "full_tokens": 225,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "48feb16b661c11108d9cee429bb313f6dae1fa983df11729f449b91d447375c6"
+              },
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0cea93c144f09ffeb889a0caef7002841fa9ea88fb02ce408966155a69ac4067"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 223,
+            "full_tokens": 309,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "image_reference.py:parse_release",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "68f250cb6fa22ae90c8e88f2116c8094795eb4548a5a865612f692f90dd92683"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 187,
+            "full_tokens": 245,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "79114567ee5ae76447995e1d2e96a4b1a582a8d049273b5eaadaa12be89e58cc"
+              },
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2357ec319ae9f83c6488c17dfcd53e6e93b350de607f1e4c5b338f5dd5e9aef"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 202,
+            "full_tokens": 248,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "line_selection.py:Selection.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a1f69827e3c720eaa4662e2b590d794fcc96136c147357b7dc3e55fcf8fcbec"
+              }
+            ]
+          },
+          "026": {
+            "status": "passed",
+            "context_tokens": 333,
+            "full_tokens": 449,
+            "attempts": [
+              {
+                "rule": "signed-ties",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ae15022c671d1235b2d4760483090963285b3fead46df3405bd9eac558f61de8"
+              }
+            ]
+          },
+          "027": {
+            "status": "passed",
+            "context_tokens": 320,
+            "full_tokens": 350,
+            "attempts": [
+              {
+                "rule": "incremental-codec",
+                "target": "meter_lines.py:iter_lines",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "fe73b5dcabb868dd7b00a257dbeeff2c83155f2b01e0442979f545223916370d"
+              }
+            ]
+          },
+          "028": {
+            "status": "passed",
+            "context_tokens": 327,
+            "full_tokens": 414,
+            "attempts": [
+              {
+                "rule": "state-dimension",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1b3c10fcea01ed9adfc5921732883d978df517ad150564d46746b64038a23d07"
+              }
+            ]
+          },
+          "029": {
+            "status": "passed",
+            "context_tokens": 277,
+            "full_tokens": 355,
+            "attempts": [
+              {
+                "rule": "preserve-identity",
+                "target": "crew_roster.py:ShiftRoster.replace_shift",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a5cfba74c9dda1154a514b74c64e910e9c5e82d321e1662362438045913f943"
+              }
+            ]
+          },
+          "030": {
+            "status": "passed",
+            "context_tokens": 364,
+            "full_tokens": 540,
+            "attempts": [
+              {
+                "rule": "reuse-inverse",
+                "target": "photo_gallery.py:Gallery.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2d102cc2ae675a754980fc36adabc3386154a508d4f279e331337acf5a15283"
+              }
+            ]
+          },
+          "031": {
+            "status": "failed",
+            "context_tokens": 251,
+            "full_tokens": 560,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "group_holds.py:group_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "f9062a31ca2ec0977aae5dc6909a2df1f8af7f2020bee97a59ddba24d0c3e9a0"
+              },
+              {
+                "rule": "boundary",
+                "target": "group_holds.py:group_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "378d81cb8ef53a7f9641f360b805f7034edb82b719f6ddb0d1d186ee622301ec"
+              }
+            ]
+          },
+          "032": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 354,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "notice_bus.py:NoticeBus.send",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a43e0bc4eca6a33c390d7497e9f46bf5e4815fdaa09aa3ccf32b8d97737adb4"
+              }
+            ]
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 303,
+            "full_tokens": 384,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "carrier_pool.py:query_carriers",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa"
+              }
+            ]
+          },
+          "034": {
+            "status": "passed",
+            "context_tokens": 281,
+            "full_tokens": 386,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "upload_guard.py:UploadGuard.allows",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "2d16bb48f439e0845489aeff101b370771674a93bc4e051d51cdcf2b8964a501"
+              },
+              {
+                "rule": "task-ownership",
+                "target": "policy_cache.py:PolicyCache._refresh",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f95386912072d8935109360631b90326911e390314b62ea78a70b54ad6cfe4c2"
+              }
+            ]
+          },
+          "035": {
+            "status": "passed",
+            "context_tokens": 399,
+            "full_tokens": 419,
+            "attempts": [
+              {
+                "rule": "scope-separator",
+                "target": "image_reference.py:parse_image_ref",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3b69f41ca05eb339ea7f7667fd2cc5c2d56ac225a32584bd6da81567519331c8"
+              }
+            ]
+          },
+          "036": {
+            "status": "passed",
+            "context_tokens": 333,
+            "full_tokens": 362,
+            "attempts": [
+              {
+                "rule": "escape-components",
+                "target": "keyword_watch.py:KeywordWatch.__init__",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b9ceae2982f0f2132558cd2feb3e30d01324dd9bfbb15dad3e7c3d9bbaa8a405"
+              }
+            ]
+          },
+          "037": {
+            "status": "passed",
+            "context_tokens": 378,
+            "full_tokens": 520,
+            "attempts": [
+              {
+                "rule": "protected-delimiters",
+                "target": "link_fields.py:_parts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "292121fd0094f48b4c7287f68266f7c2dfc8cd9606d4ce0b4bcb232dca11ab6e"
+              }
+            ]
+          },
+          "038": {
+            "status": "passed",
+            "context_tokens": 211,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "courier_rules.py:DeliveryPolicy.for_route",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "763f5b3672c76706f5d112b690b94afba0f0f14bdbda958ec6b5fd3bc76c1b5e"
+              }
+            ]
+          },
+          "039": {
+            "status": "passed",
+            "context_tokens": 190,
+            "full_tokens": 387,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "dock_windows.py:Closure.__post_init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "04f45257d5c29cf6aaf864a1cb072148d14ca6e5b547aeabe978e43993b9ea73"
+              },
+              {
+                "rule": "group-before-fold",
+                "target": "dock_windows.py:consolidate",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3a4e6578b8c768208be53bfc70160d3ce86e87eafb3e166d77b71a1247b65084"
+              }
+            ]
+          },
+          "040": {
+            "status": "passed",
+            "context_tokens": 204,
+            "full_tokens": 343,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "ticket_board.py:TicketBoard.__init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "03635fdb88440646c78f8a1e5f3d330d33384a366c75e4948b0e6cdcd5de0d83"
+              },
+              {
+                "rule": "predicate",
+                "target": "ticket_board.py:TicketBoard.move",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "be960dca8fa7bc1eeb44f82b393b78567fd4ec5aef05ca140e7a89787e528ee7"
+              },
+              {
+                "rule": "live-snapshot",
+                "target": "ticket_signals.py:Signal.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d25f1670c6a146a8310e826732d3e6af63a8d61949fbc1811853765c85e4d887"
+              }
+            ]
+          }
+        }
+      },
+      "v3/renamed": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 34,
+          "solved": 37,
+          "proposed": 48,
+          "regressions": 6,
+          "pass1": 85.0,
+          "pass3": 92.5,
+          "regression_rate": 15.0,
+          "avg_attempts": 1.2,
+          "syntax_rate": 100.0,
+          "token_saving": 26.1
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 215,
+            "full_tokens": 305,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_008.py:Obj_013.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "88427365bac4bdf754df714268cb461152838a7b704e790dd2e5103380a66d9a"
+              }
+            ]
+          },
+          "002": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 314,
+            "attempts": [
+              {
+                "rule": "ceil-div",
+                "target": "part_008.py:Obj_011.page_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "efb687cbd7eb927be2aee5f0ad4c414bb6a30867f70be0c89b87a72d3817b48d"
+              }
+            ]
+          },
+          "003": {
+            "status": "failed",
+            "context_tokens": 237,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "part_010.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "d5b5dfdeee957e0bb876ca09669fd49e802031dae9655913994677ca30b593d4"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_010.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f8f91e0893ee87723ec8c3b8abbcfd154d40b2b92728eedc1284eafdbe718de0"
+              },
+              {
+                "rule": "builtin",
+                "target": "part_010.py:routine_011",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "6abbd97c0cc91da69058bef037bc53ce28ef73a47d4f9c86afc9ccc28fbde26a"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 104,
+            "full_tokens": 267,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "part_000.py:Obj_012.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "17a5a03cd62c9b92cd750d9889008769b6f7c5249815ddcc7deb04429ca712cf"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 207,
+            "full_tokens": 308,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "part_010.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7f015b326b62a872769a69e8d1919176f94d5f2afbe29e15af42d1955a45ca0f"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 185,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "part_007.py:Obj_009.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "00dd0585edf6b61d8e07ccaf0be97d405f4e97e8321f1c89deb6ac6c1c62cde9"
+              }
+            ]
+          },
+          "007": {
+            "status": "passed",
+            "context_tokens": 177,
+            "full_tokens": 255,
+            "attempts": [
+              {
+                "rule": "align-arguments",
+                "target": "part_007.py:Obj_009.board_party",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b38d612d07f64d264f7c7deed8eca58624f69e4ccaba309153eb8520e01e6540"
+              }
+            ]
+          },
+          "008": {
+            "status": "passed",
+            "context_tokens": 169,
+            "full_tokens": 268,
+            "attempts": [
+              {
+                "rule": "clear-in-place",
+                "target": "part_006.py:Obj_008.reset_queue",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1d5d779632c69e02879b44cb31d6e30715d3be44b3c9f25645c46d004250c835"
+              }
+            ]
+          },
+          "009": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 365,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "part_007.py:Obj_008.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "8eb6d6b4f8ecfe91674506f7a271e885e0603dae1ef59347b1de889aedb2a9b9"
+              }
+            ]
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 213,
+            "full_tokens": 256,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "part_006.py:Obj_008.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d5a9c5ac3d7ab87a81c5e06e7dff75d5c68cd49b48085300884ab1815902513c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 164,
+            "full_tokens": 305,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_007.py:Obj_009.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "65f2d54b52e9256705e8c62e6f9eb37f6b8050d1cf8ae05d28f67315869e4f7a"
+              }
+            ]
+          },
+          "012": {
+            "status": "passed",
+            "context_tokens": 228,
+            "full_tokens": 299,
+            "attempts": [
+              {
+                "rule": "complete-projection",
+                "target": "part_007.py:Obj_008.cache_key",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0d5c12ea14fe7b2f61c5b0b19aa15edd9edcdca93a34b6c2a50b5ff28f43b964"
+              }
+            ]
+          },
+          "013": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 321,
+            "attempts": [
+              {
+                "rule": "reuse-key",
+                "target": "part_007.py:Obj_010.rename",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "2dcead65c2e2e8121fc9f664435fc3c42102514faeb8f5b8a62a48d8d2186038"
+              }
+            ]
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 273,
+            "full_tokens": 280,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "part_007.py:Obj_008.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "2a39162c34df4c4a410cf668fa43b4ff8e52a7c8ead529f3a63fcfba2036cb43"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 159,
+            "full_tokens": 274,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "part_007.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "31de5c3c81f466f16751375a63f8bac3f55d60f2057e3bcd470c609961edf14e"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 222,
+            "full_tokens": 320,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_006.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ff21e7943860f509a4d55c0ed7f2beada00bcb582060efa8dc877bd13481ab3"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 297,
+            "full_tokens": 312,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "part_011.py:routine_007",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1d284f847438fa4c543774231e8aa3fc0b79c611738eae2a72c2a732f1ba96d7"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 251,
+            "full_tokens": 266,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "part_007.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b0146db2d5dcc489f36e172bf004f15e81513df4b0adcba2ae56b9681e3b1eb8"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 323,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_006.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "79c855ba81ccfa41e13ce583fabe26152178a9b7e0a253583bfa02a2384542d4"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 212,
+            "full_tokens": 255,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "part_007.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e8179ecc60864de4540a3221dab3515c19d94f593b4c9120e443c536a11d09b4"
+              }
+            ]
+          },
+          "021": {
+            "status": "passed",
+            "context_tokens": 191,
+            "full_tokens": 256,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_009.py:Obj_012.visible",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "34691e379e6a85c3685abf69b4cd9a53857e2febd05aa72919c1f574fd8d3932"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_009.py:Obj_012.visible",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b463209ecfaa3c9fc166f7d0d73f340acff36d3060e35931a9be6cb2c26adaad"
+              }
+            ]
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 140,
+            "full_tokens": 222,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "part_000.py:routine_008",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "ee1367c4f721a1323e19b3cc9f085fd1df4605d3b0d9747a24b0c3bd8acd2547"
+              },
+              {
+                "rule": "coalesce-none",
+                "target": "part_000.py:routine_008",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "a3f4e61e70dc70e0f580c3ef5aa3cf90f47cf0c2ad8c4945ede271d7def3a10d"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 220,
+            "full_tokens": 306,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "part_008.py:routine_007",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "195b1f389b8c5b6560971d006abf4316606843a378ed3a17e2f3cb645e4884a1"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 184,
+            "full_tokens": 242,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "part_009.py:Obj_011.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "f31e48e24872f5a5358b904c59e8997c799f5fd09aceb3b73989fb83c9fccea8"
+              },
+              {
+                "rule": "builtin",
+                "target": "part_009.py:Obj_011.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "043019562eca1c490c56141abef1d705b085ebe81a03c412f4d4a8040222c961"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 198,
+            "full_tokens": 243,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "part_008.py:Obj_011.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "c7bc7f24065efdb898d6e009092fd3c33c8994f24209bf6be97854e627e5058e"
+              }
+            ]
+          },
+          "026": {
+            "status": "passed",
+            "context_tokens": 328,
+            "full_tokens": 445,
+            "attempts": [
+              {
+                "rule": "signed-ties",
+                "target": "part_007.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "80e40ac4894b6094cb98353b4569e5619d514bad04a294e6b85029bd34b3e983"
+              }
+            ]
+          },
+          "027": {
+            "status": "passed",
+            "context_tokens": 317,
+            "full_tokens": 347,
+            "attempts": [
+              {
+                "rule": "incremental-codec",
+                "target": "part_010.py:routine_012",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d8876d466e2f7f326304d7b15783c91e6155f991fa336864733ad4b71806b664"
+              }
+            ]
+          },
+          "028": {
+            "status": "passed",
+            "context_tokens": 322,
+            "full_tokens": 410,
+            "attempts": [
+              {
+                "rule": "state-dimension",
+                "target": "part_001.py:routine_011",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b3533f8f7f3ffc9d6b912a6ebbeac40ca639dfdb56fc6fcfdf657af6e20fd1c3"
+              }
+            ]
+          },
+          "029": {
+            "status": "passed",
+            "context_tokens": 268,
+            "full_tokens": 347,
+            "attempts": [
+              {
+                "rule": "preserve-identity",
+                "target": "part_007.py:Obj_009.replace_shift",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ba003ef2a15bc8050127aee44d5a045713f094916ebc97084fb5caabe2e6b081"
+              }
+            ]
+          },
+          "030": {
+            "status": "passed",
+            "context_tokens": 357,
+            "full_tokens": 534,
+            "attempts": [
+              {
+                "rule": "reuse-inverse",
+                "target": "part_008.py:Obj_012.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "92f1372e4153706b34d784e4f0ddc4b7f8eac0dd8fcadc1d83d061846a840bb8"
+              }
+            ]
+          },
+          "031": {
+            "status": "failed",
+            "context_tokens": 247,
+            "full_tokens": 554,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "c03f59aeac63d125276e7f41e1ce7e44fba94800b1e19b76a986dbfeccff8bb4"
+              },
+              {
+                "rule": "boundary",
+                "target": "part_010.py:routine_009",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "0e166fa580e4f4b51e99ec96da42c9aaf8c58ce100ed91ba5f1c1a76da76d155"
+              }
+            ]
+          },
+          "032": {
+            "status": "passed",
+            "context_tokens": 266,
+            "full_tokens": 347,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "part_006.py:Obj_008.send",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "27b69ff1966d66c5b8e079c3b557a2467be6e328acc88e1cae2eb6e99265d8a5"
+              }
+            ]
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 297,
+            "full_tokens": 375,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "part_010.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "614a6eb498538feb0ee9bd141a474ba1f9972bb948f91be1f0327d866a609bd7"
+              }
+            ]
+          },
+          "034": {
+            "status": "failed",
+            "context_tokens": 313,
+            "full_tokens": 382,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "part_000.py:Obj_010.allows",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "dca6ecd3c153c59938bd332d24767d1eac284826b5b2d6f16645fd2295723d55"
+              },
+              {
+                "rule": "predicate",
+                "target": "part_009.py:Obj_011.get",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "4224dae1a50bd7176aad1c5ab41d406d098b4e01ea4a33d25f70519e990d0f52"
+              },
+              {
+                "rule": "predicate",
+                "target": "part_009.py:Obj_011.get",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "5845ed6971a97f54ec604dbb55e0cb32d91f575c3455c92208d5728b17e9a4b9"
+              }
+            ]
+          },
+          "035": {
+            "status": "passed",
+            "context_tokens": 394,
+            "full_tokens": 413,
+            "attempts": [
+              {
+                "rule": "scope-separator",
+                "target": "part_010.py:routine_009",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "a4b3824d4f5e367e5e67f180a3eef212d94e00fd9a1ecb51c5c642c9ec1ba117"
+              }
+            ]
+          },
+          "036": {
+            "status": "passed",
+            "context_tokens": 327,
+            "full_tokens": 356,
+            "attempts": [
+              {
+                "rule": "escape-components",
+                "target": "part_011.py:Obj_013.__init__",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ef8e1a55152b208cc2bb34afc57f2f9e1098673fc2ebad9cb50a00360a5d5a86"
+              }
+            ]
+          },
+          "037": {
+            "status": "passed",
+            "context_tokens": 380,
+            "full_tokens": 517,
+            "attempts": [
+              {
+                "rule": "protected-delimiters",
+                "target": "part_012.py:routine_013",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "25a37d963e02dc1eb32d8757241b9e571706140b0093d7ddd40b8d747e1d5e53"
+              }
+            ]
+          },
+          "038": {
+            "status": "passed",
+            "context_tokens": 201,
+            "full_tokens": 261,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "part_008.py:Obj_012.for_route",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f8f2c331237e3ac1ab54ee3821fa2e37defcde5de9d510aec0427cd07dc1685d"
+              }
+            ]
+          },
+          "039": {
+            "status": "passed",
+            "context_tokens": 187,
+            "full_tokens": 383,
+            "attempts": [
+              {
+                "rule": "group-before-fold",
+                "target": "part_009.py:routine_011",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d48795d3bc1d0e513d92e89e224e87d7753c4bd11bc6b3d7ce221aa5dacbbc60"
+              }
+            ]
+          },
+          "040": {
+            "status": "passed",
+            "context_tokens": 167,
+            "full_tokens": 335,
+            "attempts": [
+              {
+                "rule": "live-snapshot",
+                "target": "part_000.py:Obj_013.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "c79a291b5c644f4284455590e48eaba4d0b05782e14bab090312f75d382bb021"
+              }
+            ]
+          }
+        }
+      },
+      "v3/plain": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 34,
+          "solved": 40,
+          "proposed": 47,
+          "regressions": 6,
+          "pass1": 85.0,
+          "pass3": 100.0,
+          "regression_rate": 15.0,
+          "avg_attempts": 1.175,
+          "syntax_rate": 100.0,
+          "token_saving": 25.11
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 183,
+            "full_tokens": 302,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "tariffs.py:Offer.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "81c34f9cb1c05bb2997367e9277c195933de2b88a2955cdcae51559896709e2f"
+              }
+            ]
+          },
+          "002": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 316,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "backfill.py:backfill_plan",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "7156753d0ed58317225ca82883f599ccd358f6d254b920de53dadbdf807d2e48"
+              },
+              {
+                "rule": "ceil-div",
+                "target": "page_window.py:Window.page_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "031106e5a7139c8e4e39f5b60c6f594ac14251d0951ac6538545ba655b55991c"
+              }
+            ]
+          },
+          "003": {
+            "status": "passed",
+            "context_tokens": 189,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "workdays.py:dates_in_period",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "115a083d1ecca20a3a12e8b8b995c7a31458f8b043ab500c43ae686c47e8c30a"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 270,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "time_bins.py:Clock.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a2f11b88e6594606d18c41e9d02352182b2ee0ed7ef011040fe4645e8276293"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 311,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "occupancy.py:occupancy_events",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e21ffbf7257d77e80db5753cff7bb3249b7ebf8325bd67a9be88db3a41a96429"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 189,
+            "full_tokens": 277,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "quota_account.py:Account.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "615dc4955c8104cd86fdc62ef278c24a77c6ef278ed58b34f2c0176339c4a42c"
+              }
+            ]
+          },
+          "007": {
+            "status": "passed",
+            "context_tokens": 180,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "align-arguments",
+                "target": "boarding_desk.py:BoardingDesk.board_party",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "df65acf5e0596fec86d6265de3265d831f1f5aeda1335d8f6ca1d8c3f66c5143"
+              }
+            ]
+          },
+          "008": {
+            "status": "passed",
+            "context_tokens": 153,
+            "full_tokens": 276,
+            "attempts": [
+              {
+                "rule": "clear-in-place",
+                "target": "shift_queue.py:ShiftQueue.reset_queue",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "9f7f7c46f71b3840ff26280fd0911a3d013ead66a1209a1c74ae26fa275b1fa5"
+              }
+            ]
+          },
+          "009": {
+            "status": "passed",
+            "context_tokens": 258,
+            "full_tokens": 368,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "release_archive.py:ReleaseArchive.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "244e79db6e7aca5f605cbe9708ca7d39206f882c0f9743f1ee42bf009ddade8f"
+              }
+            ]
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 233,
+            "full_tokens": 263,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "order_events.py:OrderEvents.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d988560f1fcff3bf0d1a2670668370dee278aaf3e3317c0ef134897dea0e754c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 162,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "quote_cache.py:StoredQuote.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ad15f8b2ae210a7f6418606df0d1588bce63434547627bd97bad2dc282782e80"
+              }
+            ]
+          },
+          "012": {
+            "status": "passed",
+            "context_tokens": 235,
+            "full_tokens": 307,
+            "attempts": [
+              {
+                "rule": "complete-projection",
+                "target": "catalog_keys.py:Selection.cache_key",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "db4f4bd976edbe8bb510b0bc9e3315ccb3aa87a26e0fd391afa6997ebbea7d4b"
+              }
+            ]
+          },
+          "013": {
+            "status": "passed",
+            "context_tokens": 217,
+            "full_tokens": 328,
+            "attempts": [
+              {
+                "rule": "reuse-key",
+                "target": "profile_book.py:ProfileBook.rename",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d9c269b6977463f4407e01a063940d3692b43af5e54c769a067ca97cd887e44d"
+              }
+            ]
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 281,
+            "full_tokens": 284,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "sku_locks.py:LockPool.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ba2db83812584e44ed5754ac4917e0c6ba4fbd8c6316b7b59961256255a5d61"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 236,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "preview_fetch.py:load_titles",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "aae0b23c65bee2214d99f5fd4f4380bdfd5046d713d6627d6f901f19ff6b8c8b"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 323,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "shelf_label.py:decode_label",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "eaec08cf3a0a250a3356feda8ccaac9c92d527410394cc8a6483e0d97c1da223"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 300,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "episode_fields.py:read_field",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "222cdff4a9cb7ab95f5878932745aaf5362ee92fb5676e0d14e1113ec6ddcb0a"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 269,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "retry_settings.py:read_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "62eb315b370b9310f0d87d69677a0345db733c52896728da99e6de69f36732fc"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 321,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "keyword_text.py:key_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "07359360b712b8b04416c44068a40667a57a36f3675ce489c36dd2fea3248415"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 215,
+            "full_tokens": 258,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "quoted_price.py:parse_unit",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7395da5b25e4ab921113fe76d9a3cec99546f1f1d80e98cb8e3da43b569e7ae6"
+              }
+            ]
+          },
+          "021": {
+            "status": "passed",
+            "context_tokens": 194,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "b0db06b48aebd0c6267e136d52c312ad5eab0d71f089c48e5aabb5db3cdf882a"
+              },
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "49491d049f3cc27033e66c42c7020811b7a7ed4dc9f841efbc65dadbe5e77728"
+              }
+            ]
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 142,
+            "full_tokens": 225,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "48feb16b661c11108d9cee429bb313f6dae1fa983df11729f449b91d447375c6"
+              },
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0cea93c144f09ffeb889a0caef7002841fa9ea88fb02ce408966155a69ac4067"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 223,
+            "full_tokens": 309,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "image_reference.py:parse_release",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "68f250cb6fa22ae90c8e88f2116c8094795eb4548a5a865612f692f90dd92683"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 187,
+            "full_tokens": 245,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "79114567ee5ae76447995e1d2e96a4b1a582a8d049273b5eaadaa12be89e58cc"
+              },
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2357ec319ae9f83c6488c17dfcd53e6e93b350de607f1e4c5b338f5dd5e9aef"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 202,
+            "full_tokens": 248,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "line_selection.py:Selection.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a1f69827e3c720eaa4662e2b590d794fcc96136c147357b7dc3e55fcf8fcbec"
+              }
+            ]
+          },
+          "026": {
+            "status": "passed",
+            "context_tokens": 333,
+            "full_tokens": 449,
+            "attempts": [
+              {
+                "rule": "signed-ties",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ae15022c671d1235b2d4760483090963285b3fead46df3405bd9eac558f61de8"
+              }
+            ]
+          },
+          "027": {
+            "status": "passed",
+            "context_tokens": 320,
+            "full_tokens": 350,
+            "attempts": [
+              {
+                "rule": "incremental-codec",
+                "target": "meter_lines.py:iter_lines",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "fe73b5dcabb868dd7b00a257dbeeff2c83155f2b01e0442979f545223916370d"
+              }
+            ]
+          },
+          "028": {
+            "status": "passed",
+            "context_tokens": 327,
+            "full_tokens": 414,
+            "attempts": [
+              {
+                "rule": "state-dimension",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1b3c10fcea01ed9adfc5921732883d978df517ad150564d46746b64038a23d07"
+              }
+            ]
+          },
+          "029": {
+            "status": "passed",
+            "context_tokens": 277,
+            "full_tokens": 355,
+            "attempts": [
+              {
+                "rule": "preserve-identity",
+                "target": "crew_roster.py:ShiftRoster.replace_shift",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a5cfba74c9dda1154a514b74c64e910e9c5e82d321e1662362438045913f943"
+              }
+            ]
+          },
+          "030": {
+            "status": "passed",
+            "context_tokens": 364,
+            "full_tokens": 540,
+            "attempts": [
+              {
+                "rule": "reuse-inverse",
+                "target": "photo_gallery.py:Gallery.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2d102cc2ae675a754980fc36adabc3386154a508d4f279e331337acf5a15283"
+              }
+            ]
+          },
+          "031": {
+            "status": "passed",
+            "context_tokens": 304,
+            "full_tokens": 560,
+            "attempts": [
+              {
+                "rule": "arithmetic",
+                "target": "group_holds.py:group_lines",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "f9062a31ca2ec0977aae5dc6909a2df1f8af7f2020bee97a59ddba24d0c3e9a0"
+              },
+              {
+                "rule": "compensating-batch",
+                "target": "group_holds.py:HoldDesk.reserve",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "147e322e6fb65e3693f0d0bdb15e2f6c4f5376139d6ba2c310578c4e499b8fa1"
+              }
+            ]
+          },
+          "032": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 354,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "notice_bus.py:NoticeBus.send",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a43e0bc4eca6a33c390d7497e9f46bf5e4815fdaa09aa3ccf32b8d97737adb4"
+              }
+            ]
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 303,
+            "full_tokens": 384,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "carrier_pool.py:query_carriers",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa"
+              }
+            ]
+          },
+          "034": {
+            "status": "passed",
+            "context_tokens": 251,
+            "full_tokens": 386,
+            "attempts": [
+              {
+                "rule": "task-ownership",
+                "target": "policy_cache.py:PolicyCache._refresh",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f95386912072d8935109360631b90326911e390314b62ea78a70b54ad6cfe4c2"
+              }
+            ]
+          },
+          "035": {
+            "status": "passed",
+            "context_tokens": 399,
+            "full_tokens": 419,
+            "attempts": [
+              {
+                "rule": "scope-separator",
+                "target": "image_reference.py:parse_image_ref",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3b69f41ca05eb339ea7f7667fd2cc5c2d56ac225a32584bd6da81567519331c8"
+              }
+            ]
+          },
+          "036": {
+            "status": "passed",
+            "context_tokens": 333,
+            "full_tokens": 362,
+            "attempts": [
+              {
+                "rule": "escape-components",
+                "target": "keyword_watch.py:KeywordWatch.__init__",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b9ceae2982f0f2132558cd2feb3e30d01324dd9bfbb15dad3e7c3d9bbaa8a405"
+              }
+            ]
+          },
+          "037": {
+            "status": "passed",
+            "context_tokens": 378,
+            "full_tokens": 520,
+            "attempts": [
+              {
+                "rule": "protected-delimiters",
+                "target": "link_fields.py:_parts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "292121fd0094f48b4c7287f68266f7c2dfc8cd9606d4ce0b4bcb232dca11ab6e"
+              }
+            ]
+          },
+          "038": {
+            "status": "passed",
+            "context_tokens": 211,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "courier_rules.py:DeliveryPolicy.for_route",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "763f5b3672c76706f5d112b690b94afba0f0f14bdbda958ec6b5fd3bc76c1b5e"
+              }
+            ]
+          },
+          "039": {
+            "status": "passed",
+            "context_tokens": 228,
+            "full_tokens": 387,
+            "attempts": [
+              {
+                "rule": "group-before-fold",
+                "target": "dock_windows.py:consolidate",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3a4e6578b8c768208be53bfc70160d3ce86e87eafb3e166d77b71a1247b65084"
+              }
+            ]
+          },
+          "040": {
+            "status": "passed",
+            "context_tokens": 204,
+            "full_tokens": 343,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "ticket_board.py:TicketBoard.__init__",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "03635fdb88440646c78f8a1e5f3d330d33384a366c75e4948b0e6cdcd5de0d83"
+              },
+              {
+                "rule": "predicate",
+                "target": "ticket_board.py:TicketBoard.move",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 4,
+                "diff_sha256": "be960dca8fa7bc1eeb44f82b393b78567fd4ec5aef05ca140e7a89787e528ee7"
+              },
+              {
+                "rule": "live-snapshot",
+                "target": "ticket_signals.py:Signal.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d25f1670c6a146a8310e826732d3e6af63a8d61949fbc1811853765c85e4d887"
+              }
+            ]
+          }
+        }
+      },
+      "v3/named": {
+        "metrics": {
+          "total": 40,
+          "solved_first": 36,
+          "solved": 40,
+          "proposed": 44,
+          "regressions": 4,
+          "pass1": 90.0,
+          "pass3": 100.0,
+          "regression_rate": 10.0,
+          "avg_attempts": 1.1,
+          "syntax_rate": 100.0,
+          "token_saving": 22.83
+        },
+        "runs": {
+          "001": {
+            "status": "passed",
+            "context_tokens": 183,
+            "full_tokens": 302,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "tariffs.py:Offer.accepts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "81c34f9cb1c05bb2997367e9277c195933de2b88a2955cdcae51559896709e2f"
+              }
+            ]
+          },
+          "002": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 316,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "backfill.py:backfill_plan",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 2,
+                "diff_sha256": "7156753d0ed58317225ca82883f599ccd358f6d254b920de53dadbdf807d2e48"
+              },
+              {
+                "rule": "ceil-div",
+                "target": "page_window.py:Window.page_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "031106e5a7139c8e4e39f5b60c6f594ac14251d0951ac6538545ba655b55991c"
+              }
+            ]
+          },
+          "003": {
+            "status": "passed",
+            "context_tokens": 237,
+            "full_tokens": 295,
+            "attempts": [
+              {
+                "rule": "range-end",
+                "target": "workdays.py:dates_in_period",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "115a083d1ecca20a3a12e8b8b995c7a31458f8b043ab500c43ae686c47e8c30a"
+              }
+            ]
+          },
+          "004": {
+            "status": "passed",
+            "context_tokens": 197,
+            "full_tokens": 270,
+            "attempts": [
+              {
+                "rule": "floor-div",
+                "target": "time_bins.py:Clock.bin_index",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a2f11b88e6594606d18c41e9d02352182b2ee0ed7ef011040fe4645e8276293"
+              }
+            ]
+          },
+          "005": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 311,
+            "attempts": [
+              {
+                "rule": "tie-order",
+                "target": "occupancy.py:occupancy_events",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "e21ffbf7257d77e80db5753cff7bb3249b7ebf8325bd67a9be88db3a41a96429"
+              }
+            ]
+          },
+          "006": {
+            "status": "passed",
+            "context_tokens": 189,
+            "full_tokens": 277,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "quota_account.py:Account.apply_plan",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "615dc4955c8104cd86fdc62ef278c24a77c6ef278ed58b34f2c0176339c4a42c"
+              }
+            ]
+          },
+          "007": {
+            "status": "passed",
+            "context_tokens": 180,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "align-arguments",
+                "target": "boarding_desk.py:BoardingDesk.board_party",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "df65acf5e0596fec86d6265de3265d831f1f5aeda1335d8f6ca1d8c3f66c5143"
+              }
+            ]
+          },
+          "008": {
+            "status": "passed",
+            "context_tokens": 171,
+            "full_tokens": 276,
+            "attempts": [
+              {
+                "rule": "clear-in-place",
+                "target": "shift_queue.py:ShiftQueue.reset_queue",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "9f7f7c46f71b3840ff26280fd0911a3d013ead66a1209a1c74ae26fa275b1fa5"
+              }
+            ]
+          },
+          "009": {
+            "status": "passed",
+            "context_tokens": 258,
+            "full_tokens": 368,
+            "attempts": [
+              {
+                "rule": "deep-snapshot",
+                "target": "release_archive.py:ReleaseArchive.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "244e79db6e7aca5f605cbe9708ca7d39206f882c0f9743f1ee42bf009ddade8f"
+              }
+            ]
+          },
+          "010": {
+            "status": "passed",
+            "context_tokens": 222,
+            "full_tokens": 263,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "order_events.py:OrderEvents.notify",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d988560f1fcff3bf0d1a2670668370dee278aaf3e3317c0ef134897dea0e754c"
+              }
+            ]
+          },
+          "011": {
+            "status": "passed",
+            "context_tokens": 184,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "quote_cache.py:StoredQuote.valid_at",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ad15f8b2ae210a7f6418606df0d1588bce63434547627bd97bad2dc282782e80"
+              }
+            ]
+          },
+          "012": {
+            "status": "passed",
+            "context_tokens": 235,
+            "full_tokens": 307,
+            "attempts": [
+              {
+                "rule": "complete-projection",
+                "target": "catalog_keys.py:Selection.cache_key",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "db4f4bd976edbe8bb510b0bc9e3315ccb3aa87a26e0fd391afa6997ebbea7d4b"
+              }
+            ]
+          },
+          "013": {
+            "status": "passed",
+            "context_tokens": 217,
+            "full_tokens": 328,
+            "attempts": [
+              {
+                "rule": "reuse-key",
+                "target": "profile_book.py:ProfileBook.rename",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d9c269b6977463f4407e01a063940d3692b43af5e54c769a067ca97cd887e44d"
+              }
+            ]
+          },
+          "014": {
+            "status": "passed",
+            "context_tokens": 281,
+            "full_tokens": 284,
+            "attempts": [
+              {
+                "rule": "persistent-default",
+                "target": "sku_locks.py:LockPool.acquire_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3ba2db83812584e44ed5754ac4917e0c6ba4fbd8c6316b7b59961256255a5d61"
+              }
+            ]
+          },
+          "015": {
+            "status": "passed",
+            "context_tokens": 236,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "preview_fetch.py:load_titles",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "aae0b23c65bee2214d99f5fd4f4380bdfd5046d713d6627d6f901f19ff6b8c8b"
+              }
+            ]
+          },
+          "016": {
+            "status": "passed",
+            "context_tokens": 225,
+            "full_tokens": 323,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "shelf_label.py:decode_label",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "eaec08cf3a0a250a3356feda8ccaac9c92d527410394cc8a6483e0d97c1da223"
+              }
+            ]
+          },
+          "017": {
+            "status": "passed",
+            "context_tokens": 300,
+            "full_tokens": 315,
+            "attempts": [
+              {
+                "rule": "split-once",
+                "target": "episode_fields.py:read_field",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "222cdff4a9cb7ab95f5878932745aaf5362ee92fb5676e0d14e1113ec6ddcb0a"
+              }
+            ]
+          },
+          "018": {
+            "status": "passed",
+            "context_tokens": 254,
+            "full_tokens": 269,
+            "attempts": [
+              {
+                "rule": "strict-int",
+                "target": "retry_settings.py:read_count",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "62eb315b370b9310f0d87d69677a0345db733c52896728da99e6de69f36732fc"
+              }
+            ]
+          },
+          "019": {
+            "status": "passed",
+            "context_tokens": 321,
+            "full_tokens": 278,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "keyword_text.py:key_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "07359360b712b8b04416c44068a40667a57a36f3675ce489c36dd2fea3248415"
+              }
+            ]
+          },
+          "020": {
+            "status": "passed",
+            "context_tokens": 215,
+            "full_tokens": 258,
+            "attempts": [
+              {
+                "rule": "decimal-text",
+                "target": "quoted_price.py:parse_unit",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "7395da5b25e4ab921113fe76d9a3cec99546f1f1d80e98cb8e3da43b569e7ae6"
+              }
+            ]
+          },
+          "021": {
+            "status": "passed",
+            "context_tokens": 171,
+            "full_tokens": 259,
+            "attempts": [
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "b0db06b48aebd0c6267e136d52c312ad5eab0d71f089c48e5aabb5db3cdf882a"
+              },
+              {
+                "rule": "boundary",
+                "target": "platform_slots.py:Slot.visible",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "49491d049f3cc27033e66c42c7020811b7a7ed4dc9f841efbc65dadbe5e77728"
+              }
+            ]
+          },
+          "022": {
+            "status": "passed",
+            "context_tokens": 142,
+            "full_tokens": 225,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 1,
+                "diff_sha256": "48feb16b661c11108d9cee429bb313f6dae1fa983df11729f449b91d447375c6"
+              },
+              {
+                "rule": "coalesce-none",
+                "target": "track_settings.py:settings_for",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0cea93c144f09ffeb889a0caef7002841fa9ea88fb02ce408966155a69ac4067"
+              }
+            ]
+          },
+          "023": {
+            "status": "passed",
+            "context_tokens": 223,
+            "full_tokens": 309,
+            "attempts": [
+              {
+                "rule": "method",
+                "target": "image_reference.py:parse_release",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "68f250cb6fa22ae90c8e88f2116c8094795eb4548a5a865612f692f90dd92683"
+              }
+            ]
+          },
+          "024": {
+            "status": "passed",
+            "context_tokens": 187,
+            "full_tokens": 245,
+            "attempts": [
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": false,
+                "syntax_ok": true,
+                "regressions": 3,
+                "diff_sha256": "79114567ee5ae76447995e1d2e96a4b1a582a8d049273b5eaadaa12be89e58cc"
+              },
+              {
+                "rule": "builtin",
+                "target": "music_filters.py:Filters.matches",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2357ec319ae9f83c6488c17dfcd53e6e93b350de607f1e4c5b338f5dd5e9aef"
+              }
+            ]
+          },
+          "025": {
+            "status": "passed",
+            "context_tokens": 202,
+            "full_tokens": 248,
+            "attempts": [
+              {
+                "rule": "slice-end",
+                "target": "line_selection.py:Selection.extract",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a1f69827e3c720eaa4662e2b590d794fcc96136c147357b7dc3e55fcf8fcbec"
+              }
+            ]
+          },
+          "026": {
+            "status": "passed",
+            "context_tokens": 406,
+            "full_tokens": 449,
+            "attempts": [
+              {
+                "rule": "signed-ties",
+                "target": "rental_ledger.py:peak_usage",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "ae15022c671d1235b2d4760483090963285b3fead46df3405bd9eac558f61de8"
+              }
+            ]
+          },
+          "027": {
+            "status": "passed",
+            "context_tokens": 320,
+            "full_tokens": 350,
+            "attempts": [
+              {
+                "rule": "incremental-codec",
+                "target": "meter_lines.py:iter_lines",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "fe73b5dcabb868dd7b00a257dbeeff2c83155f2b01e0442979f545223916370d"
+              }
+            ]
+          },
+          "028": {
+            "status": "passed",
+            "context_tokens": 327,
+            "full_tokens": 414,
+            "attempts": [
+              {
+                "rule": "state-dimension",
+                "target": "transit_fares.py:cheapest_fare",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "1b3c10fcea01ed9adfc5921732883d978df517ad150564d46746b64038a23d07"
+              }
+            ]
+          },
+          "029": {
+            "status": "passed",
+            "context_tokens": 277,
+            "full_tokens": 355,
+            "attempts": [
+              {
+                "rule": "preserve-identity",
+                "target": "crew_roster.py:ShiftRoster.replace_shift",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a5cfba74c9dda1154a514b74c64e910e9c5e82d321e1662362438045913f943"
+              }
+            ]
+          },
+          "030": {
+            "status": "passed",
+            "context_tokens": 364,
+            "full_tokens": 540,
+            "attempts": [
+              {
+                "rule": "reuse-inverse",
+                "target": "photo_gallery.py:Gallery.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b2d102cc2ae675a754980fc36adabc3386154a508d4f279e331337acf5a15283"
+              }
+            ]
+          },
+          "031": {
+            "status": "passed",
+            "context_tokens": 350,
+            "full_tokens": 560,
+            "attempts": [
+              {
+                "rule": "compensating-batch",
+                "target": "group_holds.py:HoldDesk.reserve",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "147e322e6fb65e3693f0d0bdb15e2f6c4f5376139d6ba2c310578c4e499b8fa1"
+              }
+            ]
+          },
+          "032": {
+            "status": "passed",
+            "context_tokens": 210,
+            "full_tokens": 354,
+            "attempts": [
+              {
+                "rule": "snapshot-iteration",
+                "target": "notice_bus.py:NoticeBus.send",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "0a43e0bc4eca6a33c390d7497e9f46bf5e4815fdaa09aa3ccf32b8d97737adb4"
+              }
+            ]
+          },
+          "033": {
+            "status": "passed",
+            "context_tokens": 303,
+            "full_tokens": 384,
+            "attempts": [
+              {
+                "rule": "submission-order",
+                "target": "carrier_pool.py:query_carriers",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "6aca67b66ebc5c99ded5e4088fe3bf8db5b0d38136a5a6f847aac6a5f585a3aa"
+              }
+            ]
+          },
+          "034": {
+            "status": "passed",
+            "context_tokens": 289,
+            "full_tokens": 386,
+            "attempts": [
+              {
+                "rule": "task-ownership",
+                "target": "policy_cache.py:PolicyCache._refresh",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "f95386912072d8935109360631b90326911e390314b62ea78a70b54ad6cfe4c2"
+              }
+            ]
+          },
+          "035": {
+            "status": "passed",
+            "context_tokens": 399,
+            "full_tokens": 419,
+            "attempts": [
+              {
+                "rule": "scope-separator",
+                "target": "image_reference.py:parse_image_ref",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3b69f41ca05eb339ea7f7667fd2cc5c2d56ac225a32584bd6da81567519331c8"
+              }
+            ]
+          },
+          "036": {
+            "status": "passed",
+            "context_tokens": 333,
+            "full_tokens": 362,
+            "attempts": [
+              {
+                "rule": "escape-components",
+                "target": "keyword_watch.py:KeywordWatch.__init__",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "b9ceae2982f0f2132558cd2feb3e30d01324dd9bfbb15dad3e7c3d9bbaa8a405"
+              }
+            ]
+          },
+          "037": {
+            "status": "passed",
+            "context_tokens": 378,
+            "full_tokens": 520,
+            "attempts": [
+              {
+                "rule": "protected-delimiters",
+                "target": "link_fields.py:_parts",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "292121fd0094f48b4c7287f68266f7c2dfc8cd9606d4ce0b4bcb232dca11ab6e"
+              }
+            ]
+          },
+          "038": {
+            "status": "passed",
+            "context_tokens": 211,
+            "full_tokens": 272,
+            "attempts": [
+              {
+                "rule": "coalesce-none",
+                "target": "courier_rules.py:DeliveryPolicy.for_route",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "763f5b3672c76706f5d112b690b94afba0f0f14bdbda958ec6b5fd3bc76c1b5e"
+              }
+            ]
+          },
+          "039": {
+            "status": "passed",
+            "context_tokens": 295,
+            "full_tokens": 387,
+            "attempts": [
+              {
+                "rule": "group-before-fold",
+                "target": "dock_windows.py:consolidate",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "3a4e6578b8c768208be53bfc70160d3ce86e87eafb3e166d77b71a1247b65084"
+              }
+            ]
+          },
+          "040": {
+            "status": "passed",
+            "context_tokens": 233,
+            "full_tokens": 343,
+            "attempts": [
+              {
+                "rule": "live-snapshot",
+                "target": "ticket_signals.py:Signal.publish",
+                "passed": true,
+                "syntax_ok": true,
+                "regressions": 0,
+                "diff_sha256": "d25f1670c6a146a8310e826732d3e6af63a8d61949fbc1811853765c85e4d887"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "prompts_sha256": "2891e1746ce4c8bea74cb5a2eaf04fb28bb4c860c23543bc00e74e53de354f98"
+  }
+}
