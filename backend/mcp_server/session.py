@@ -13,6 +13,7 @@ from difflib import SequenceMatcher
 from threading import Lock
 
 from backend.benchmark.catalog import lookup
+from backend.engine.context import production
 from backend.indexer import RepoIndex
 from backend.sandbox import Workspace
 from backend.sandbox.patch import PatchError, apply_diff
@@ -59,6 +60,23 @@ class Scratch:
 
     def repo_map(self, max_chars: int) -> dict:
         return {"repo_map": self.index.repo_map(max_chars), "files": list(self.index.files)}
+
+    def inspector_arguments(self) -> dict:
+        """Seed read-only requests from this scratch revision, including non-default cases."""
+        symbol = next(
+            (s for s in self.index.symbols if production(s.path) and not s.name.startswith("_")),
+            None,
+        )
+        if symbol is None:
+            return {}
+        return {
+            "read_code_slice": {
+                "path": symbol.path,
+                "start": symbol.start,
+                "end": min(symbol.end, symbol.start + 24),
+            },
+            "search_symbol_refs": {"name": symbol.name},
+        }
 
     def read(self, path: str, start: int, end: int) -> dict:
         if path not in self.index.files:

@@ -9,6 +9,7 @@ from time import perf_counter
 from typing import Annotated, Any
 
 from anyio.to_thread import run_sync
+from jsonschema import Draft202012Validator
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import Tool, ToolAnnotations
@@ -22,6 +23,7 @@ Line = Annotated[int, Field(ge=1, le=1_000_000, strict=True)]
 _READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 _PATCH = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
 _TEST = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=True)
+_INVALID_ARGS = "Invalid type, range or missing argument."
 
 
 class RepoServer(FastMCP):
@@ -52,19 +54,19 @@ class RepoServer(FastMCP):
         return tools
 
     async def call_tool(self, name: str, arguments: dict[str, Any]):
-        # FastMCP ignores extra keys by default. Reject unknown arguments
-        # explicitly so, e.g., a raw command cannot silently become a pytest run.
         start = perf_counter()
         schemas = {tool.name: tool.inputSchema for tool in await self.list_tools()}
         status, message = "error", "Interrupted"
         try:
             if name not in schemas:
                 raise Denied("Unknown tool.")
-            if (
-                not isinstance(arguments, dict)
-                or arguments.keys() - schemas[name]["properties"].keys()
-            ):
-                raise Denied("Unexpected arguments. Use the published tool schema.")
+            # Check the wire values before FastMCP drops extra keys or parses
+            # the string "null" as an omitted revision check.
+            error = next(Draft202012Validator(schemas[name]).iter_errors(arguments), None)
+            if error is not None:
+                if error.validator == "additionalProperties":
+                    raise Denied("Unexpected arguments. Use the published tool schema.")
+                raise Denied(_INVALID_ARGS)
             result = await super().call_tool(name, arguments)
             status, message = "ok", "Completed"
             return result
@@ -76,7 +78,7 @@ class RepoServer(FastMCP):
             if isinstance(cause, Denied):
                 status, message = "blocked", str(cause)
             elif isinstance(cause, ValidationError):
-                status, message = "blocked", "Invalid type, range or missing argument."
+                status, message = "blocked", _INVALID_ARGS
             else:
                 status, message = "error", "Tool execution failed."
             raise ToolError(message) from None

@@ -19,7 +19,10 @@ type Audit = {
   time: string; tool: string; message: string; status: 'ok' | 'blocked' | 'error'
   duration_ms: number; case_id: string
 }
-type Catalog = { case_id: string; tools: Tool[]; audit: Audit[] }
+type Catalog = {
+  case_id: string; tools: Tool[]; audit: Audit[]
+  suggestions?: { revision?:number; read_code_slice?:object; search_symbol_refs?:object }
+}
 type Example = {
   request: { jsonrpc: string; id: number; method: string; params: { name: string; arguments: object } }
   result: unknown
@@ -70,12 +73,15 @@ function JsonBlock({ value }: { value: unknown }) {
   </div>
 }
 
-function Inspector({ tool, example, live, refresh, exampleId }: {
+function Inspector({ tool, example, live, refresh, exampleId, suggestions }: {
   tool: Tool; example?: Example; live: boolean; refresh: () => void; exampleId: string
+  suggestions: Catalog['suggestions']
 }) {
   const allowed = live && readOnly.has(tool.name) && tool.annotations?.readOnlyHint === true
   const [pane, setPane] = useState<Pane>('request')
-  const defaults = JSON.stringify(example?.request.params.arguments ?? {}, null, 2)
+  const suggested = allowed && (tool.name === 'read_code_slice' || tool.name === 'search_symbol_refs')
+    ? suggestions?.[tool.name] : example?.request.params.arguments
+  const defaults = JSON.stringify(suggested ?? {}, null, 2)
   const [draft, setDraft] = useState(defaults)
   const [editing, setEditing] = useState(false)
   const [result, setResult] = useState<unknown>()
@@ -89,10 +95,9 @@ function Inspector({ tool, example, live, refresh, exampleId }: {
     params: { name: tool.name, arguments: args },
   }
   const value = {
-    request, response: result ?? example?.result, input: tool.inputSchema, output: tool.outputSchema,
+    request, response: allowed ? result : example?.result, input: tool.inputSchema, output: tool.outputSchema,
   }[pane]
-  const showingExample = (pane === 'response' && result === undefined) ||
-    (pane === 'request' && draft === defaults && !editing && result === undefined)
+  const showingExample = !allowed && (pane === 'response' || pane === 'request')
 
   async function run() {
     if (!allowed || !args || busy) return
@@ -279,7 +284,8 @@ function Registry({ live, onSettings }: Props) {
         </select>
       </section>
       <div ref={detail} className="tv-middle">
-        <Inspector key={current.name} tool={current} live={live} refresh={refresh}
+        <Inspector key={catalog.case_id + ':' + current.name + ':' + (catalog.suggestions?.revision ?? '')}
+          tool={current} live={live} refresh={refresh} suggestions={catalog.suggestions}
           example={archive.examples[current.name]} exampleId={archive.case_id} />
       </div>
       <AuditLog audit={catalog.audit} select={reveal} />

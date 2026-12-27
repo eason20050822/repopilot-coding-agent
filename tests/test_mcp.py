@@ -16,7 +16,9 @@ from mcp.types import LATEST_PROTOCOL_VERSION
 from starlette.applications import Starlette
 from starlette.testclient import TestClient
 
-from backend.benchmark.catalog import lookup
+from backend.api import create_app
+from backend.benchmark.catalog import catalog, lookup
+from backend.config import Settings
 from backend.mcp_server import audit_log, build_mcp, tools_catalog
 from backend.sandbox.patch import make_diff
 
@@ -72,6 +74,24 @@ def call(client, tool, **kwargs):
     result = rpc(client, "tools/call", {"name": tool, "arguments": kwargs})
     assert not result.get("isError"), result
     return result["structuredContent"]
+
+
+@pytest.mark.parametrize("case_id", catalog().keys())
+def test_inspector_arguments_follow_the_configured_case(case_id, tmp_path):
+    settings = Settings(database=tmp_path / "audit.db", mcp_case=case_id)
+    with TestClient(
+        create_app(settings),
+        base_url="http://127.0.0.1:8765",
+        headers={"Accept": "application/json, text/event-stream"},
+    ) as client:
+        inspector = client.get("/api/tools").json()
+        seed = inspector["suggestions"]
+        assert seed["case_id"] == inspector["case_id"] == case_id
+        snippet = call(client, "read_code_slice", **seed["read_code_slice"])
+        symbols = call(client, "search_symbol_refs", **seed["search_symbol_refs"])
+        assert symbols["name"] in snippet["code"]
+        assert symbols["case_id"] == snippet["case_id"] == case_id
+        assert symbols["revision"] == snippet["revision"] == seed["revision"] == 0
 
 
 def diff_for(replacement: str):
@@ -170,6 +190,22 @@ def test_blocked_inputs(mcp_http, name, args):
     assert result["isError"]
     assert audit_log(server)[-1]["status"] == "blocked"
     assert "private" not in json.dumps(audit_log(server))
+
+
+def test_http_revision_distinguishes_json_null_from_string(mcp_http):
+    client, server = mcp_http
+    diff = diff_for("weight <= self.limit_grams")
+    for name, args in (("apply_unified_diff", {"diff": diff}), ("run_pytest_sandbox", {})):
+        result = rpc(
+            client,
+            "tools/call",
+            {"name": name, "arguments": {**args, "expected_revision": "null"}},
+        )
+        assert result["isError"]
+        assert audit_log(server)[-1]["status"] == "blocked"
+    assert call(client, "git_diff_summary")["revision"] == 0
+    assert call(client, "apply_unified_diff", diff=diff, expected_revision=None)["revision"] == 1
+    assert call(client, "run_pytest_sandbox", expected_revision=None)["returncode"] == 0
 
 
 def test_syntax_error_rolls_back(mcp_http):

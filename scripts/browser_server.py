@@ -5,8 +5,8 @@ from tempfile import TemporaryDirectory
 
 import uvicorn
 
+from backend.api import create_app
 from backend.config import Settings
-from backend.main import create_app
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="repo-e2e-") as tmp:
@@ -20,7 +20,9 @@ if __name__ == "__main__":
             "\ndef test_above():\n    assert not fits(21,20)\n",
             encoding="utf8",
         )
-        settings = Settings(database=Path(tmp) / "history.db", trusted=(local.resolve(),))
+        settings = Settings(
+            database=Path(tmp) / "history.db", trusted=(local.resolve(),), mcp_case="021"
+        )
         app = create_app(settings)
 
         @app.get("/test/fixture")
