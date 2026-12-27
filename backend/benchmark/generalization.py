@@ -14,7 +14,8 @@ from .catalog import available, catalog
 from .freeze import verify_suite
 from .localization import score
 from .metrics import summarize
-from .run_swe_eval import check, evaluate, write
+from .recording import evaluate
+from .run_swe_eval import check, write
 
 PRIMARY = Path("backend/benchmark/experiments")
 PUBLIC = Path("frontend/public/data/v3")
@@ -106,6 +107,9 @@ def audit(result: dict, replays: dict) -> dict:
                 counters["runs"] += 1
                 counters["proposals"] += len(report.attempts)
                 counters["rollbacks"] += sum(a.rolled_back for a in report.attempts)
+                counters["validation_timeouts"] += sum(
+                    a.detail == "pytest timeout" for a in report.attempts
+                )
                 counters["pytest"] += 1 + sum(a.syntax_ok for a in report.attempts)
             full = records[STRATEGIES[-1]]
             events = replays[case][version]
@@ -115,8 +119,13 @@ def audit(result: dict, replays: dict) -> dict:
             checks = [r["data"] for r in events if "returncode" in r["data"]]
             if len(checks) != 1 + sum(a["syntax_ok"] for a in attempts):
                 raise ValueError(f"{version}/{case}: unaccounted pytest calls")
-            if any(c["timed_out"] for c in checks) or checks[0]["skipped"]:
+            if checks[0]["timed_out"] or checks[0]["skipped"]:
                 raise ValueError(f"{version}/{case}: incomplete baseline or timeout")
+            if [c["timed_out"] for c in checks[1:]] != [
+                a["detail"] == "pytest timeout" for a in attempts if a["syntax_ok"]
+            ]:
+                raise ValueError("Validation timeout does not match the patch outcome")
+            counters["full_timeouts"] += sum(c["timed_out"] for c in checks[1:])
             searches = [e for e in events if "targets" in e["data"]]
             if not 1 <= len(searches) <= 3:
                 raise ValueError("Retrieval budget exceeded")
@@ -163,7 +172,7 @@ def run(version: str, workers: int, readonly: bool, output: Path | None) -> None
     versions = list(VERSIONS) if version == "all" else ["v3"]
     if not readonly and version != "all" and output and output.resolve() == PROJECT:
         raise ValueError("A single-version experiment requires a separate directory")
-    result, replays = evaluate(versions, workers, extended=True)
+    result, replays = evaluate(versions, workers)
     if verify_suite() != frozen:
         raise RuntimeError("Study inputs changed during evaluation")
     result.update(frozen)
