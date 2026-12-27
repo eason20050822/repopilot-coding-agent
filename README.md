@@ -71,6 +71,8 @@ macOS 或 Linux 可运行 `python3 scripts/start_local.py`。首次启动安装�
 
 把各策略通过的补丁按题号和内容去重后，共有 26 份。依据原项目接口另写的 31 条用例在原代码中有 30 条失败，套用归档补丁后 31 条全部通过。补充验收只复查已有成功记录，不能用来推算新题通过率。
 
+在[评测看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval)切换到「新增题」，展开「故障定位」。v2 的 15 题都至少有一次把参考函数放进上下文，8 题生成过针对该函数的候选，只有 1 题通过。打开 026 可以看到三次检索的实际顺序，理解为何定位到函数仍可能改错条件。[位置标注](backend/benchmark/locations/)仅在运行结束后参与统计。
+
 [完整报告与五个失败复盘](docs/SWE_BENCH_REPORT.md) · [逐轮原始数据](backend/benchmark/results.json) · [六组对照记录](backend/benchmark/controls.json) · [补充验收](backend/benchmark/acceptance.json)
 
 ### 复现评测与测试
@@ -97,10 +99,11 @@ npm run test:e2e
 
 常规 pytest 只收集 [tests](tests/) 下的工程测试。题库原始代码故意保留缺陷，各题测试在各自临时副本内由评测器运行。Playwright 使用 4173 端口预览生产构建。设置 `REPOPILOT_LIVE=1` 会额外启动临时数据库和测试服务，请先释放 8765 端口。
 
-两项耗时检查独立运行，常规测试无需等它们结束。
+以下耗时检查可以单独运行，常规测试无需等它们结束。
 
 - 在项目根目录运行 `python -m scripts.approval_soak`，通过随机端口实际等待 600 秒，核对两次 SSE 重连、审批超时和过期批准。
 - 在 `frontend` 完成构建后运行 `npm run test:replays -- --width 390 --speed 1 --approve`，在同一个手机宽度页面逐轮批准 80 条记录。去掉 `--approve` 可验证自动播放，`--speed` 可选 0.5、1、2、4。测试期间请保留当前 `dist` 内容。
+- 在 `frontend` 运行 `npm run test:matrix` 会启动使用独立数据库的本机服务和 Chromium，逐一选择 40 个项目、两个版本。它会实跑 pytest，下载每轮候选并批准，再核对 SSE 序号、日志结尾、回滚记录和最终结果。只想验证几个项目时，在 PowerShell 里先设置 `$env:REPOPILOT_MATRIX_CASES='021,026,030'`。运行后用 `$env:REPOPILOT_MATRIX_CASES=$null` 恢复完整范围。
 
 ## 从源码理解系统
 

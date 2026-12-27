@@ -266,6 +266,10 @@ v2 依次选出 `cheapest`、`book_freight`、`Offer.accepts`，输出 `211 302`
 
 前面的 Python 示例把事件放进内存列表。走 HTTP 时，[main.py](../backend/main.py) 创建默认应用，[api.py](../backend/api.py) 提供接口，[service.py](../backend/service.py) 管理任务与人工决策，[history.py](../backend/history.py) 写 SQLite。图节点依旧使用同一个 `run_repair`。独立测试服务直接导入应用工厂并传入临时配置，不读取个人的环境文件或审计库。
 
+**为什么进程退出后还要等日志？** pytest 退出时，输出管道里可能还有数据，最后一次写数据库也可能尚未返回。[读取线程](../backend/sandbox/runner.py)在进程结束后读到文件尾，随后才关闭管道。服务立即保存首行，对后续连续日志分批写入 SQLite，遇到状态变化会先写完暂存行。每行仍有自己的序号，重连时可从批次中间继续读。一个批次里若长时间没有新行，剩余内容会等下一条事件到达再刷新。
+
+可以运行[真实浏览器矩阵](../frontend/e2e/matrix.spec.ts)验证整个过程。在 `frontend` 目录构建后执行 `npm run test:matrix`，浏览器会逐题下载候选并审批。检查项包括每次 pytest 的总结行、连续的事件序号和 SQLite 最终报告。仅检查序号不足以发现管道在读取结束前被关闭，因为还没读到的日志不会分配序号。
+
 在本机服务启动后，用另一个 PowerShell 窗口跑一次不需人工审批的 001。`curl.exe -N` 会边收到数据边显示。最后一行命令只取任务状态。
 
 ```powershell
@@ -376,6 +380,8 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 ### 主实验核对什么
 
 [catalog.py](../backend/benchmark/catalog.py) 按题号加载 `case.json`，清单只含题号、类别、标题和问题描述。具体行为由各题的 pytest 测试约束。[run_swe_eval.py](../backend/benchmark/run_swe_eval.py) 默认跑两个版本，每版 40 题、3 种策略，共 240 次独立修复任务。一次任务包含基线和零次或多次补丁验证。各组固定本地引擎与 LangGraph，每次测试限时 30 秒，检查题库指纹和各组基线是否一致。
+
+每一次 `LOCALIZE` 事件中的 `targets` 按检索顺序保存片段标识。待求解结束，[localization.py](../backend/benchmark/localization.py) 才读取[独立位置标注](../backend/benchmark/locations/)并比较排名。每题指定一个参考函数，标注不进入模型、索引或测试副本。打开 [005](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=005&version=v2)，注意首轮没有召回 `occupancy_events`，第二轮才选中。对照 [026](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=026&version=v2)，那里三次检索都包含参考函数，但候选没有表达需要的排序规则。
 
 | 策略 | 如何选代码 | 预算 |
 | --- | --- | --- |

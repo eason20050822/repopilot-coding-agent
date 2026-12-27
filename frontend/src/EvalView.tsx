@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import {
   ArrowRight, ChartColumn, Check, ChevronDown, CircleHelp, Download, FileCode2,
-  ListChecks, RotateCcw, Search, Table2, Terminal, X,
+  ListChecks, LocateFixed, RotateCcw, Search, Table2, Terminal, X,
 } from 'lucide-react'
 import { dataPath, loadData } from './api'
 import { STRATEGIES } from './evaluation'
@@ -16,6 +16,14 @@ import './EvalView.css'
 
 type Props = { onSelect: (id: string, version: string) => void }
 type Versions = [string, Experiment][]
+type Label = { target: string; why: string }
+type Retrieval = { rankings: string[][]; edited: boolean }
+export type Localization = {
+  source_sha256: string
+  labels: Record<string, Label>
+  versions: Record<string, Record<string, Retrieval>>
+}
+type Matches = Record<string, Label & Retrieval>
 const full: Strategy = 'RepoPilot-Full'
 const names = ['单文件', '单轮 AST', '完整流程']
 const colors = ['#8294b1', '#7dafff', '#51dec1']
@@ -165,6 +173,65 @@ function Recovery({ versions, selected }: { versions: Versions; selected: string
   </section>
 }
 
+// Ignore a stale or incomplete sidecar instead of counting missing traces as misses.
+function matchReferences(data: Evaluation, audit: Localization | undefined, version: string): Matches | undefined {
+  if (!audit || audit.source_sha256 !== data.source_sha256) return
+  const runs = audit.versions?.[version]
+  const matches: Matches = {}
+  for (const {id} of data.cases) {
+    const label = audit.labels?.[id], run = runs?.[id]
+    if (typeof label?.target !== 'string' || typeof label.why !== 'string' ||
+      typeof run?.edited !== 'boolean' || !Array.isArray(run.rankings) ||
+      !run.rankings.every(row => Array.isArray(row) && row.every(name => typeof name === 'string'))) return
+    matches[id] = { ...label, rankings:run.rankings, edited:run.edited }
+  }
+  return matches
+}
+
+function LocationSummary({ matches, exp, version }: { matches: Matches; exp: Experiment; version: string }) {
+  // The current experiment already includes exactly the cases in this partition.
+  const ids = Object.keys(exp.runs)
+  const rows = ids.map(id => matches[id])
+  const top3 = rows.filter(r => r.rankings[0]?.slice(0, 3).includes(r.target)).length
+  const counts = [
+    ['首轮第 1 位', rows.filter(r => r.rankings[0]?.[0] === r.target).length],
+    ['首轮前 3 位', top3],
+    ['任一轮命中', rows.filter(r => r.rankings.some(list => list.includes(r.target))).length],
+    ['曾生成修改候选', rows.filter(r => r.edited).length],
+  ] as const
+  const unresolved = ids.filter(id => matches[id].edited && !successful(exp.runs[id][full])).length
+  return <details className="rp-eval-locations" aria-label="故障定位统计">
+    <summary>
+      <LocateFixed size={16} aria-hidden="true" />
+      <strong>故障定位</strong>
+      <span>{version} 完整流程 · 首轮前 3 位命中 <b>{top3}/{rows.length}</b> 题</span>
+      <ChevronDown size={15} aria-hidden="true" />
+    </summary>
+    <dl>{counts.map(([term, count]) => <div key={term}>
+      <dt>{term}</dt><dd>{count} / {rows.length}</dd>
+    </div>)}</dl>
+    <p>每题独立标注一处参考函数，按题计数。命中表示检索到了该函数，生成候选后仍需通过测试。
+      本组有 {unresolved} 题曾尝试修改参考函数，最终仍未通过。</p>
+  </details>
+}
+
+function LocationDetail({ match }: { match: Matches[string] }) {
+  const {target, why, rankings, edited} = match
+  return <details className="rp-eval-reference" aria-label="参考函数与检索排名">
+    <summary>参考函数与检索排名 · {edited ? '已生成修改候选' : '未生成该函数的修改候选'}</summary>
+    <code>{target}</code>
+    <p>{why}</p>
+    {rankings.map((names, i) => {
+      const rank = names.indexOf(target) + 1
+      return <div key={i}>
+        <b>第 {i + 1} 次检索 · {rank ? '第 ' + rank + ' 位' : '未命中'}</b>
+        <ol>{names.map((name, index) => <li key={index}
+          className={name === target ? 'rp-eval-success' : ''}>{name}</li>)}</ol>
+      </div>
+    })}
+  </details>
+}
+
 function AttemptDetail({ attempt }: { attempt: Attempt }) {
   const [tab, setTab] = useState(0)
   const lines = attempt.diff.split('\n').filter(line =>
@@ -184,9 +251,10 @@ function AttemptDetail({ attempt }: { attempt: Attempt }) {
   </div>
 }
 
-function Inspector({ info, reports, version, strategy, onStrategy, onSelect }: {
+function Inspector({ info, reports, version, strategy, onStrategy, onSelect, match }: {
   info: CaseInfo; reports: Record<Strategy, Report>; version: string
   strategy: Strategy; onStrategy: (s: Strategy) => void
+  match?: Matches[string]
 } & Props) {
   const report = reports[strategy]
   const [step, setStep] = useState(report.attempts.length - 1)
@@ -207,6 +275,7 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect }: {
       </div>
       <span className="rp-eval-fraction">{version} · {report.duration_ms} ms</span>
     </div>
+    {strategy === full && match && <LocationDetail match={match} />}
     <p className={successful(report) ? 'rp-eval-success' : 'rp-eval-failed'}>{report.summary}</p>
     {report.attempts.length > 0 && <div className="rp-eval-steps" role="group" aria-label="补丁轮次">
       {report.attempts.map((a, i) =>
@@ -229,8 +298,8 @@ const filters: Record<string, (r: Report) => boolean> = {
   '重试通过': r => successful(r) && r.attempts.length > 1,
   '曾有回归': regressed,
 }
-function Cases({ cases, version, exp, onSelect }: {
-  cases: CaseInfo[]; version: string; exp: Experiment
+function Cases({ cases, version, exp, onSelect, matches: references }: {
+  cases: CaseInfo[]; version: string; exp: Experiment; matches?: Matches
 } & Props) {
   const [category, setCategory] = useState('')
   const [filter, setFilter] = useState('全部结果')
@@ -294,14 +363,14 @@ function Cases({ cases, version, exp, onSelect }: {
       <div ref={inspector} className="rp-eval-detail">
         <Inspector key={current.id + version + strategy} info={current} version={version}
           reports={exp.runs[current.id]} strategy={strategy} onStrategy={setStrategy}
-          onSelect={onSelect} />
+          onSelect={onSelect} match={references?.[current.id]} />
       </div>
     </div>}
     <p className="rp-eval-note">数字为首个通过轮次，× 表示未修复。结果筛选以完整流程为准。</p>
   </section>
 }
 
-function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
+function Dashboard({ data, audit, onSelect }: { data: Evaluation; audit?: Localization } & Props) {
   const [group, setGroup] = useState<Group>('全部')
   const partitions = useMemo(() => ({
     全部: data.cases,
@@ -315,6 +384,7 @@ function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
   const [selected, setSelected] = useState(latest)
   const [help, setHelp] = useState(false)
   const experiment = versions.find(([v]) => v === selected)![1]
+  const matches = useMemo(() => matchReferences(data, audit, selected), [data, audit, selected])
   const through = (sample: CaseInfo[]) =>
     sample.filter(c => successful(experiment.runs[c.id][full])).length + '/' + sample.length
   return <section className="rp-eval">
@@ -357,18 +427,22 @@ function Dashboard({ data, onSelect }: { data: Evaluation } & Props) {
       <Comparison experiment={experiment} />
       <Recovery versions={versions} selected={selected} />
     </div>
-    <Cases key={group} cases={cases} version={selected} exp={experiment} onSelect={onSelect} />
+    {matches && <LocationSummary matches={matches} exp={experiment} version={selected} />}
+    <Cases key={group} cases={cases} version={selected} exp={experiment} onSelect={onSelect} matches={matches} />
   </section>
 }
 
 export default function EvalView({ onSelect }: Props) {
   const [data, setData] = useState<Evaluation>()
+  const [audit, setAudit] = useState<Localization>()
   const [failed, setFailed] = useState(false)
   const [refresh, setRefresh] = useState(0)
   useEffect(() => {
     let ignore = false
     loadData<Evaluation>('results').then(value => { if (!ignore) setData(value) })
       .catch(() => { if (!ignore) setFailed(true) })
+    loadData<Localization>('localization').then(value => { if (!ignore) setAudit(value) })
+      .catch(() => { if (!ignore) setAudit(undefined) })
     return () => { ignore = true }
   }, [refresh])
   if (!data) return <div role="status" className="rp-eval-empty">
@@ -376,5 +450,5 @@ export default function EvalView({ onSelect }: Props) {
       setFailed(false); setRefresh(n => n + 1)
     }}>重新加载</button></> : '正在载入评测数据…'}
   </div>
-  return <Dashboard data={data} onSelect={onSelect} />
+  return <Dashboard data={data} onSelect={onSelect} audit={audit} />
 }

@@ -85,6 +85,43 @@
 .rp-eval-table th:first-child { text-align: left; padding-left: 0; }
 .rp-eval-table td { font-family: var(--mono); }
 .rp-eval-table :is(td,th):last-child { color: var(--accent); padding-right: 0; }
+.rp-eval-locations {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  margin-top: 16px;
+  background: var(--panel);
+  font-size: 12px;
+  color: var(--muted);
+}
+.rp-eval-locations summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 12px 18px;
+  line-height: 1.6;
+  list-style: none;
+}
+.rp-eval-locations summary::-webkit-details-marker { display: none; }
+.rp-eval-locations summary strong { color: var(--text); font-size: 14px; font-weight: 600; }
+.rp-eval-locations summary svg:first-child, .rp-eval-locations summary:hover strong { color: var(--accent); }
+.rp-eval-locations summary svg:last-child { margin-left: auto; }
+.rp-eval-locations[open] summary svg:last-child { transform: rotate(180deg); }
+.rp-eval-locations summary b { color: var(--text); font: 500 12px var(--mono); }
+.rp-eval-locations dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-inline: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.rp-eval-locations dd { margin-top: 5px; font: 500 15px/1.4 var(--mono); color: var(--accent); }
+.rp-eval-locations p { margin: 10px 18px 14px; line-height: 1.7; }
+.rp-eval-reference > code { color: var(--blue); margin-top: 8px; }
+.rp-eval-reference > div { margin-top: 9px; padding: 10px; background: var(--well); border-radius: 5px; }
+.rp-eval-reference b { font-weight: 500; color: var(--text); }
+.rp-eval-reference ol { list-style: decimal outside; padding-left: 22px; font: 12px/1.7 var(--mono); margin-top: 5px; }
 .rp-eval-cases { margin-top: 16px; }
 .rp-eval-cases > header { padding: 14px 18px; }
 .rp-eval-cases h3 { gap: 10px; }
@@ -210,6 +247,10 @@
 @container evaluation (max-width: 730px) {
   .rp-eval-charts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .rp-eval-cases { margin-top: 12px; }
+  .rp-eval-locations { margin-top: 12px; }
+  .rp-eval-locations summary { padding: 10px 12px; }
+  .rp-eval-locations :is(dl,p) { margin-inline: 12px; }
+  .rp-eval-locations dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rp-eval-top { margin-bottom: 12px; }
   .rp-eval-panel, .rp-eval-inspector, .rp-eval-cases > header { padding: 12px; }
   .rp-eval-filters { width: 100%; }
@@ -224,6 +265,7 @@
   .rp-eval-case { font-size: 12px; }
 }
 @container evaluation (max-width: 420px) {
+  .rp-eval-locations summary span { order: 1; flex-basis: 100%; }
   .rp-eval-partition .rp-eval-switch { width: 100%; }
   .rp-eval-partition .rp-eval-switch button { flex: 1; padding-inline: 4px; }
   .rp-eval-top p { font-size: 12px; }
