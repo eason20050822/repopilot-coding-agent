@@ -1,0 +1,54 @@
+{
+  "014": {
+    "target": "sku_locks.py:LockPool.acquire_for",
+    "why": "锁池未保存新商品的锁，导致同一商品的并发库存调整无法串行执行。"
+  },
+  "015": {
+    "target": "preview_fetch.py:load_titles",
+    "why": "并发抓取的标题按完成顺序返回，导致标题与原始请求中的链接错位。"
+  },
+  "016": {
+    "target": "shelf_label.py:decode_label",
+    "why": "货架标签只校验了开头的合法编码，末尾带有多余字符的扫码结果也会通过。"
+  },
+  "017": {
+    "target": "episode_fields.py:read_field",
+    "why": "字段解析把值内部的冒号也当作分隔符，导致合法的播客标题或音频地址被拒绝。"
+  },
+  "018": {
+    "target": "retry_settings.py:read_count",
+    "why": "整数校验将布尔值也视为整数，导致重试次数和初始延迟可能接受非法配置。"
+  },
+  "019": {
+    "target": "keyword_text.py:key_for",
+    "why": "检索键只做普通小写转换，无法统一德语和希腊语中大小写等价的拼写。"
+  },
+  "020": {
+    "target": "quoted_price.py:parse_unit",
+    "why": "单价先转为二进制浮点数，在计算行金额前就丢失了原始十进制精度。"
+  },
+  "021": {
+    "target": "platform_slots.py:Slot.visible",
+    "why": "列车在站台时段结束的瞬间仍被判为可见，导致交接时两班车同时显示。"
+  },
+  "022": {
+    "target": "track_settings.py:settings_for",
+    "why": "显式设置的零音量被当作未指定，导致静音轨道错误继承预设音量。"
+  },
+  "023": {
+    "target": "image_reference.py:parse_release",
+    "why": "解析镜像引用时误把端口前的冒号当作版本分隔符，导致端口和路径混入标签。"
+  },
+  "024": {
+    "target": "music_filters.py:Filters.matches",
+    "why": "风格筛选要求同时匹配所有备选风格，漏掉了只匹配其中一种的合格歌曲。"
+  },
+  "025": {
+    "target": "line_selection.py:Selection.extract",
+    "why": "审阅模式沿用了批处理模式排除终止行的规则，遗漏了审阅者选中的末行。"
+  },
+  "026": {
+    "target": "rental_ledger.py:peak_usage",
+    "why": "同日取件和归还按导入顺序逐笔更新峰值，可能重复计算当天已可再租的相机。"
+  }
+}

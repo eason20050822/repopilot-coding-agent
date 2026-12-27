@@ -1,0 +1,58 @@
+{
+  "027": {
+    "target": "meter_lines.py:iter_lines",
+    "why": "逐块独立解码会把跨块的合法多字节字符误判为损坏，导致电表读数解析中断。"
+  },
+  "028": {
+    "target": "transit_fares.py:cheapest_fare",
+    "why": "每站只保留最低票价，忽略已乘车次数，可能丢弃换乘上限内能到达终点的最优路线。"
+  },
+  "029": {
+    "target": "crew_roster.py:ShiftRoster.replace_shift",
+    "why": "换班时替换了值班表的底层字典，已打开的调度台仍通过原视图查询上一班人员。"
+  },
+  "030": {
+    "target": "photo_gallery.py:Gallery.publish",
+    "why": "重新发布照片时只向索引添加新标签，已移除的标签仍能命中该照片并计入侧栏。"
+  },
+  "031": {
+    "target": "group_holds.py:HoldDesk.reserve",
+    "why": "整笔预订获准前就释放原座位并逐区扣票，后续分区拒绝请求时余票与原订单不符。"
+  },
+  "032": {
+    "target": "notice_bus.py:NoticeBus.send",
+    "why": "发送期间直接遍历可变订阅列表，中途增删订阅会改变本应在发送开始时确定的收件人。"
+  },
+  "033": {
+    "target": "carrier_pool.py:query_carriers",
+    "why": "将按完成顺序返回的报价与按配置顺序排列的承运商配对，导致价格错配或误删可用选项。"
+  },
+  "034": {
+    "target": "policy_cache.py:PolicyCache._refresh",
+    "why": "已失效的查询结束时仍能写回旧限额或移除新查询记录，导致后续检查读到旧值或重复请求。"
+  },
+  "035": {
+    "target": "image_reference.py:parse_image_ref",
+    "why": "按首个冒号切分镜像名称会把仓库端口误作标签起点，导致带端口的有效引用被拒绝。"
+  },
+  "036": {
+    "target": "keyword_watch.py:KeywordWatch.__init__",
+    "why": "编译匹配规则时把订阅短语中的标点当作正则语法，导致工单关键词无法按字面匹配。"
+  },
+  "037": {
+    "target": "link_fields.py:_parts",
+    "why": "拆分分页链接时把目标地址或带引号参数内的逗号和分号也当成分隔符，截断了有效内容。"
+  },
+  "038": {
+    "target": "courier_rules.py:DeliveryPolicy.for_route",
+    "why": "按真假值判断是否继承账户设置，导致线路显式指定的零次重试、免签收和空前缀被覆盖。"
+  },
+  "039": {
+    "target": "dock_windows.py:consolidate",
+    "why": "合并停用时段时只检查上一条记录，其他装卸口的记录穿插其间会使同一装卸口的连续停用被拆开。"
+  },
+  "040": {
+    "target": "ticket_signals.py:Signal.publish",
+    "why": "批量通知只保存回调，轮到执行时无法识别本次已取消的订阅，仍会发送工单变更。"
+  }
+}

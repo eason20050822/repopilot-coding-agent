@@ -1,0 +1,54 @@
+{
+  "001": {
+    "target": "tariffs.py:Offer.accepts",
+    "why": "承运条件排除了含包装总重恰好达到限额的货物，导致符合条件的报价被跳过。"
+  },
+  "002": {
+    "target": "page_window.py:Window.page_count",
+    "why": "回填页数只计算了整页，导致从游标到快照末尾不足一页的记录被遗漏。"
+  },
+  "003": {
+    "target": "workdays.py:dates_in_period",
+    "why": "日期遍历遗漏了计薪区间的最后一天，导致当天的正常工作班次未计薪。"
+  },
+  "004": {
+    "target": "time_bins.py:Clock.bin_index",
+    "why": "浮点除法后向零截断会把触发前的部分读数分到后一桶，大时间戳还会丢失精度。"
+  },
+  "005": {
+    "target": "occupancy.py:occupancy_events",
+    "why": "同一时刻先计入开会再扣除散会，导致可立即复用的会议室被重复计入峰值。"
+  },
+  "006": {
+    "target": "quota_account.py:Account.apply_plan",
+    "why": "套餐变更把明确的零额度当作未提供额度，导致应暂停提交的账户仍可沿用旧配额。"
+  },
+  "007": {
+    "target": "boarding_desk.py:BoardingDesk.board_party",
+    "why": "登机时向乘客清单登记的成人和儿童人数顺序颠倒，导致分类统计与已接受的预订不符。"
+  },
+  "008": {
+    "target": "shift_queue.py:ShiftQueue.reset_queue",
+    "why": "换班重置替换了任务列表，导致已有监控仍显示旧任务且无法跟踪新任务。"
+  },
+  "009": {
+    "target": "release_archive.py:ReleaseArchive.publish",
+    "why": "发布存档与草稿仍共享各章节的条目列表，导致后续编辑会改写历史版本。"
+  },
+  "010": {
+    "target": "order_events.py:OrderEvents.notify",
+    "why": "订单通知直接遍历可变订阅名单，导致中途退订或新增订阅会影响本次投递。"
+  },
+  "011": {
+    "target": "quote_cache.py:StoredQuote.valid_at",
+    "why": "报价在到期时刻仍被判为有效，导致应立即刷新时继续返回旧运费。"
+  },
+  "012": {
+    "target": "catalog_keys.py:Selection.cache_key",
+    "why": "目录缓存键遗漏了语言和地区信息，导致同一店铺同一部门的不同译本共用缓存。"
+  },
+  "013": {
+    "target": "profile_book.py:ProfileBook.rename",
+    "why": "改名后按原始账号拼写清除缓存，导致大小写或首尾空白不同时仍能读到旧昵称。"
+  }
+}
