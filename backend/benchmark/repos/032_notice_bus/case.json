@@ -1,0 +1,6 @@
+{
+  "id": "032",
+  "category": "async",
+  "title": "异步通知中途变更订阅导致漏发或多发",
+  "issue": "IncidentFeed.report sometimes skips a watcher when another watcher unsubscribes during delivery. A newly registered watcher can also receive an incident that was already being announced. Each report should reach exactly the subscriptions active for its team when delivery began, in registration order. Changes should apply to subsequent reports."
+}

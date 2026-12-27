@@ -1,0 +1,6 @@
+{
+  "id": "026",
+  "category": "boundary",
+  "title": "同日归还和取件导致可租数量偏低",
+  "issue": "RentalCalendar.available sometimes reports fewer cameras available after we import the same bookings in a different order. A camera is free again on its return date, even if someone else picks it up that morning. The result should be the number of units a new customer could keep for the entire requested period."
+}

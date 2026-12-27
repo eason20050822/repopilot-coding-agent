@@ -1,0 +1,6 @@
+{
+  "id": "040",
+  "category": "regression",
+  "title": "工单通知仍发送给已取消的订阅",
+  "issue": "Since switching the ticket board to batched notifications, TicketBoard.move still calls a watcher that an earlier watcher just cancelled. Cancellation should take effect immediately for pending calls. New subscriptions, including a fresh subscription for the same callback, should only see subsequent changes. Each subscription should remain independent, and notifications should keep their registration order."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "035",
+  "category": "parsing",
+  "title": "私有镜像仓库的端口被误认成标签",
+  "issue": "The deployment worker rejects images from our internal registry. For example, pull_queue(['registry.intra:5000/ops/agent:canary']) raises an invalid tag error. A registry port should remain part of the repository name. References from these hosts need the same tag and digest handling as public images, including the default tag when neither is specified."
+}

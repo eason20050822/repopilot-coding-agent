@@ -1,0 +1,6 @@
+{
+  "id": "033",
+  "category": "async",
+  "title": "并发查询运费时承运商与报价错配",
+  "issue": "ShippingDesk.options sometimes shows one carrier's price next to another name. If one provider doesn't serve the destination, a different carrier can disappear from checkout. The available carriers should appear in configured order with their own prices regardless of response timing. Requests still need to run concurrently."
+}

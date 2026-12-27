@@ -1,0 +1,6 @@
+{
+  "id": "038",
+  "category": "regression",
+  "title": "派送线路无法关闭默认选项",
+  "issue": "Since the route settings importer changed, build_dispatch_job keeps booking retries even when a route sets retry_count to 0. The route should also be able to turn off signature_required with false or clear the label_prefix with an empty string. Missing settings and nulls from the importer should still inherit the account's values."
+}

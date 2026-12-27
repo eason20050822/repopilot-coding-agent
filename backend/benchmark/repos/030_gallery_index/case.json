@@ -1,0 +1,6 @@
+{
+  "id": "030",
+  "category": "state",
+  "title": "照片重新打标后旧标签仍命中",
+  "issue": "Editors use Gallery.publish to replace the metadata for an existing photo ID. After a change, searches for removed labels still return that photo and the sidebar counts are wrong. Only the latest labels should apply, even if the editor clears them all. Other photos sharing a label must stay searchable, and withdrawing a photo after several edits should leave no trace of it."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "037",
+  "category": "parsing",
+  "title": "分页链接中的标点使同步任务中断",
+  "issue": "Our sync job stops in page_links when a Link header contains a cursor such as </items?after=a,b> or a title like \"North; sales, Q1\". Commas and semicolons are valid data inside a link target or a quoted parameter, including titles with escaped quotes. parse_links should preserve those values and still return each link and its parameters separately so pagination can follow the correct URL."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "039",
+  "category": "regression",
+  "title": "多装卸口停用报告重复计算重叠时段",
+  "issue": "After we started sending all loading docks in one feed, build_outage_report sometimes lists the same closure twice. A dock closed from 08:00 to 10:00 and again from 09:00 to 11:00 should have one 180-minute entry, even if another dock closes at 08:30. Overlapping or back-to-back closures count as continuous only for the same dock. The dispatch screen still needs the combined report in start-time order, with dock code breaking ties."
+}

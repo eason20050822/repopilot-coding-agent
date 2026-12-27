@@ -1,0 +1,6 @@
+{
+  "id": "028",
+  "category": "boundary",
+  "title": "换乘次数受限时漏报可行低价路线",
+  "issue": "TransitPlanner.quote has been returning None or quoting an expensive nonstop ticket on some routes where a cheaper itinerary meets the passenger's transfer limit. It should return the lowest total fare in cents among all qualifying trips, and None only when none qualifies. With zero transfers the passenger can still take one direct ride."
+}

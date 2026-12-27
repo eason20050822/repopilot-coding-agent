@@ -1,0 +1,6 @@
+{
+  "id": "031",
+  "category": "state",
+  "title": "座位预订被拒后余票与订单不符",
+  "issue": "The box office sees seats disappear after a rejected group booking. When an existing group changes its request, a failed change can also put its original seats back on sale. HoldDesk.reserve should either accept the entire request or leave both the group's previous hold and availability in every section unchanged. A successful replacement can reuse that group's own seats. Sold-out and unknown sections should still report their usual errors."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "036",
+  "category": "parsing",
+  "title": "订阅关键词中的标点导致工单误报和漏报",
+  "issue": "The support digest sends alerts for workerXv2 when I subscribe to worker.v2, and subscriptions like [ops] miss the actual marker. KeywordWatch should treat each supplied phrase as literal text, including punctuation. Keep case-insensitive matching, the existing word boundaries and the preference for longer phrases at the same position."
+}

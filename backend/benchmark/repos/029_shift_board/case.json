@@ -1,0 +1,6 @@
+{
+  "id": "029",
+  "category": "state",
+  "title": "换班后调度台仍显示上一班人员",
+  "issue": "The dispatch console stays open through shift changes. After ShiftRoster.replace_shift succeeds, an existing DispatchBoard still lists people from the previous shift and can even send a badge lookup to the wrong operator. Both the directory and badge lookup should reflect the new crew immediately, including when nobody is on duty. A rejected handover should leave the current shift intact."
+}

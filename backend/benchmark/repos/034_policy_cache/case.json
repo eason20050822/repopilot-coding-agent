@@ -1,0 +1,6 @@
+{
+  "id": "034",
+  "category": "async",
+  "title": "旧的上传限额查询在失效后干扰新策略",
+  "issue": "After UploadGuard.policy_changed, uploads sometimes use the old team limit again, even after a check has already seen the new limit. We also see duplicate policy reads if an earlier lookup fails while the replacement is running. Existing checks may finish with their original result or error. Later checks must use only the updated policy and share one outstanding lookup per team."
+}

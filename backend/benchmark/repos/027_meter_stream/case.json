@@ -1,0 +1,6 @@
+{
+  "id": "027",
+  "category": "boundary",
+  "title": "分块接收电表读数时中文表名偶发解码失败",
+  "issue": "The same UTF-8 meter export works from a file but sometimes raises UnicodeDecodeError when passed to iter_readings in network chunks. All readings and their original labels should survive arbitrary chunk boundaries. We need complete rows as soon as they arrive because the feed can stay open indefinitely. Invalid UTF-8 should still raise an error."
+}
