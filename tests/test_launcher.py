@@ -6,7 +6,7 @@ import socket
 import sys
 from pathlib import Path
 from threading import Event, Thread
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import httpx
 import pytest
@@ -88,7 +88,7 @@ def test_install_rechecks_native_bindings(frontend_package, monkeypatch, repaire
     commands = Mock(side_effect=[Mock(returncode=1), None, Mock(returncode=0 if repaired else 1)])
     monkeypatch.setattr(launcher.subprocess, "run", commands)
     if repaired:
-        launcher.prepare(True, "/tools/node")
+        assert launcher.prepare(True, "/tools/node") is False
     else:
         with pytest.raises(RuntimeError, match="native bindings"):
             launcher.prepare(True, "/tools/node")
@@ -117,7 +117,7 @@ def test_existing_installation_is_never_reinstalled(monkeypatch):
     monkeypatch.setattr(launcher, "frontend_ready", ready)
     runner = Mock()
     monkeypatch.setattr(launcher.subprocess, "run", runner)
-    launcher.prepare(True, "/tools/node")
+    assert launcher.prepare(True, "/tools/node") is False
     ready.assert_called_once_with("/tools/node")
     runner.assert_not_called()
 
@@ -141,10 +141,52 @@ def test_checkout_with_no_environment_prepares_dependencies(monkeypatch):
     monkeypatch.setattr(launcher.shutil, "which", lambda binary: binary)
     monkeypatch.setattr(launcher, "python_ready", Mock(side_effect=[False, True]))
     monkeypatch.setattr(launcher, "frontend_ready", Mock(side_effect=[False, True]))
-    launcher.prepare(True, "/tools/node")
+    assert launcher.prepare(True, "/tools/node") is True
     pip, npm = commands.call_args_list
     assert pip.args[0][1:] == ["-m", "pip", "install", "-r", "requirements.txt"]
     assert npm.args[0][1] == "ci" and npm.kwargs["cwd"] == launcher.FRONT
+
+
+@pytest.mark.parametrize("flags", [[], ["--smoke-test"]])
+def test_pip_install_restarts_once_offline_before_importing_backend(monkeypatch, flags):
+    monkeypatch.setattr(sys, "argv", ["start_local.py", *flags])
+    monkeypatch.setattr(launcher, "VENV", Path(sys.prefix))
+    monkeypatch.setattr(launcher, "check_port", Mock())
+    monkeypatch.setattr(launcher, "node_binary", lambda: "/tools/node")
+    monkeypatch.setattr(launcher, "python_ready", Mock(side_effect=[False, True, True]))
+    monkeypatch.setattr(launcher, "frontend_ready", lambda node: True)
+    pip, spawn, serve = Mock(), MagicMock(), Mock()
+    monkeypatch.setattr(launcher.subprocess, "run", pip)
+    monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
+    monkeypatch.setattr(launcher, "serve", serve)
+    spawn.return_value.__enter__.return_value.wait.return_value = 7
+    assert launcher.main() == 7
+    serve.assert_not_called()
+    command = spawn.call_args.args[0]
+    assert command == [
+        str(launcher.PYTHON),
+        "-X",
+        "utf8",
+        str(Path(launcher.__file__).resolve()),
+        *flags,
+        "--offline",
+    ]
+    # Exercise the exact argv that the fresh interpreter receives.
+    monkeypatch.setattr(sys, "argv", command[3:])
+    assert launcher.main() == 0
+    serve.assert_called_once_with("/tools/node", "--smoke-test" in flags)
+    spawn.assert_called_once()
+    pip.assert_called_once()
+
+
+def test_bootstrap_waits_for_child_cleanup_on_console_interrupt(monkeypatch):
+    spawn = MagicMock()
+    child = spawn.return_value.__enter__.return_value
+    child.wait.side_effect = [KeyboardInterrupt, 0]
+    monkeypatch.setattr(launcher.subprocess, "Popen", spawn)
+    assert launcher.run_in_venv("--offline") == 0
+    assert child.wait.call_count == 2
+    child.kill.assert_not_called()
 
 
 @pytest.mark.parametrize("flag", ["--check-only", "--install-only"])
@@ -152,14 +194,17 @@ def test_check_and_install_never_start_servers(monkeypatch, flag):
     monkeypatch.setattr(sys, "argv", ["start_local.py", flag])
     monkeypatch.setattr(launcher, "VENV", Path(sys.prefix))
     monkeypatch.setattr(launcher, "node_binary", lambda: "/tools/node")
-    prepare, check, serve = Mock(), Mock(), Mock()
+    prepare = Mock(return_value=flag == "--install-only")
+    check, serve, restart = Mock(), Mock(), Mock()
     monkeypatch.setattr(launcher, "prepare", prepare)
     monkeypatch.setattr(launcher, "serve", serve)
+    monkeypatch.setattr(launcher, "run_in_venv", restart)
     monkeypatch.setattr(launcher, "check_port", check)
     assert launcher.main() == 0
     prepare.assert_called_once_with(flag == "--install-only", "/tools/node")
     assert check.call_count == (2 if flag == "--check-only" else 0)
     serve.assert_not_called()
+    restart.assert_not_called()
 
 
 def test_failed_vite_and_wrong_server_are_detected(monkeypatch):

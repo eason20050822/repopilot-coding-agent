@@ -102,8 +102,10 @@ def frontend_ready(node: str) -> bool:
     return probe.returncode == 0
 
 
-def prepare(install: bool, node: str) -> None:
-    if not python_ready():
+def prepare(install: bool, node: str) -> bool:
+    """Return whether pip changed the environment of this running interpreter."""
+    installed_python_deps = not python_ready()
+    if installed_python_deps:
         if not install:
             raise RuntimeError("Missing Python dependencies. Run with --install-only first.")
         subprocess.run(
@@ -137,6 +139,7 @@ def prepare(install: bool, node: str) -> None:
         )
         if not frontend_ready(node):
             raise RuntimeError("Check installed frontend versions and native bindings for Vite.")
+    return installed_python_deps
 
 
 def fetch(port: int, path: str) -> bytes:
@@ -237,6 +240,17 @@ def serve(node: str, smoke: bool) -> None:
         raise RuntimeError("FastAPI startup failed.")
 
 
+def run_in_venv(*args: str) -> int:
+    command = [str(PYTHON), "-X", "utf8", str(Path(__file__).resolve()), *args]
+    with subprocess.Popen(command) as child:
+        try:
+            return child.wait()
+        except KeyboardInterrupt:
+            # The same console interrupt reaches Uvicorn. Let it flush pending
+            # approvals and stop Vite before the bootstrap interpreter exits.
+            return child.wait()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -258,13 +272,16 @@ def main() -> int:
             if not install:
                 raise RuntimeError("Missing .venv. Run with --install-only first.")
             subprocess.run([sys.executable, "-m", "venv", str(VENV)], check=True)
-        return subprocess.call(
-            [str(PYTHON), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]]
-        )
+        return run_in_venv(*sys.argv[1:])
     node = node_binary()
-    prepare(install, node)
+    installed_python_deps = prepare(install, node)
+    start = not (args.check_only or args.install_only)
+    if start and installed_python_deps:
+        # Newly installed .pth files (notably pywin32's) run at interpreter
+        # startup. Re-enter once without permission to install anything else.
+        return run_in_venv(*sys.argv[1:], "--offline")
     print("RepoPilot dependencies verified.", flush=True)
-    if not (args.check_only or args.install_only):
+    if start:
         serve(node, args.smoke_test)
     return 0
 
