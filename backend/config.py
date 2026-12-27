@@ -35,7 +35,13 @@ class Settings:
         )
 
     def check_endpoint(self) -> None:
-        url = urlparse(self.base_url)
+        try:
+            url = urlparse(self.base_url)
+            port = url.port
+        except ValueError:
+            raise ValueError("Invalid model endpoint") from None
+        if port == 0 or any(c.isspace() for c in self.base_url) or "\\" in self.base_url:
+            raise ValueError("Invalid model endpoint")
         if not self.api_key:
             raise ValueError("Remote inference requires REPOPILOT_API_KEY")
         if url.scheme != "https" and not (

@@ -74,7 +74,7 @@ def complete(
         diff = json.loads(raw)["choices"][0]["message"]["content"]
     except httpx.HTTPStatusError as exc:
         raise ModelFailure(f"Model HTTP {exc.response.status_code}") from None
-    except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError):
+    except (httpx.HTTPError, httpx.InvalidURL, KeyError, IndexError, ValueError, TypeError):
         raise ModelFailure("Model unavailable or invalid chat completions response") from None
     if not isinstance(diff, str) or not diff.strip():
         raise ModelFailure("Empty diff from model")

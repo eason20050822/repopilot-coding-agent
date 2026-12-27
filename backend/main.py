@@ -8,10 +8,12 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .benchmark.catalog import catalog
 from .config import Settings
@@ -24,10 +26,44 @@ _ORIGINS = {
 }
 
 
+class BodyLimit:
+    """Bound the actual bytes before parsing, including streaming request bodies."""
+
+    def __init__(self, app: ASGIApp):
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        chunks = bytearray()
+        while True:
+            item = await receive()
+            if item["type"] == "http.disconnect":
+                return
+            block = item.get("body", b"")
+            if len(chunks) + len(block) > 512 * 1024:
+                return await JSONResponse({"detail": "Body exceeds 512 KiB"}, status_code=413)(
+                    scope, receive, send
+                )
+            chunks.extend(block)
+            if not item.get("more_body"):
+                break
+        delivered = False
+
+        async def buffered():
+            nonlocal delivered
+            if delivered:
+                return await receive()
+            delivered = True
+            return {"type": "http.request", "body": bytes(chunks), "more_body": False}
+
+        return await self.app(scope, buffered, send)
+
+
 class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    attempt: int = Field(ge=1, le=5)
+    attempt: int = Field(ge=1, le=5, strict=True)
     approved: StrictBool
 
 
@@ -48,6 +84,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="RepoPilot Agent", version="1.0", lifespan=lifespan)
     app.mount("/mcp", protocol)
+    app.add_middleware(BodyLimit)
+
+    @app.exception_handler(RequestValidationError)
+    async def invalid_input(request: Request, exc: RequestValidationError):
+        # Neither raw request values nor user-supplied field names belong in errors.
+        return JSONResponse({"detail": "Invalid request parameters"}, status_code=422)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=sorted(_ORIGINS),
