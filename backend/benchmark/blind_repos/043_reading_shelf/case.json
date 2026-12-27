@@ -1,0 +1,6 @@
+{
+  "id": "043",
+  "title": "更新书签分类后旧分类仍能搜到该书签",
+  "category": "state",
+  "issue": "I moved a saved article from the recipes tag to travel. It still appears in recipes, even though its detail page now shows travel. Searching any tag should reflect the latest saved article and keep other articles in that tag."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "063",
+  "title": "字幕修改污染已保存的历史版本",
+  "category": "state",
+  "issue": "After I save a checkpoint and continue editing subtitles, reopening that checkpoint sometimes shows the newer text or timings. Every saved version should reopen exactly as it was at the time of saving, even after further edits or new checkpoints."
+}

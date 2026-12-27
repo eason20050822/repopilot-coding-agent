@@ -1,0 +1,6 @@
+{
+  "id": "068",
+  "title": "词条导入把引号内的井号误判为行尾注释",
+  "category": "parsing",
+  "issue": "Some translation entries disappear or fail to load when the label contains a # sign. A label such as \"Order #7, \"\"Rush\"\"\" should retain the number sign, comma and quoted word. Outside quoted CSV fields, a # still starts a comment, even on a line that also contains a quoted label. Each entry occupies one line."
+}

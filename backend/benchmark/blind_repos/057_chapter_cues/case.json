@@ -1,0 +1,6 @@
+{
+  "id": "057",
+  "title": "章节时间码的小数秒被读成整毫秒",
+  "category": "parsing",
+  "issue": "Audio chapter markers may use one, two or three digits after the decimal point. For example, 00:01:02.4 and 00:01:02.400 should both start at 62,400 milliseconds. Chapter ranges should meet at those exact positions."
+}

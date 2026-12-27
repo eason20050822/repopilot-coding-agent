@@ -1,0 +1,761 @@
+{
+  "solver_sha256": "a58b91af9cded8ab8ca961d477339c85c4097b312d734f6d4ab59979efdd2b77",
+  "corpus": {
+    "sha256": "a04681af670ea19728e601396374eb4ae646758650c2f0b57d76389a038cfd3e",
+    "files": {
+      "backend/benchmark/acceptance/test_041.py": "522a947e848d17aee6ce48a597b2710ca97f942a23a27ac9c88cc3285a729d03",
+      "backend/benchmark/acceptance/test_042.py": "0be5b46081d442a1ccdfc3509fb17baca24b1b038f10746675d18ee54d5b6761",
+      "backend/benchmark/acceptance/test_043.py": "efb1ee79eb2a40d8cc8bc30bccf47d7ada9d1cc5bd178473fb76e58bb6cf33fb",
+      "backend/benchmark/acceptance/test_044.py": "6c7f4c4ac01231ef4716d909c18f65c87144988ec654506d0b25e525860f675d",
+      "backend/benchmark/acceptance/test_045.py": "62dd065ac935bc50fa71c6781f5aefeee430e64ea7e45a3366cb9c9cdb8eea66",
+      "backend/benchmark/acceptance/test_046.py": "12906a3aa6e3598a2efe3006b0ce9bccc45b63937d214b053438c7db7016c675",
+      "backend/benchmark/acceptance/test_047.py": "81acb89540eb518609279b297a1c2554e1051653ea098c0a88a2784810ccb78f",
+      "backend/benchmark/acceptance/test_048.py": "34714ed4fda5f1f8dec4c7518e6e765624630c3eb6eaec1e6f5b01b7f6135db5",
+      "backend/benchmark/acceptance/test_049.py": "8ded247b41bc07ecf3c67026fd35f1baff73f317961619c5273af15a0664b12f",
+      "backend/benchmark/acceptance/test_050.py": "ae5b0690876dec87242873fefbf85076665b53755dfb9bb72108e88034859b0b",
+      "backend/benchmark/acceptance/test_051.py": "d9f6efc00bffe68c1cf45ebb7ab1e45fb5f23c89288778cd898ceacaa181efcc",
+      "backend/benchmark/acceptance/test_052.py": "0758b1cc9cf704dd6c35a0cc06e1f185f0dd73d4428ef15abc041f0673e99710",
+      "backend/benchmark/acceptance/test_053.py": "d51a295a18993539f5297f26dd8341973e1010aa86bceb1c1c9ff67a5f0eebbd",
+      "backend/benchmark/acceptance/test_054.py": "91ed4eb9936cfcae4aa5f10ba7458979770c7c478ba84aed2f58e479dc44fa08",
+      "backend/benchmark/acceptance/test_055.py": "3d11c7ffdc9ba42de35208a3407b933f9daebf86cc089fa621af16dfe488f545",
+      "backend/benchmark/acceptance/test_056.py": "1e9377649e79edd401ef39ee6915c066d54d6ca1cd815092be6cf02219c448ca",
+      "backend/benchmark/acceptance/test_057.py": "e8ff0fb275bc5c38cb1616a124643fdc6e7315c8651cbe87e5861ea286f72d03",
+      "backend/benchmark/acceptance/test_058.py": "a215fd87e2270f72b644dd0194cb1c67f19ee7615ccb985109ae0351e16bf7ee",
+      "backend/benchmark/acceptance/test_059.py": "2327ddf19a8efbd2304745d47693d39650f91874909f24793df42494e7d36fe1",
+      "backend/benchmark/acceptance/test_060.py": "7cb37658c7b800b32e2140781b22a89509defc87832ea051b50d7bc9a49e1ca9",
+      "backend/benchmark/acceptance/test_061.py": "7a724ec4a2f58d36df76838b108cd55d79605731fbac3aeac9f3083afc81567e",
+      "backend/benchmark/acceptance/test_062.py": "e7b9b6aff20b737119238985b35f686d4fde8b8e03bae878a56d313f13c9ad73",
+      "backend/benchmark/acceptance/test_063.py": "f18a8bf0a5bbd90e6bff8b926a4113313def32c987d95f0c6970e68f36c6438a",
+      "backend/benchmark/acceptance/test_064.py": "5c9bcb4cec68e429dbc2fbf40c6bdfd497d0f2ef142e8fb157fe969af6d3f816",
+      "backend/benchmark/acceptance/test_065.py": "ede0fe703b22422cb699c3aecf3c957897268cce8197be45fb355090553d7d73",
+      "backend/benchmark/acceptance/test_066.py": "a5c552d5473ea0f9222b55327967e7b1bec8257bf6ccf29b3cdf81ab1ba5d287",
+      "backend/benchmark/acceptance/test_067.py": "7972e8d1e367ac877001fef2ea9a31ea21f26838643b1a183bb16990ff2f6117",
+      "backend/benchmark/acceptance/test_068.py": "02d06dc842005f02f142455b159642b30e34fd271789a9ec1fe46ad627bfaf2b",
+      "backend/benchmark/acceptance/test_069.py": "f1836f054d39cadd59487f254d23d8cf5d306fd0356c2e56d326253e1f1564ed",
+      "backend/benchmark/acceptance/test_070.py": "a2a555f0022dfb29a01c62350d93e03210ba0ce462c09e114702a7528cec9b85",
+      "backend/benchmark/blind_locations/041-050.json": "50c9df4982b39fc08996beb497182b38ad19b9ab83437665030c87308bd28a3a",
+      "backend/benchmark/blind_locations/051-060.json": "bb501045dae8e36a767589f2c2beb48bb28b52df63b6e6a92e2934a882918f27",
+      "backend/benchmark/blind_locations/061-070.json": "9fdd0d3895eb0b4a69c641782b90d88a6ab3721e809a90a798bb3ab94bd7abba",
+      "backend/benchmark/blind_repos/041_label_stock/case.json": "7870e19dc6b13151f43303c693987f8a5e3d1b6f716dc8d40a98716a05b1f7c6",
+      "backend/benchmark/blind_repos/041_label_stock/estimate.py": "bc5c1dad00836082b1d147a32f404f763da90f816efd771406743c088a82a609",
+      "backend/benchmark/blind_repos/041_label_stock/stock.py": "cf2c6faa28be8bf508d3061569ae7a5af01b6a82bca005c4a751ff0bde933a3d",
+      "backend/benchmark/blind_repos/041_label_stock/test_estimate.py": "0d495930b4527f851a6016681bf814f14e9635641e49a3657bb4d273ca0c93df",
+      "backend/benchmark/blind_repos/042_depot_hours/case.json": "ad952f958ab41329b02376d2f3ae92e18013433f3ce580941a1f000a0158580b",
+      "backend/benchmark/blind_repos/042_depot_hours/hours.py": "b033549c9e25426a87d6aaef7283e7ecd432ff4712ffd0e738620d3e8a627e8c",
+      "backend/benchmark/blind_repos/042_depot_hours/schedule.py": "099bfdf677a6f5e0eca79a6e6fdd07a864b465cac44fac3489507bb867aa6e80",
+      "backend/benchmark/blind_repos/042_depot_hours/test_hours.py": "bf6c8f1b80ef31eaf95bd256c6ab35dc1b3a90b0deb9a3e2f539d7aadadffe2c",
+      "backend/benchmark/blind_repos/043_reading_shelf/bookmarks.py": "77bf3ccaadd50bf3ffbb14f22dd4241ef7e45f45ac0d3ff3d71b3e031da2b787",
+      "backend/benchmark/blind_repos/043_reading_shelf/case.json": "f5d4f11704cdb6ad56cd763e05698e57cb1a53eefb728acb767f5cb3d07deb1d",
+      "backend/benchmark/blind_repos/043_reading_shelf/tags.py": "1525c92af6063badcf6d1aa50b7f529b4d4cf259a6f372fd81694d3801ba508c",
+      "backend/benchmark/blind_repos/043_reading_shelf/test_bookmarks.py": "ec0f478c3581bd00e59ea58ec255878e0e90f912c66c0083b8e90850c5098089",
+      "backend/benchmark/blind_repos/044_gear_hire/case.json": "4f01603586df77efef79f63e2cc722bc9c4a54b53056d40917cf945a150eb009",
+      "backend/benchmark/blind_repos/044_gear_hire/inventory.py": "19bdfda4a9893500e8a0b4585bd2246b3dc07dbf0c2604eb55d630941aad611f",
+      "backend/benchmark/blind_repos/044_gear_hire/rentals.py": "4e9c30a5fc1c79632f1bbedf38c71a5c2fca8da7664f510b6340dec80dba4be2",
+      "backend/benchmark/blind_repos/044_gear_hire/test_rentals.py": "c35b126c182d29639bc3796c05e8b662d1491bf1fb1b44c1818f16fbe5d3cd97",
+      "backend/benchmark/blind_repos/045_artist_directory/case.json": "e6f99be8c9069c217798dc5c35932aeb5ec46001c8de664356ca35040acd904b",
+      "backend/benchmark/blind_repos/045_artist_directory/gallery.py": "b607e28cc51a4dea74c532b0c147a9343dc274a7641753ade0fbb4e0757d883c",
+      "backend/benchmark/blind_repos/045_artist_directory/portraits.py": "ec1da0ce38ed0a578ba839c3d67a558e200cff6069a5629da946e747588b047a",
+      "backend/benchmark/blind_repos/045_artist_directory/test_gallery.py": "23642cb47a5a968c412e1afd37ec41e36176f399ca5a96ed98b3f0771123f2ac",
+      "backend/benchmark/blind_repos/046_field_outbox/case.json": "7af584fb522cf8f223c2c34f4095972e99da78c5ade254c60fbacbf8bfdbdbf5",
+      "backend/benchmark/blind_repos/046_field_outbox/observations.py": "75a1e3e62869fbff4c8ad5182f013ac53ab5cf3e31e144ae34a6670a2ad647a8",
+      "backend/benchmark/blind_repos/046_field_outbox/outbox.py": "23050172804b8709627adfa19eaa7e8364e25d5d9de94945f6bb3d4fd919e70f",
+      "backend/benchmark/blind_repos/046_field_outbox/test_outbox.py": "dce4b879111b2eb37c99e55bc5aa509d8c446907ff0b0a5bf880317161bdc699",
+      "backend/benchmark/blind_repos/047_setlist_import/case.json": "d76b95a661e363be21353a708465c6994075c3fc76ae8c4840c49f8f0d92b860",
+      "backend/benchmark/blind_repos/047_setlist_import/setlist.py": "2fea9a6cd4b233098e63032441af4e1e52077cb7fe8d9ec34c00c0d48b0440ef",
+      "backend/benchmark/blind_repos/047_setlist_import/test_setlist.py": "df256face4d1b5b1a345f3351d2e3c3236653238f14a4473a6c7166a2fa6ab42",
+      "backend/benchmark/blind_repos/047_setlist_import/tracks.py": "cf4b510948cf4602646121d3c06a7d5b5eedbe925b655e64dbe58f8f4331086a",
+      "backend/benchmark/blind_repos/048_crate_manifest/case.json": "6021c30e25628f93907f00ab54ed449ea584f82899091c0a164d7f7a7954e0f7",
+      "backend/benchmark/blind_repos/048_crate_manifest/manifest.py": "2164db7a89a44d8ebdc1c893dee5b5bcf7b8a862bd2b089c74c25f672c52ffb9",
+      "backend/benchmark/blind_repos/048_crate_manifest/pipe_format.py": "5e03bb0ab0103ed1779a40f82ce4a41cf9b11e094c649fe35c10f14d67d1c3b0",
+      "backend/benchmark/blind_repos/048_crate_manifest/test_manifest.py": "5a036038fc1ab6c390bc5f62bc824542f4e64870c2d935a04b624574143fd15f",
+      "backend/benchmark/blind_repos/049_postcard_copy/case.json": "bca7189fdf2ef9d2b6c0546b5e8e646abdb63027a9bcd74367ce742dd85e0883",
+      "backend/benchmark/blind_repos/049_postcard_copy/lettering.py": "13573b0bfb4fbe22c2c1289eb102db938448f70b07360ae5999a605fb1479a78",
+      "backend/benchmark/blind_repos/049_postcard_copy/postcards.py": "0b2d5783a924b1acf260b255d17b413c60eed6b6b68d8a34425b23c2f40a0390",
+      "backend/benchmark/blind_repos/049_postcard_copy/test_postcards.py": "7c95a30423dad5dcb5cf735389655a586c97aca68f734551c79b9843a8f2c82f",
+      "backend/benchmark/blind_repos/050_proof_bundle/bundles.py": "2ebebb3e765856d5ed39fd5df19f53430eda769eae8e45808895ff2f66ed9a55",
+      "backend/benchmark/blind_repos/050_proof_bundle/case.json": "9f30524f6cd2647b7e7010ebf98083b758f2369e3ace313b02558f0aee1e8602",
+      "backend/benchmark/blind_repos/050_proof_bundle/filenames.py": "46ffeeca203533cdafad17a758b390288ad4ee3a523c326eab8cb4b175c26989",
+      "backend/benchmark/blind_repos/050_proof_bundle/test_bundles.py": "b0ac967ba740062561eff496a093cf375ff03310c4104ccd57ce1b019ec2eda0",
+      "backend/benchmark/blind_repos/051_booklet_press/booklet.py": "bdc5c61a1db4283375b53a00e0ac13cefadea4b63c13a06efc79da7d962c3960",
+      "backend/benchmark/blind_repos/051_booklet_press/case.json": "512e3f431a8ccab79610a9eb15068c1f7d48c713e0bb25d68566013ec2fff476",
+      "backend/benchmark/blind_repos/051_booklet_press/press.py": "9461a02ee1def4bf62b6337fee951acd47699c63ded12c9b43edfb52ffc48226",
+      "backend/benchmark/blind_repos/051_booklet_press/test_booklet.py": "8f5f39c6eb0f405b6ca05dc6200cb4da965e6460e1bfd5a9ffcf317eff4e15e3",
+      "backend/benchmark/blind_repos/052_theatre_seats/booking.py": "6d5628966ccfcaed549bfc68c3ad05cb976b58beb82e47d49f8ee31849a07f8b",
+      "backend/benchmark/blind_repos/052_theatre_seats/case.json": "070077defd56d85ffb6e307b180d0ebd06df64151a466e0525b2bf494fa707d4",
+      "backend/benchmark/blind_repos/052_theatre_seats/layout.py": "f8771dc5f95e4e281d25fda20b27e5ffe7fa1804fb8676a491816811bac81b1d",
+      "backend/benchmark/blind_repos/052_theatre_seats/test_booking.py": "52af29bf43bd7adb365da9569e67976f9bb1434270d9657c67214a7a6122de65",
+      "backend/benchmark/blind_repos/053_tool_crib/case.json": "58aebd0018dedf21bd1da43a8a9b3080af775f0891970679d0bbe4980a6a2b82",
+      "backend/benchmark/blind_repos/053_tool_crib/counter.py": "d7fa81b169d814eabc922806a827a225ab432ac8403699e76746653c7d0420c4",
+      "backend/benchmark/blind_repos/053_tool_crib/loans.py": "5e4bb6b7e1b86dcaedba827e1c1a923ca304092e0038094da1aa3c4b4dd49b3c",
+      "backend/benchmark/blind_repos/053_tool_crib/test_counter.py": "a0aba5dff08a1554cbb29b4774bd6a9acd1b8d465fd33c77909d317d43bcf4f2",
+      "backend/benchmark/blind_repos/054_mix_history/case.json": "090d2935002665a1b42db98ac59f181ae54e73b73c77fe68c7e63dda0b1a469f",
+      "backend/benchmark/blind_repos/054_mix_history/mixer.py": "e0cea8515b2c336914a05890d6155f7211ca2f1994332e2100245f624f553aa7",
+      "backend/benchmark/blind_repos/054_mix_history/session.py": "a9de1b8b6cd0b1dbd32156c2409fde7567c8a221c5edf821f717868b4030edaf",
+      "backend/benchmark/blind_repos/054_mix_history/test_session.py": "53f1101725b39321514efe3abac0164889ee2a010e7afa7578303f22737a8b86",
+      "backend/benchmark/blind_repos/055_tile_viewers/case.json": "acdaaa1658e0c1a9b4262ec9edc0a147dd1069c210d6f0d42a9aae48154c291e",
+      "backend/benchmark/blind_repos/055_tile_viewers/flights.py": "e99738d7d633a0ae7ab563778c321d67d06f3f02927fffb5b347241e680f1403",
+      "backend/benchmark/blind_repos/055_tile_viewers/test_tiles.py": "c604d9c58f23987fe2cfc1152b7fda6d621ee7068b4d5c8fdb9ab1f78e24aad9",
+      "backend/benchmark/blind_repos/055_tile_viewers/tiles.py": "0eaab7ca84028339b7116649aca75bcaf790c15130ad07c9004ca26d460aeb48",
+      "backend/benchmark/blind_repos/056_menu_board/board.py": "3ebc08a48e91b34a2af8580b377b7fb8cb3f9171359b8f00fcccb3574c3f5acf",
+      "backend/benchmark/blind_repos/056_menu_board/case.json": "6dc013231e19381bfafb0cb4a82cc61770ac885ae45720dfaa0d3bc96393aac0",
+      "backend/benchmark/blind_repos/056_menu_board/menu_cache.py": "caf4a3e1df425110bba15fa1b39f0455b424bec4f699a97e56ba8c4011ec5b13",
+      "backend/benchmark/blind_repos/056_menu_board/test_board.py": "e76ee4056a879a95699c8a0dd883fcd10a0f338af18b0a66bb008ac64f3beccc",
+      "backend/benchmark/blind_repos/057_chapter_cues/case.json": "fe7294e8cbaf544c60289df0ea35e49c119e75fb92cb20d4d9b7318a9cd5ae7d",
+      "backend/benchmark/blind_repos/057_chapter_cues/chapters.py": "3f5e8b05f38157e694a9dbb0edf337159fe5f1197d6d926e66fb5c5a7d345779",
+      "backend/benchmark/blind_repos/057_chapter_cues/test_chapters.py": "530664ecca34c8a876e707e90305ceecbd3500e3f13af7b735200af0ccc41e99",
+      "backend/benchmark/blind_repos/057_chapter_cues/timecode.py": "8c39c372e07c748c276ddbaf13694f15c57d2c83579ae1926eb89dc909c5c405",
+      "backend/benchmark/blind_repos/058_museum_cards/cards.py": "8ac4e99adba015cd13fede6e306a20424577570dc9e43e1c7c684d29dcf3499c",
+      "backend/benchmark/blind_repos/058_museum_cards/case.json": "b41aafb53249a797b9623db3a18118704dcbe5f5cdd0ea2e6071626c16eaab82",
+      "backend/benchmark/blind_repos/058_museum_cards/fields.py": "93c0438424c2498261c94f729d69dfcca33987bfff11e68e3024e30c21b6e5ca",
+      "backend/benchmark/blind_repos/058_museum_cards/test_cards.py": "b871c9132d693d9aaad7080fd53ddbf973c5e1c96a13f6a9f9d465c8437207dd",
+      "backend/benchmark/blind_repos/059_print_charges/case.json": "f230a5630984bd401a85075c3c51dde97f14b5d0038e73172a120c9edd6067e5",
+      "backend/benchmark/blind_repos/059_print_charges/ledger.py": "631cd59a4bdbf8776114c030d6e397530e3dda40c325f5a4aa083b2b2b58b095",
+      "backend/benchmark/blind_repos/059_print_charges/receipt.py": "b85cb6b2b55a59bb5b8031f3b3e13c136fafb5833f64d3852ef8bed99bd23303",
+      "backend/benchmark/blind_repos/059_print_charges/test_receipt.py": "3f606ef544217b89744b91a14e771f8df9a1f183c75c056456e9a037414ab4aa",
+      "backend/benchmark/blind_repos/060_notification_edits/case.json": "77bd4c00103cfc3d552a11f6ecdff25ce0552525ede1f9cd06aa34a3859db9fe",
+      "backend/benchmark/blind_repos/060_notification_edits/notifications.py": "decd934160c23b1af626ad8b04a5e632783eeabd1a7d890ec7454e2254453ebc",
+      "backend/benchmark/blind_repos/060_notification_edits/preferences.py": "9267e3d6caa8623883d15a2146014c7d754d6c29541f95624f412f049bb84955",
+      "backend/benchmark/blind_repos/060_notification_edits/test_notifications.py": "7acda37f1bdc3b0ae1e475b61b4d50139d4946620b796c84eb1c6a9cfa278512",
+      "backend/benchmark/blind_repos/061_sheet_labels/case.json": "c895d7d7853977968450e30d9dd9ff6b8734b40dcf141d847e2037608de1db5b",
+      "backend/benchmark/blind_repos/061_sheet_labels/imposition.py": "83e0ea4fcfbb62bed258b36bc27ad4e8cf5ecdf0afc7f4045d661057c3df2a2a",
+      "backend/benchmark/blind_repos/061_sheet_labels/stock.py": "b05311d2041538e94fec3cf86c3f6a8540bf216a50a7a0ee6b84c356d63a9843",
+      "backend/benchmark/blind_repos/061_sheet_labels/test_printing.py": "2219fd6e6f08f7ec10e40902360059e56d0b299f1fa813b3fee2ff70ff58b439",
+      "backend/benchmark/blind_repos/062_register_usage/case.json": "b730e7879c746a054f189a1cb7ee0b1e9f5f60d60d777c26e671551ab9599969",
+      "backend/benchmark/blind_repos/062_register_usage/consumption.py": "e689e9535df27e19a144b91ba982f6cc9a11528acb695ba0f0dcb233f27f940a",
+      "backend/benchmark/blind_repos/062_register_usage/meter_log.py": "14bca3654d5848b1364541cd04221de7b3a944b4ffbd0322b45e0cec83865009",
+      "backend/benchmark/blind_repos/062_register_usage/test_reports.py": "c1d34b29776703e1e5d0ff994896ca8c1bfdaed456a88db9d6694f5b5a487fe9",
+      "backend/benchmark/blind_repos/063_caption_history/captions.py": "cd0d4ba2bca4658ef05ca7c1844380113d6aea6fba0914d19566f2ed4f5d67ac",
+      "backend/benchmark/blind_repos/063_caption_history/case.json": "cad5fd3144ebf783b318421dcbee6011eaba629d6d60fb54abdeaf1cb86aba9e",
+      "backend/benchmark/blind_repos/063_caption_history/history.py": "ea3937f4e2ba50c57c49aa82db1b6144cdb5e2807caf1aa42c5fd04c1ea1c265",
+      "backend/benchmark/blind_repos/063_caption_history/test_history.py": "41ae8819f26df0a3af88cc4c299383b83c3915fc4dc6925ad455a5f07af1f757",
+      "backend/benchmark/blind_repos/064_rack_transfers/case.json": "78f600bf3cd3af058de60729dd2f27d79a0c05591b9076ff73a7f001ac1713e9",
+      "backend/benchmark/blind_repos/064_rack_transfers/racks.py": "e05ee326f21a5d0502a33acf78330ba6983ab28c0d9878394dcfd66152bc1226",
+      "backend/benchmark/blind_repos/064_rack_transfers/test_moves.py": "f59470e0479c14c272017ece6f7fb51cc5b6b90ccf36a900319370f68a510217",
+      "backend/benchmark/blind_repos/064_rack_transfers/transfers.py": "5d8ed4b7df2b91d9cdec4e15d898831fff4157e0d995bf73ece86ca457c74757",
+      "backend/benchmark/blind_repos/065_preview_jobs/case.json": "238a1b2e3c20e5f5e2d950eca9995766391d7ca33fd5af264bc04573dbdbf8a5",
+      "backend/benchmark/blind_repos/065_preview_jobs/previews.py": "8123fa3a48ccbd3d05bd626e0fe4684667d97a348db6a019ec5fd7c3e73bb313",
+      "backend/benchmark/blind_repos/065_preview_jobs/singleflight.py": "8f56323c744cdb4145ebf8e3e89cdca35bd040b3143af2c4e89ead4f7a353ce8",
+      "backend/benchmark/blind_repos/065_preview_jobs/test_previews.py": "55da04bb262122a3be9da720cd3387f11ccda54fb241fd77a7dbee16c37e3b43",
+      "backend/benchmark/blind_repos/066_departure_board/board.py": "eb7449d8b931072dcf290a395726cfa2daf3b06ef2c64dd23f96f6f7fad49a92",
+      "backend/benchmark/blind_repos/066_departure_board/case.json": "7a3da5ca895cf611d3ce8363097d44871229ae0585c1a08acd7632c93ca25a9d",
+      "backend/benchmark/blind_repos/066_departure_board/test_board.py": "b551eac5e75c85178d9cb73ad438e8878b75307bdff1d600a1bcd112328d95fe",
+      "backend/benchmark/blind_repos/066_departure_board/timetable.py": "79f6e181c151ca3a7c7452fba7a34e62ec2bc85cf6380dea38655149dc9bbadb",
+      "backend/benchmark/blind_repos/067_race_adjustments/adjustments.py": "505aca4f475ae08aa1154313cfa8dad7bddfa478c516b34c06619cc8740a82f6",
+      "backend/benchmark/blind_repos/067_race_adjustments/case.json": "9ae278924d16a6ea2a0d73aacf820ec11cbf0eb2ba6d988ae65dd79869ce1a77",
+      "backend/benchmark/blind_repos/067_race_adjustments/results.py": "c7508ebc693ad934a5bb193e34da76d216b79e346c19d691553c1b161c2f72fe",
+      "backend/benchmark/blind_repos/067_race_adjustments/test_results.py": "cd3c126ec81b4d3a4ed4050cc5cd0c2744cf8d78ce498cfcbf5a0e419b128752",
+      "backend/benchmark/blind_repos/068_glossary_import/case.json": "de7b62ddcda0bf4a77ecfeca36d8b858057cd791eb2d2db2b16cf300f620308d",
+      "backend/benchmark/blind_repos/068_glossary_import/entries.py": "c5a4cd74ad33d5277aa88c33fa964b7dbb087accadd516454a1a94fc0fc66f8b",
+      "backend/benchmark/blind_repos/068_glossary_import/glossary.py": "c3a15fae7ead9c3a9af38244cac0f118c63d12943ada0fe979a9edca2d68b9fa",
+      "backend/benchmark/blind_repos/068_glossary_import/test_glossary.py": "28bd970e09c195cec292a419186f9af2db93e49a3581f0674be76ff9efed7ba6",
+      "backend/benchmark/blind_repos/069_delivery_dates/calendar_months.py": "e8ef56efa52b7ae53e2e3199244bb1bd302027bcd42efe8189da124a0318c60a",
+      "backend/benchmark/blind_repos/069_delivery_dates/case.json": "716e469ad0ab94966ac1d7dc4497d1a3f9a556dbd07a6be22c646c8afd29c552",
+      "backend/benchmark/blind_repos/069_delivery_dates/subscriptions.py": "eab9094fb5887ab42db5f1d172d92925ea3bc099352d14cfe2788099db7695c7",
+      "backend/benchmark/blind_repos/069_delivery_dates/test_deliveries.py": "791e4087a4cebe5576b24f3aef91744d3ee864991a406b11a0a2b144c1b9e6b9",
+      "backend/benchmark/blind_repos/070_specimen_catalog/case.json": "4484780d7e72c654dcc857ef41f1c808ffc94b6614b82dafd66a409c954803d8",
+      "backend/benchmark/blind_repos/070_specimen_catalog/catalog.py": "4c323aac1b2d965674bbc89e625e10e45eec62708cdff85bedd7c2110a9ac6d1",
+      "backend/benchmark/blind_repos/070_specimen_catalog/specimens.py": "1303ba4a834fffe89ef7033ca4382e8094a53ba3580a15de18abe67cdee09c64",
+      "backend/benchmark/blind_repos/070_specimen_catalog/test_catalog.py": "d868ab2a812cf4864515cc6a40a7a4a9f838ab41dfb14928967baa6027d0d00c"
+    }
+  },
+  "baseline": {
+    "041": {
+      "baseline_failed": [
+        "test_estimate.py::test_quote_for_short_run",
+        "test_estimate.py::test_reserve_both_ends"
+      ],
+      "baseline_passed": [
+        "test_estimate.py::test_continuous_stock",
+        "test_estimate.py::test_empty_job_uses_no_stock",
+        "test_estimate.py::test_no_fit",
+        "test_estimate.py::test_stock_just_below_cutoff"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_shortest_possible_strip_with_margins",
+        "test_extra_acceptance.py::test_unused_space_shorter_than_gap"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_shortest_possible_strip_with_margins",
+        "test_extra_acceptance.py::test_unused_space_shorter_than_gap"
+      ]
+    },
+    "042": {
+      "baseline_failed": [
+        "test_hours.py::test_morning_handover",
+        "test_hours.py::test_weekend_closing_shift"
+      ],
+      "baseline_passed": [
+        "test_hours.py::test_closed_depot",
+        "test_hours.py::test_contained_and_adjacent_shifts",
+        "test_hours.py::test_end_at_midnight",
+        "test_hours.py::test_invalid_shift"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_multiple_overnights_and_separate_daytime_windows",
+        "test_extra_acceptance.py::test_same_day_opening_shift_is_not_absorbed_by_late_shift"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_multiple_overnights_and_separate_daytime_windows",
+        "test_extra_acceptance.py::test_same_day_opening_shift_is_not_absorbed_by_late_shift"
+      ]
+    },
+    "043": {
+      "baseline_failed": [
+        "test_bookmarks.py::test_move_one_article"
+      ],
+      "baseline_passed": [
+        "test_bookmarks.py::test_invalid_edit_keeps_the_original",
+        "test_bookmarks.py::test_remove_article",
+        "test_bookmarks.py::test_rename_keeps_one_result",
+        "test_bookmarks.py::test_results_sorted_by_key",
+        "test_bookmarks.py::test_save_and_find_by_case"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_remove_all_tags_after_partial_edit"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_remove_all_tags_after_partial_edit"
+      ]
+    },
+    "044": {
+      "baseline_failed": [
+        "test_rentals.py::test_add_unavailable_microphone",
+        "test_rentals.py::test_invalid_revision_keeps_stock"
+      ],
+      "baseline_passed": [
+        "test_rentals.py::test_caller_cannot_edit_booking_in_place",
+        "test_rentals.py::test_failed_initial_request",
+        "test_rentals.py::test_increase_to_full_capacity",
+        "test_rentals.py::test_swap_and_cancel"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_rejected_swap_then_valid_revision_with_another_hirer",
+        "test_extra_acceptance.py::test_unknown_reference_is_not_created"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_rejected_swap_then_valid_revision_with_another_hirer"
+      ]
+    },
+    "045": {
+      "baseline_failed": [
+        "test_gallery.py::test_closing_detail_pane"
+      ],
+      "baseline_passed": [
+        "test_gallery.py::test_concurrent_aliases",
+        "test_gallery.py::test_empty_result_is_cached",
+        "test_gallery.py::test_failed_download_can_be_retried",
+        "test_gallery.py::test_independent_artists"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_first_request_cancelled_while_second_and_third_share_download"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_first_request_cancelled_while_second_and_third_share_download"
+      ]
+    },
+    "046": {
+      "baseline_failed": [
+        "test_outbox.py::test_retry_after_partial_upload"
+      ],
+      "baseline_passed": [
+        "test_outbox.py::test_add_during_successful_upload",
+        "test_outbox.py::test_failed_batch_stays_available",
+        "test_outbox.py::test_field_validation",
+        "test_outbox.py::test_short_last_batch_and_empty_flush"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_cancel_midway_and_resume_with_repeated_values"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_cancel_midway_and_resume_with_repeated_values"
+      ]
+    },
+    "047": {
+      "baseline_failed": [
+        "test_setlist.py::test_import_flag_in_tempo_column"
+      ],
+      "baseline_passed": [
+        "test_setlist.py::test_free_time_and_encore",
+        "test_setlist.py::test_minimum_and_maximum_tempos",
+        "test_setlist.py::test_omitted_tempo",
+        "test_setlist.py::test_string_tempo_rejected",
+        "test_setlist.py::test_too_fast"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_numeric_types_remain_distinct_from_flags"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_numeric_types_remain_distinct_from_flags"
+      ]
+    },
+    "048": {
+      "baseline_failed": [
+        "test_manifest.py::test_color_variant_in_name",
+        "test_manifest.py::test_inches_in_notes"
+      ],
+      "baseline_passed": [
+        "test_manifest.py::test_empty_note_and_padding",
+        "test_manifest.py::test_missing_value_reported_by_line_number",
+        "test_manifest.py::test_plain_rows_stay_in_input_order",
+        "test_manifest.py::test_quoted_spaces_preserved",
+        "test_manifest.py::test_unclosed_quotes"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_extra_column_and_broken_quote_remain_invalid",
+        "test_extra_acceptance.py::test_quoted_columns_with_both_kinds_of_punctuation"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_extra_column_and_broken_quote_remain_invalid",
+        "test_extra_acceptance.py::test_quoted_columns_with_both_kinds_of_punctuation"
+      ]
+    },
+    "049": {
+      "baseline_failed": [
+        "test_postcards.py::test_customer_message_is_literal"
+      ],
+      "baseline_passed": [
+        "test_postcards.py::test_backslashes_and_currency",
+        "test_postcards.py::test_edition_number",
+        "test_postcards.py::test_empty_message_erases_the_field",
+        "test_postcards.py::test_leave_editor_marks_in_place",
+        "test_postcards.py::test_repeat_recipient"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_mutual_references_are_text_regardless_of_mapping_order",
+        "test_extra_acceptance.py::test_placeholders_on_both_sides_of_card"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_mutual_references_are_text_regardless_of_mapping_order",
+        "test_extra_acceptance.py::test_placeholders_on_both_sides_of_card"
+      ]
+    },
+    "050": {
+      "baseline_failed": [
+        "test_bundles.py::test_keep_original_numbered_name"
+      ],
+      "baseline_passed": [
+        "test_bundles.py::test_empty_bundle",
+        "test_bundles.py::test_extensionless_files",
+        "test_bundles.py::test_flatten_upload_paths",
+        "test_bundles.py::test_only_last_extension_is_separated",
+        "test_bundles.py::test_preserve_unique_names_and_upload_order",
+        "test_bundles.py::test_skip_a_number_which_has_already_appeared"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_hidden_filename_does_not_lose_first_character",
+        "test_extra_acceptance.py::test_numbering_gaps_case_and_flattened_source_names"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_hidden_filename_does_not_lose_first_character",
+        "test_extra_acceptance.py::test_numbering_gaps_case_and_flattened_source_names"
+      ]
+    },
+    "051": {
+      "baseline_failed": [
+        "test_booklet.py::test_section_capacity_and_numbering",
+        "test_booklet.py::test_two_complete_sheets"
+      ],
+      "baseline_passed": [
+        "test_booklet.py::test_cover_only",
+        "test_booklet.py::test_empty_job",
+        "test_booklet.py::test_invalid_section_size",
+        "test_booklet.py::test_negative_page_count",
+        "test_booklet.py::test_padded_inner_sheet"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_two_signatures_without_unused_paper"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_two_signatures_without_unused_paper"
+      ]
+    },
+    "052": {
+      "baseline_failed": [
+        "test_booking.py::test_party_can_sit_right_up_to_aisle",
+        "test_booking.py::test_row_with_single_seats_is_skipped",
+        "test_booking.py::test_skip_a_sold_seat_in_the_middle_of_the_row"
+      ],
+      "baseline_passed": [
+        "test_booking.py::test_aisle_cannot_split_group",
+        "test_booking.py::test_oversized_party",
+        "test_booking.py::test_party_size_must_be_positive",
+        "test_booking.py::test_row_priority_precedes_center_distance",
+        "test_booking.py::test_three_in_the_middle"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_no_three_adjacent_open_seats",
+        "test_extra_acceptance.py::test_single_before_aisle",
+        "test_extra_acceptance.py::test_sold_gaps_and_an_aisle_on_same_row"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_no_three_adjacent_open_seats",
+        "test_extra_acceptance.py::test_single_before_aisle",
+        "test_extra_acceptance.py::test_sold_gaps_and_an_aisle_on_same_row"
+      ]
+    },
+    "053": {
+      "baseline_failed": [
+        "test_counter.py::test_return_after_a_handover",
+        "test_counter.py::test_transfer_between_work_sites"
+      ],
+      "baseline_passed": [
+        "test_counter.py::test_cannot_double_issue",
+        "test_counter.py::test_new_checkout_after_return",
+        "test_counter.py::test_print_checklist_by_asset_tag",
+        "test_counter.py::test_reject_invalid_receiver_before_moving",
+        "test_counter.py::test_unknown_asset",
+        "test_counter.py::test_wrong_sender_has_no_effect"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_circular_handover_then_reissue"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_circular_handover_then_reissue"
+      ]
+    },
+    "054": {
+      "baseline_failed": [
+        "test_session.py::test_new_track_after_undo",
+        "test_session.py::test_rejected_edit_has_no_partial_changes",
+        "test_session.py::test_send_history",
+        "test_session.py::test_undo_gain"
+      ],
+      "baseline_passed": [
+        "test_session.py::test_channel_track_creation",
+        "test_session.py::test_empty_history",
+        "test_session.py::test_independent_send_levels",
+        "test_session.py::test_rejected_edit_retains_redo",
+        "test_session.py::test_track_name_uniqueness"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_new_edit_discards_the_entire_future",
+        "test_extra_acceptance.py::test_partial_replay_then_an_alternate_mix"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_new_edit_discards_the_entire_future",
+        "test_extra_acceptance.py::test_partial_replay_then_an_alternate_mix"
+      ]
+    },
+    "055": {
+      "baseline_failed": [
+        "test_tiles.py::test_closing_first_viewer"
+      ],
+      "baseline_passed": [
+        "test_tiles.py::test_coordinate_must_be_inside_map",
+        "test_tiles.py::test_failed_render_can_be_retried",
+        "test_tiles.py::test_later_view_gets_new_art",
+        "test_tiles.py::test_parallel_views_share_one_draw",
+        "test_tiles.py::test_theme_is_part_of_the_tile"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_cancelling_a_later_viewer_among_three"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_cancelling_a_later_viewer_among_three"
+      ]
+    },
+    "056": {
+      "baseline_failed": [
+        "test_board.py::test_previous_menu_arrives_after_new_menu",
+        "test_board.py::test_published_during_download"
+      ],
+      "baseline_passed": [
+        "test_board.py::test_empty_menu_is_cached",
+        "test_board.py::test_language_is_required",
+        "test_board.py::test_refresh_branch_across_languages",
+        "test_board.py::test_simultaneous_requests_use_one_kitchen_order",
+        "test_board.py::test_unavailable_menu_can_be_retried"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_old_response_while_replacement_still_pending"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_old_response_while_replacement_still_pending"
+      ]
+    },
+    "057": {
+      "baseline_failed": [
+        "test_chapters.py::test_hundredths_with_leading_zero",
+        "test_chapters.py::test_short_fraction_on_chapter_break"
+      ],
+      "baseline_passed": [
+        "test_chapters.py::test_chapter_titles_and_empty_lines",
+        "test_chapters.py::test_end_of_audio_is_outside",
+        "test_chapters.py::test_full_precision",
+        "test_chapters.py::test_invalid_times",
+        "test_chapters.py::test_no_fraction",
+        "test_chapters.py::test_repeated_cue_rejected"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_different_precision_between_tracks",
+        "test_extra_acceptance.py::test_same_position_with_different_precision_is_duplicate"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_different_precision_between_tracks",
+        "test_extra_acceptance.py::test_same_position_with_different_precision_is_duplicate"
+      ]
+    },
+    "058": {
+      "baseline_failed": [
+        "test_cards.py::test_quoted_word_in_title",
+        "test_cards.py::test_title_with_semicolon"
+      ],
+      "baseline_passed": [
+        "test_cards.py::test_accession_required",
+        "test_cards.py::test_duplicate_is_not_a_replacement",
+        "test_cards.py::test_equal_sign_and_spaces_inside_quotes",
+        "test_cards.py::test_field_order_is_flexible",
+        "test_cards.py::test_missing_title",
+        "test_cards.py::test_unfinished_value",
+        "test_cards.py::test_unquoted_defaults_and_unicode"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_escaped_quote_at_end_of_title",
+        "test_extra_acceptance.py::test_multiple_quoted_values_in_one_accession",
+        "test_extra_acceptance.py::test_unclosed_quoted_field_with_a_separator"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_escaped_quote_at_end_of_title",
+        "test_extra_acceptance.py::test_multiple_quoted_values_in_one_accession"
+      ]
+    },
+    "059": {
+      "baseline_failed": [
+        "test_receipt.py::test_charge_at_half_a_cent",
+        "test_receipt.py::test_credit_at_half_a_cent"
+      ],
+      "baseline_passed": [
+        "test_receipt.py::test_inventory_is_valued_as_one_balance",
+        "test_receipt.py::test_no_copies",
+        "test_receipt.py::test_return_offsets_purchase",
+        "test_receipt.py::test_round_the_line_after_multiplication",
+        "test_receipt.py::test_stock_balance_rounds_ties_to_even",
+        "test_receipt.py::test_total_matches_printed_amounts"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_fractional_rates_on_mixed_invoice",
+        "test_extra_acceptance.py::test_same_rate_on_inventory_and_receipt"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_fractional_rates_on_mixed_invoice",
+        "test_extra_acceptance.py::test_same_rate_on_inventory_and_receipt"
+      ]
+    },
+    "060": {
+      "baseline_failed": [
+        "test_notifications.py::test_clear_footer",
+        "test_notifications.py::test_email_can_be_switched_off",
+        "test_notifications.py::test_midnight_keeps_other_digest_choices"
+      ],
+      "baseline_passed": [
+        "test_notifications.py::test_edit_does_not_mutate_request",
+        "test_notifications.py::test_empty_edit_keeps_preferences",
+        "test_notifications.py::test_export_is_detached",
+        "test_notifications.py::test_full_import_resets_to_default_schedule",
+        "test_notifications.py::test_import_accepts_explicit_switches",
+        "test_notifications.py::test_invalid_edit_is_atomic"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_language_only_edit_after_midnight_setup",
+        "test_extra_acceptance.py::test_multiple_partial_edits_and_a_fresh_import"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_language_only_edit_after_midnight_setup",
+        "test_extra_acceptance.py::test_multiple_partial_edits_and_a_fresh_import"
+      ]
+    },
+    "061": {
+      "baseline_failed": [
+        "test_printing.py::test_margin_defines_printable_area",
+        "test_printing.py::test_three_labels_reach_right_edge"
+      ],
+      "baseline_passed": [
+        "test_printing.py::test_equal_yields_keep_upright",
+        "test_printing.py::test_no_space_between_labels",
+        "test_printing.py::test_reject_bad_spacing",
+        "test_printing.py::test_rotation_is_optional",
+        "test_printing.py::test_sheet_too_narrow_even_with_rotation"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_rotated_fit_and_one_millimetre_short",
+        "test_extra_acceptance.py::test_single_label_can_have_spacing_greater_than_its_size"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_rotated_fit_and_one_millimetre_short",
+        "test_extra_acceptance.py::test_single_label_can_have_spacing_greater_than_its_size"
+      ]
+    },
+    "062": {
+      "baseline_failed": [
+        "test_reports.py::test_adjacent_reports_reconcile",
+        "test_reports.py::test_partial_rollover"
+      ],
+      "baseline_passed": [
+        "test_reports.py::test_clips_outside_readings_and_skips_idle_minutes",
+        "test_reports.py::test_entire_cycle_boundary",
+        "test_reports.py::test_invalid_input",
+        "test_reports.py::test_single_reading_gives_no_usage",
+        "test_reports.py::test_uneven_intervals_keep_fractional_units"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_multiple_periods_with_rollovers_at_both_ends"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_multiple_periods_with_rollovers_at_both_ends"
+      ]
+    },
+    "063": {
+      "baseline_failed": [
+        "test_history.py::test_multiple_timelines_are_independent",
+        "test_history.py::test_restore_previous_text"
+      ],
+      "baseline_passed": [
+        "test_history.py::test_append_after_save",
+        "test_history.py::test_invalid_shift_is_rejected",
+        "test_history.py::test_label_order_and_uniqueness",
+        "test_history.py::test_open_returns_editable_copy"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_reopened_cut_can_branch_and_keep_changing"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_reopened_cut_can_branch_and_keep_changing"
+      ]
+    },
+    "064": {
+      "baseline_failed": [
+        "test_moves.py::test_no_inventory_lost_if_target_cannot_receive",
+        "test_moves.py::test_reuse_slip_after_restocking"
+      ],
+      "baseline_passed": [
+        "test_moves.py::test_reject_same_rack_alias",
+        "test_moves.py::test_successful_replay_when_origin_empty",
+        "test_moves.py::test_two_distinct_slips_with_same_contents",
+        "test_moves.py::test_unknown_destination",
+        "test_moves.py::test_zero_quantity"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_destination_rejects_twice_then_accepts_and_replay_is_ignored"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_destination_rejects_twice_then_accepts_and_replay_is_ignored"
+      ]
+    },
+    "065": {
+      "baseline_failed": [
+        "test_previews.py::test_closing_first_editor_keeps_second_editor_playing"
+      ],
+      "baseline_passed": [
+        "test_previews.py::test_completed_render_is_not_kept",
+        "test_previews.py::test_equivalent_previews_share_one_render",
+        "test_previews.py::test_reject_invalid_range",
+        "test_previews.py::test_retry_after_failure",
+        "test_previews.py::test_separate_codecs_render_independently"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_departing_follower_does_not_abort_original_or_force_late_restart"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_departing_follower_does_not_abort_original_or_force_late_restart"
+      ]
+    },
+    "066": {
+      "baseline_failed": [
+        "test_board.py::test_clear_during_first_lookup",
+        "test_board.py::test_old_response_finishes_after_new_response"
+      ],
+      "baseline_passed": [
+        "test_board.py::test_clearing_all_lines_at_one_station_keeps_other_stations",
+        "test_board.py::test_empty_departures_are_cached",
+        "test_board.py::test_reject_blank_station",
+        "test_board.py::test_rows_sorted_and_trimmed"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_pending_lookups_for_two_stations_and_repeated_clear"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_pending_lookups_for_two_stations_and_repeated_clear"
+      ]
+    },
+    "067": {
+      "baseline_failed": [
+        "test_results.py::test_adjusted_result_changes_ranking",
+        "test_results.py::test_short_time_credit"
+      ],
+      "baseline_passed": [
+        "test_results.py::test_bib_breaks_tie",
+        "test_results.py::test_invalid_entries",
+        "test_results.py::test_long_negative_correction",
+        "test_results.py::test_negative_result_rejected",
+        "test_results.py::test_positive_and_plain_entries"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_padded_credits_and_subminute_adjustments_in_series"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_padded_credits_and_subminute_adjustments_in_series"
+      ]
+    },
+    "068": {
+      "baseline_failed": [
+        "test_glossary.py::test_marker_at_start_of_text",
+        "test_glossary.py::test_quoted_number_and_trailing_note"
+      ],
+      "baseline_passed": [
+        "test_glossary.py::test_duplicate_label",
+        "test_glossary.py::test_empty_value_overrides_fallback",
+        "test_glossary.py::test_escaped_quotes_and_commas",
+        "test_glossary.py::test_invalid_row_reports_line",
+        "test_glossary.py::test_skip_whole_lines_and_strip_trailing_comments"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_literal_hashes_and_doubled_quotes_next_to_comment_marker",
+        "test_extra_acceptance.py::test_unterminated_field_with_a_hash_still_rejected"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_literal_hashes_and_doubled_quotes_next_to_comment_marker"
+      ]
+    },
+    "069": {
+      "baseline_failed": [
+        "test_deliveries.py::test_fall_schedule_returns_to_day_thirty_one",
+        "test_deliveries.py::test_january_thirtieth_survives_february"
+      ],
+      "baseline_passed": [
+        "test_deliveries.py::test_actual_february_start_keeps_its_day",
+        "test_deliveries.py::test_empty_and_invalid_plans",
+        "test_deliveries.py::test_leap_february_has_a_twenty_ninth",
+        "test_deliveries.py::test_quarterly_across_new_year"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_original_leap_day_returns_in_four_years",
+        "test_extra_acceptance.py::test_quarterly_schedule_recovers_after_leap_february"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_original_leap_day_returns_in_four_years",
+        "test_extra_acceptance.py::test_quarterly_schedule_recovers_after_leap_february"
+      ]
+    },
+    "070": {
+      "baseline_failed": [
+        "test_catalog.py::test_heaviest_first_keeps_alphabetical_ties",
+        "test_catalog.py::test_heaviest_first_keeps_unweighed_at_end"
+      ],
+      "baseline_passed": [
+        "test_catalog.py::test_ascending_name_order_ignores_padding_and_case",
+        "test_catalog.py::test_input_validation",
+        "test_catalog.py::test_lightest_first_places_zero_before_known_and_unknown",
+        "test_catalog.py::test_pagination_does_not_reorder_input"
+      ],
+      "extra": [
+        "test_extra_acceptance.py::test_ties_across_pages_in_both_directions"
+      ],
+      "failed_before": [
+        "test_extra_acceptance.py::test_ties_across_pages_in_both_directions"
+      ]
+    }
+  },
+  "freeze_commit": "1d748a5d5722ab5d37bd76aeed938ad346b5a68c",
+  "python": "3.11.9",
+  "registered_at": "2026-12-27T13:24:15.330710+00:00"
+}

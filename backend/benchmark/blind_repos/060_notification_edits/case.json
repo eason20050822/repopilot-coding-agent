@@ -1,0 +1,6 @@
+{
+  "id": "060",
+  "title": "局部修改通知设置时丢失同组偏好",
+  "category": "regression",
+  "issue": "A small edit to my notification preferences should leave omitted fields alone, even within the digest schedule. I should be able to disable email, choose midnight for the digest, or clear my optional footer with null. Importing an entire profile should still reset unspecified fields to the defaults."
+}

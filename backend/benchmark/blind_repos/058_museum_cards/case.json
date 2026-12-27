@@ -1,0 +1,6 @@
+{
+  "id": "058",
+  "title": "展签导入拆散含分号和双引号的作品名",
+  "category": "parsing",
+  "issue": "During catalogue import, a quoted field value can contain semicolons and equals signs. Inside a quoted value, two double quotes stand for one literal double quote. Preserve spaces inside the quotes and continue reading the next field normally. An unfinished quotation should be rejected."
+}

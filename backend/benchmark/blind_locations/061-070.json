@@ -1,0 +1,42 @@
+{
+  "061": {
+    "target": "imposition.py:fit_axis",
+    "why": "排版按每张标签都带尾部间距计算占用长度，导致最后一张刚好贴边时被少算。"
+  },
+  "062": {
+    "target": "consumption.py:volume",
+    "why": "先将带符号的表差按区间占比分摊再补入整圈读数，导致只覆盖部分回零时段时用量偏大。"
+  },
+  "063": {
+    "target": "history.py:Checkpoints.save",
+    "why": "保存时仅固定了字幕条目的顺序，仍与当前轨道共用可变条目，后续文字或时间修改会污染历史版本。"
+  },
+  "064": {
+    "target": "transfers.py:TransferDesk.move",
+    "why": "移库在校验完成前就登记单号并扣减来源库存，目标货架拒收时既丢失库存又使重试被当作重复单。"
+  },
+  "065": {
+    "target": "singleflight.py:SharedJobs.run",
+    "why": "等待者直接等待共享渲染任务，取消其中一个请求会把取消信号传给底层任务，其他请求随之失败。"
+  },
+  "066": {
+    "target": "board.py:DepartureBoard.departures",
+    "why": "异步查询完成后未判断等待期间站点是否被清除，旧响应会重新写入缓存甚至覆盖清除后的新班次。"
+  },
+  "067": {
+    "target": "adjustments.py:seconds",
+    "why": "分钟字段先转成整数使负零丢失符号，随后按分钟正负决定秒数方向，导致不足一分钟的减时变成加时。"
+  },
+  "068": {
+    "target": "entries.py:read_entries",
+    "why": "导入时在识别带引号的 CSV 字段之前就按首个井号截断整行，导致标签中的井号和后续内容被误删。"
+  },
+  "069": {
+    "target": "subscriptions.py:delivery_dates",
+    "why": "每期以前一期已截短的配送日期为基准，经过短月后丢失了最初约定的配送日。"
+  },
+  "070": {
+    "target": "catalog.py:browse",
+    "why": "降序浏览时反转了包含缺失标志、重量、名称和编号的整个排序键，连带改变了缺失值位置与同重条目的顺序。"
+  }
+}

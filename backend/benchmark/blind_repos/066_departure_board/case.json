@@ -1,0 +1,6 @@
+{
+  "id": "066",
+  "title": "站点缓存清除后旧班次仍会覆盖新数据",
+  "category": "async",
+  "issue": "After dispatch clears a station, a slow response from before the change can bring the old departures back onto the board. A request already under way may return its own snapshot, but later lookups must use post-change information for every line at that station. Other stations should keep their cached departures."
+}

@@ -1,0 +1,42 @@
+{
+  "041": {
+    "target": "estimate.py:capacity",
+    "why": "用完整节距整除可印长度，给末枚标签也预留了间距，导致尾部足够放标签时少算一枚。"
+  },
+  "042": {
+    "target": "schedule.py:staffed_intervals",
+    "why": "仅按开班星期筛选并将跨夜的凌晨区间也归入开班日，导致次日覆盖和重叠时长统计出错。"
+  },
+  "043": {
+    "target": "bookmarks.py:Shelf.save",
+    "why": "覆盖书签记录时只添加了新标签索引，旧标签中的文章键仍然保留。"
+  },
+  "044": {
+    "target": "rentals.py:HireDesk.revise",
+    "why": "先取消旧订单再申请新库存，申请被拒后没有恢复原订单和对应的库存占用。"
+  },
+  "045": {
+    "target": "portraits.py:PortraitStore.get",
+    "why": "多个请求直接等待同一个下载任务，取消单个请求时取消信号会传播到共享任务并中断其他等待者。"
+  },
+  "046": {
+    "target": "outbox.py:Outbox.flush",
+    "why": "上传失败或取消时用旧批次未发送的尾段覆盖了等待列表，导致异步上传期间新录入的记录丢失。"
+  },
+  "047": {
+    "target": "tracks.py:read_tempo",
+    "why": "布尔值在 Python 中也满足整数类型判断，因而 JSON 的 true 能以数值 1 通过节拍范围检查。"
+  },
+  "048": {
+    "target": "pipe_format.py:fields",
+    "why": "逐行直接按竖线拆分再剥去首尾引号，无法区分带引号的分隔符，也无法还原成对的字面引号。"
+  },
+  "049": {
+    "target": "lettering.py:fill",
+    "why": "按字段顺序反复替换上一次生成的文本，使已插入的用户原文被后续字段当成模板再次展开。"
+  },
+  "050": {
+    "target": "filenames.py:bundle_names",
+    "why": "给重复文件分配编号时只检查已输出的名称，导致提前占用后续原始文件名并触发连锁改名。"
+  }
+}

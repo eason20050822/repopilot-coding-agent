@@ -1,0 +1,6 @@
+{
+  "id": "041",
+  "title": "标签卷尾恰好容纳的最后一枚被漏算",
+  "category": "boundary",
+  "issue": "A 104 mm printable strip takes three 32 mm labels with a 4 mm gap between neighbors. Our quote currently asks for an extra strip. Leave both end margins clear and require spacing only between labels."
+}

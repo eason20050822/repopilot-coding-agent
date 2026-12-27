@@ -1,0 +1,6 @@
+{
+  "id": "067",
+  "title": "不足一分钟的负计时调整被算成加时",
+  "category": "parsing",
+  "issue": "Race corrections such as -00:45 are adding 45 seconds to the runner's time. Negative adjustments should subtract the entire stated duration, including when the minutes field is zero. Existing positive adjustments and plain minute:second entries should keep working."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "045",
+  "title": "取消一个头像请求导致其他等待者一起失败",
+  "category": "async",
+  "issue": "The gallery and detail pane often request the same artist portrait at once. Closing the detail pane cancels its request, but the gallery should still receive the portrait. Keep one download for concurrent requests to the same artist and reuse the successful result on later visits."
+}

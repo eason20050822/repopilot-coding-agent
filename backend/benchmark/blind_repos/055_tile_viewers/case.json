@@ -1,0 +1,6 @@
+{
+  "id": "055",
+  "title": "关闭一个视窗会中断其他视窗的地图绘制",
+  "category": "async",
+  "issue": "When two map viewers request the same tile while it is being drawn, closing either viewer should cancel only that request. The other viewer should still receive the tile from the same draw. A later visit may request a new draw."
+}

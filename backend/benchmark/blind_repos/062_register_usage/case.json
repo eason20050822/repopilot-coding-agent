@@ -1,0 +1,6 @@
+{
+  "id": "062",
+  "title": "水表回零时跨时段用量分摊偏高",
+  "category": "boundary",
+  "issue": "Our hourly water totals jump when a meter rolls over between readings. For a 1000-unit register going from 990 at minute 0 to 10 at minute 20, either ten-minute half should account for 10 units. Assume a steady rate between samples and at most one rollover per interval. Adjacent reports should add up to the total for the covered period."
+}

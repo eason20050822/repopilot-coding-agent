@@ -1,0 +1,6 @@
+{
+  "id": "049",
+  "title": "明信片正文中的占位符样式文字被二次替换",
+  "category": "regression",
+  "issue": "A customer wrote “Meet me at [[city]]” in their postcard message. The proof replaced that part of the message with the destination. Customer text should print verbatim. Keep filling repeated fields on the card itself, and keep unknown fields visible for editors."
+}

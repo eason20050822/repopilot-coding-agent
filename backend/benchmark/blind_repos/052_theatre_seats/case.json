@@ -1,0 +1,6 @@
+{
+  "id": "052",
+  "title": "连座推荐跨过已售座位或错过过道边座",
+  "category": "boundary",
+  "issue": "A party needs consecutive seats in one row, with no sold seats or aisle between them. The seat just before an aisle can be the end of the group. Use the first suitable row, then the block closest to its centre, preferring the left one on a tie."
+}

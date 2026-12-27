@@ -1,0 +1,6 @@
+{
+  "id": "069",
+  "title": "月度配送经过短月后日期持续提前",
+  "category": "regression",
+  "issue": "Our January 30 subscription was correctly delivered on February 28, but March was also booked for the 28th. Deliveries should return to the original day whenever that day exists. A subscription originally booked on February 28 should stay on the 28th even in longer months."
+}

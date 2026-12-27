@@ -1,0 +1,6 @@
+{
+  "id": "047",
+  "title": "曲目节拍数误接受布尔值",
+  "category": "parsing",
+  "issue": "An export with true in the tempo field gets imported as a one-beat-per-minute track. Tempo must be a whole JSON number from 1 through 300, or null for free time. Flag malformed tracks with their position in the set."
+}

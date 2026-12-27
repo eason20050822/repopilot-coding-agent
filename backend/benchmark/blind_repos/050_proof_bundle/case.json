@@ -1,0 +1,6 @@
+{
+  "id": "050",
+  "title": "批量打包时重名副本占用了后续原始文件名",
+  "category": "regression",
+  "issue": "When I bundle Map.pdf, MAP.PDF and Map (2).pdf, the second upload takes the third upload’s name. Each distinct source filename should keep its first appearance, ignoring case. Give duplicates the lowest free number starting at 2 before the last extension. Keep the spelling of each upload and preserve the upload order in the bundle."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "054",
+  "title": "调音台撤销后通道设置和重做记录失真",
+  "category": "state",
+  "issue": "Undo in a mixing session should restore the previous gain and effect sends, and redo should bring the edit back. After undoing and making a new edit, redo should no longer offer the discarded take. An edit that fails should leave the session untouched."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "048",
+  "title": "货单带引号的字段被竖线错误拆分",
+  "category": "parsing",
+  "issue": "The warehouse export now includes names like \"Headset | Blue\" and size notes like \"12\"\" rim\". These are single fields in our pipe-delimited manifest. Inside quoted fields a doubled quote means one literal quote. Import the four columns in order, preserve spaces inside quotes, and report malformed rows by line number."
+}

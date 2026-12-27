@@ -1,0 +1,6 @@
+{
+  "id": "044",
+  "title": "调整租赁清单失败后原预订丢失",
+  "category": "state",
+  "issue": "A crew booked two tripods and then tried to add a sold-out microphone. The change was rejected but their original booking disappeared. An unsuccessful revision must leave the booking and all stock levels unchanged. Valid changes should still be able to use gear already held by that crew."
+}

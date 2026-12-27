@@ -1,0 +1,6 @@
+{
+  "id": "059",
+  "title": "打印店顾客账单的半分金额舍入有误",
+  "category": "regression",
+  "issue": "On customer receipts, each print line should be rounded to the nearest cent, with exact half cents going away from zero for both purchases and credits. The total should equal the sum of the printed lines. The stock valuation report should keep rounding its overall balance to the nearest even cent on a tie."
+}

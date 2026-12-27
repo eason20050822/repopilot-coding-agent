@@ -1,0 +1,6 @@
+{
+  "id": "053",
+  "title": "工具交接后仍留在原班组清单",
+  "category": "state",
+  "issue": "After a tool changes hands on site, it should be on the receiving crew’s checklist only. Returning the tool to the crib should remove it from all checklists. Other tools on either van should stay with their crews."
+}

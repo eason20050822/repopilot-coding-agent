@@ -1,0 +1,42 @@
+{
+  "051": {
+    "target": "press.py:fold_order",
+    "why": "页数恰好是四的倍数时补白数量算成了四页，导致每个满版书帖多出一张纸。"
+  },
+  "052": {
+    "target": "booking.py:blocks",
+    "why": "对过滤后的空座列表直接取连续片段会跨过已售座位，且把末座后的过道也误判为组内隔断。"
+  },
+  "053": {
+    "target": "loans.py:LoanBook.assign",
+    "why": "交接时只更新了工具持有人并写入新班组，没有同步移除原班组清单中的工具编号。"
+  },
+  "054": {
+    "target": "session.py:Session.edit",
+    "why": "草稿浅复制使通道和发送电平与历史记录共享，提交新编辑时又保留了旧分支的重做记录。"
+  },
+  "055": {
+    "target": "flights.py:Flights.run",
+    "why": "多个视窗直接等待同一个绘制任务，任何一个等待者被取消时都会把取消传给共享任务。"
+  },
+  "056": {
+    "target": "menu_cache.py:MenuCache._download",
+    "why": "发布操作移除旧请求后，迟到的旧任务仍写回菜单并删除同一门店语言组合下的新请求记录。"
+  },
+  "057": {
+    "target": "timecode.py:milliseconds",
+    "why": "时间码小数部分被直接作为整数毫秒相加，导致十分秒和百分秒的章节位置提前。"
+  },
+  "058": {
+    "target": "fields.py:read_fields",
+    "why": "按所有分号直接分段会拆散带引号的字段，去掉外层引号后也没有还原成对转义的双引号。"
+  },
+  "059": {
+    "target": "receipt.py:PrintLine.charge",
+    "why": "顾客账单复用了库存余额的半分取偶规则，使部分正负明细在恰好半分时向零舍入。"
+  },
+  "060": {
+    "target": "notifications.py:NotificationSettings.edit",
+    "why": "局部编辑会丢弃显式提交的假值并整体替换摘要设置，导致关闭邮件和清空页脚无效，未提交的子字段也被重置。"
+  }
+}

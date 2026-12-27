@@ -1,0 +1,6 @@
+{
+  "id": "065",
+  "title": "取消一个试听请求会中断其他人的同一任务",
+  "category": "async",
+  "issue": "Two editors can request the same audio preview at once. Closing one editor should cancel its own request promptly, while the other editor should still receive the preview from the original render. Concurrent requests for the same preview should only start one render."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "056",
+  "title": "门店菜单刷新后被迟到的旧响应覆盖",
+  "category": "async",
+  "issue": "Publishing a branch’s new menu should refresh all its languages without disturbing other branches. A customer already waiting may get the old menu, but customers who arrive after publication should share the fresh result, even when the old response comes in late."
+}

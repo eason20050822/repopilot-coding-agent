@@ -1,0 +1,6 @@
+{
+  "id": "046",
+  "title": "上传中途失败后新采集的观测记录丢失",
+  "category": "async",
+  "issue": "When an upload fails midway through a field survey, observations entered while it was uploading disappear. The next upload should send all unsent observations in entry order, including the failed batch and any newer entries, without resending confirmed batches. The same applies when the operator cancels an upload."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "070",
+  "title": "标本按重量降序浏览时缺失值置顶且同重顺序颠倒",
+  "category": "regression",
+  "issue": "Switching the collection to heaviest first puts unweighed specimens at the top and flips the names of equally heavy specimens. Unknown weights should stay last in either direction. Ties, including unweighed entries, should always appear alphabetically ignoring case, then by accession code ascending. This order should hold across page boundaries."
+}

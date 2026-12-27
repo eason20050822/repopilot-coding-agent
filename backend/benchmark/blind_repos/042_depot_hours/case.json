@@ -1,0 +1,6 @@
+{
+  "id": "042",
+  "title": "跨午夜值班的次日时段记到了错误日期",
+  "category": "boundary",
+  "issue": "A Sunday shift from 22:00 to 02:00 should contribute two hours on Sunday and two on Monday. The depot report shows four hours on Sunday. Each shift is listed under the weekday it starts. Count staffed minutes once per calendar day, even when two workers overlap."
+}

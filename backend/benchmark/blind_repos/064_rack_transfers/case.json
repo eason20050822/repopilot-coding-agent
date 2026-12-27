@@ -1,0 +1,6 @@
+{
+  "id": "064",
+  "title": "移库失败后库存丢失且原单号无法重试",
+  "category": "state",
+  "issue": "When a transfer is refused because a rack is full, the origin stock drops and our retry is ignored. A refused move should leave the racks unchanged. After space or stock becomes available, the same slip should be usable again. A completed slip must still move stock only once."
+}
