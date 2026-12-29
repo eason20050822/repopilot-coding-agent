@@ -7,9 +7,9 @@ export type DiffLine = {
   noEol?: boolean
   changed?: [number, number]
 }
-export type Pair = { left?: DiffLine; right?: DiffLine }
+type Pair = { left?: DiffLine; right?: DiffLine }
 export type Hunk = { header: string; lines: DiffLine[]; pairs: Pair[] }
-export type DiffFile = { path: string; hunks: Hunk[]; added: number; removed: number }
+type DiffFile = { path: string; hunks: Hunk[]; added: number; removed: number }
 
 // Emphasize the differing substring. Work in code points so an edit cannot split
 // the two UTF-16 halves of a single character.

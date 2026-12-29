@@ -37,7 +37,7 @@ export type ModelData = {
     runs: Record<string, { passed: boolean; accepted: boolean | null; attempts: ModelStep[] }>
   }>
 }
-export type Review = {
+type Review = {
   invariant: string; v2: string; v3: string; check: string
 }
 export type Diagnostics = {
