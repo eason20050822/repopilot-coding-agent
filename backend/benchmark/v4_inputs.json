@@ -1,0 +1,27 @@
+{
+  "license_sha256": "3bb03003929be645f6557a66fcb9820f527df7ce2b51b491405d233cb191d517",
+  "files": {
+    "bucketsort": "6c6bbb1e1a12b030de361226ca2f7544858ce2fa82e0e4fbfeccd413acb9f9d4",
+    "find_first_in_sorted": "13097e0efa59380c62281810e0659cf00b7718e199f1745b7f4fbf5405ec7312",
+    "find_in_sorted": "a754ba48c7d246cd7d5ee9977fbdcdc3f4bd7caf3f9a5f294076b64224957ead",
+    "flatten": "832d145a59433c14235cabb7a18cfcffde52c1f83653c4fe2be3fb3894c70f98",
+    "is_valid_parenthesization": "726b4a096556f58257492a37b6e1941757ccccb80251e996d24aaa646cf0b9c4",
+    "kheapsort": "eb039532f472422d7c0deb8cdaa14840f3b7c926261a258398989c7cc361bf6a",
+    "knapsack": "d8fd6fa6b22ee9d3da48deebcd4c2558424b7629374613c7bbcf670aa54c9e17",
+    "kth": "a450e33f19c7fdc36d57cdce77a11508ec5d52ba0c238b6a5af1dfd16be1dc77",
+    "lcs_length": "dfddae6726ef8a8e29888e169a249eea515eaa2e01dfa03d4b9765153b86d34e",
+    "levenshtein": "801f8d1ff9cf5571b5ce4d5f6f7bcb52c6995f3e346579303d39fbe8c2da4d89",
+    "lis": "28011bc6abf6a301284b9d6d821d2efb1584807f9fc1f69dfcc7b31329de9f7d",
+    "longest_common_subsequence": "38f41a9f94d3223ef07d2095a6ede51c159046717564171b26fffcc3e735012c",
+    "max_sublist_sum": "b1def261febda9759aeac2197e89b0ebf5badeace17ba345bf19b886192c54f3",
+    "mergesort": "ff41f7ff9211cfda1fb8d9764fc2c9fbe04e9f03bb9a581e2707a31afa25730d",
+    "next_palindrome": "84e0284fc92c1e24281d159c4ef7b6362fb473e92ee8cd36e8b5fda57e46c613",
+    "next_permutation": "4ae94ed88f8bdbf8a1f6bcf9302b19aec26a0477e1c5fde0ff7956faa2bfbbaf",
+    "possible_change": "30476126b4289cba2bfe8e26ee0742e5bc7e10463181b017ae7312351ec8f343",
+    "powerset": "d8750d5a97a9135a9c28df4264a64286ce4af8a6241167271c0c663f2a67c5e7",
+    "quicksort": "5655a0117bd691c0cb3b059d4cd8935145e1b70e1d37713f8f19469b1dc844de",
+    "rpn_eval": "12a82d7a7f26bf961a0c41b7e8d863aef68a020e911022ebe47ff83b666806ac",
+    "shunting_yard": "236bb9bdae5b5434f25a842a8a89a2dc4d1ee0edbca61ac2fc5be8bafc825b1f",
+    "wrap": "0d017fb80187b5a0fac64ab70e487743efcc4d5eba1d443f850ad7ff90428fdf"
+  }
+}
