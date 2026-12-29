@@ -1,5 +1,6 @@
 import { VERSIONS, type CaseInfo, type Report, type Strategy, type Version } from './types'
 import { validPools, validTransfer, type Pools, type Transfer } from './evidence'
+import { validHarness, type Harness } from './harness'
 
 export const STRATEGIES: Strategy[] = ['Baseline-SingleFile', 'SingleShot-AST', 'RepoPilot-Full']
 export type Metrics = {
@@ -42,6 +43,7 @@ type Review = {
 }
 export type Diagnostics = {
   model?: ModelData
+  harness?: Harness
   pools?: Pools
   transfer?: Transfer
   source_sha256: string; solver_sha256: string; blind_sha256: string; generated_at: string
@@ -74,6 +76,8 @@ function compatibleModel(model: ModelData | undefined, data: Evaluation) {
       && (r.passed ? typeof r.accepted === 'boolean' : r.accepted === null))) return false
     const steps = rows.flatMap(r => r.attempts)
     return m.proposed === steps.length && m.applied === steps.filter(s => s.state !== 'blocked').length &&
+      m.compiled === m.applied && arm.pytest === m.total + m.compiled &&
+      arm.projects_applied === rows.filter(r => r.attempts.some(s => s.state !== 'blocked')).length &&
       m.rollbacks === steps.filter(s => s.state === 'rolled_back').length &&
       m.solved === rows.filter(r => r.passed).length && arm.verified === rows.filter(r => r.accepted).length &&
       Object.values(arm.blocked).reduce((n,v) => n+v,0) === m.proposed - m.applied
@@ -102,10 +106,12 @@ export function pairedDiagnostics(extra: Diagnostics | undefined, data: Evaluati
           || !audit.tests || Math.max(audit.before,audit.failed) > audit.tests))) return
     }
   }
+  const model = compatibleModel(extra.model, data) ? extra.model : undefined
+  const transfer = validTransfer(extra.transfer) ? extra.transfer : undefined
   return {
     ...extra,
-    model: compatibleModel(extra.model, data) ? extra.model : undefined,
+    model, transfer,
+    harness: validHarness(extra.harness, data, model, transfer) ? extra.harness : undefined,
     pools: validPools(extra.pools, data) ? extra.pools : undefined,
-    transfer: validTransfer(extra.transfer) ? extra.transfer : undefined,
   }
 }

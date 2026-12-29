@@ -9,6 +9,7 @@ from pathlib import Path
 from backend.config import PROJECT
 
 from . import transfer, transfer_acceptance, transfer_probes
+from . import v4_results as v4
 from .freeze import HERE
 from .generalization import SPLITS
 from .v3_analysis import FULL, STORE
@@ -265,13 +266,25 @@ def transfer_data() -> dict:
     )
 
 
-def public_document(data: dict) -> str:
+def public_document(data: dict, harness: dict | None = None) -> str:
+    harness = harness or v4.supplement()
+    study = harness["quixbugs"]
+    if data["commit"] != harness["quix_commit"] or list(study["runs"]) != list(data["runs"]):
+        raise ValueError("Different QuixBugs input series")
+    metrics = study["metrics"]
+    prior = {k for k, row in data["runs"].items() if row["body"]["passed"]}
+    current = {k for k, row in study["runs"].items() if row["passed"]}
+    changed = {k for k, row in study["runs"].items() if row["passed"] and not row["accepted"]}
     counts = data["counts"]
     parts = [
         "# 跨来源复核 · QuixBugs 的 22 个 Python 项目",
         "",
-        "同一组结构化模型在自建新题上通过 0/30，在公开算法题上通过 10/22，"
-        "其中 9 份经受住追加检查。本地 v3 在公开样本上比 v2 少通过一道。"
+        f"[打开跨来源看板]({v4.DASHBOARD}quixbugs) · [返回文档目录](README.md)",
+        "",
+        f"**同一份 7B 权重，结构化函数体通过原测试 10/22、补验 9/22。"
+        f"v4 行级编辑通过原测试 {metrics['solved']}/22、补验 {metrics['accepted']}/22。**",
+        "",
+        "历史结构化模型在自建题上通过 0/30。本地 v3 在公开样本上比 v2 少通过一道。"
         "项目结构、提示、断言强度和训练材料的差异都可能影响结果，无法单独归因。"
         "这些项目长期公开，模型可能见过。不能把它们合入盲测，也不能把子集分数称作完整基准成绩。",
         "",
@@ -292,19 +305,53 @@ def public_document(data: dict) -> str:
             f"|{title}|{row['first']}/22|{row['solved']}/22|{row['accepted']}/{row['solved']}|"
             f"{row['proposed']}|{row['compiled']}|{row['rolled_back']}|{row['regressions']}|{row['pytest']}|"
         )
+    audit = f"{metrics['accepted']}/{metrics['solved']}" if metrics["solved"] else "未触发"
+    parts.append(
+        f"|{v4.TITLE}|{metrics['first']}/22|{metrics['solved']}/22|{audit}|{metrics['proposed']}|"
+        f"{metrics['compiled']}|{metrics['rollbacks']}|{metrics['regressions']}|{metrics['pytest']}|"
+    )
     parts += [
         "",
         "表中结构化模型沿用 v3 的远程路径、固定权重、本机服务与函数体适配器。"
         "所有可应用的模型补丁均按内容摘要逐份审阅，未应用的回答也消耗一轮。"
         "模型回归少的一部分原因是有些输出无法执行。项目很小，不能用于推断多模块项目的效果。",
         "",
+        "## 同模型逐项目对照",
+        "",
+        f"两个协议都通过原测试的程序有 {len(prior & current)} 个。"
+        "以下按配对项目列出两边的差异。补验以实际通过原测试的补丁为对象。",
+        "",
+        "- 仅 v4 通过原测试的项目为 " + ("、".join(sorted(current - prior)) or "无") + "。",
+        "- 仅结构化函数体通过原测试的项目为 " + ("、".join(sorted(prior - current)) or "无") + "。",
+        (
+            "- v4 原测通过但补验失败的项目为 " + "、".join(sorted(changed)) + "。"
+            if changed
+            else "- v4 通过原测试的补丁全部通过追加检查。"
+        ),
+        "",
+        f"v4 在 CPython {study['python']} 上共收到 {metrics['proposed']} 份回答，"
+        f"{metrics['ready']} 份通过预检，{metrics['applied']} 份实际应用，{metrics['tested']} 个项目进入测试。"
+        f"累计输入 {metrics['prompt_tokens']:,}、输出 {metrics['completion_tokens']:,} token，"
+        f"请求合计 {metrics['inference_ms'] / 1000:.3f} 秒。" + v4.outcomes(study),
+        "",
+        "以下逐轮列出 v4 的回答去向。修复过原失败项与发生回归可能同时出现。",
+        "",
+        *v4.rounds(study),
+        "",
+        f"v4 的 {metrics['duplicate']} 次重复补丁都占用了预算，两次重试没有增加修通数。"
+        "在同一区间按模型原答保留空格，仅做内存语法对照，"
+        f"发现 {len(harness['public_lost_indentation'])} 份回答原缩进能编译而清洗后不能编译。"
+        "这些原缩进版本未运行测试，未补计得分。具体项目及轮次如下。",
+        "",
+        "、".join(f"`{key}`" for key in harness["public_lost_indentation"]),
+        "",
         "## 每个项目的结果",
         "",
-        "列中数字为实际提案轮数。通过表示原测试与新增检查均通过，验收失败表示只通过原测试。"
+        "前三组列中数字为实际提案轮数。通过表示原测试与新增检查均通过，验收失败表示只通过原测试。"
         "没有候选的项目仍保留在分母。",
         "",
-        "|项目|执行测试|跳过|v2|v3|结构化模型|",
-        "|---|---:|---:|---|---|---|",
+        "|项目|执行测试|跳过|v2|v3|结构化模型|v4 逐轮结果|v4 复盘|",
+        "|---|---:|---:|---|---|---|---|---|",
     ]
     for name, row in data["runs"].items():
         cells = []
@@ -314,7 +361,11 @@ def public_document(data: dict) -> str:
             if step["passed"]:
                 status = "通过" if step["accepted"] else "验收失败"
             cells.append(f"{status} · {step['attempts']}")
-        parts.append(f"|`{name}`|{row['active']}|{row['skipped']}|{'|'.join(cells)}|")
+        item = study["runs"][name]
+        parts.append(
+            f"|[`{name}`]({v4.DASHBOARD}quixbugs&program={name})|"
+            f"{row['active']}|{row['skipped']}|{'|'.join(cells)}|{v4.timeline(item)}|{item['note']}|"
+        )
     rank = "、".join(map(str, data["ranks"]["find_first_in_sorted"]))
     parts += [
         "",
@@ -330,7 +381,7 @@ def public_document(data: dict) -> str:
         "",
         "### 原测试不足以排除不收敛",
         "",
-        f"去重后共有 {data['patches']} 份成功补丁，{data['accepted']} 份通过新增性质检查。"
+        f"早期三组去重后共有 {data['patches']} 份成功补丁，{data['accepted']} 份通过新增性质检查。"
         "每组检查都在模型和规则执行结束后才编写，先在原项目上验证会失败，再检查成功补丁。"
         "覆盖重复值、短序列枚举、空输入、表达式优先级、嵌套结构和空格保留等行为。"
         "模型对 `wrap` 的补丁补上了最后一段文本，原有 5 项测试全部通过。"
@@ -350,9 +401,14 @@ def public_document(data: dict) -> str:
         "[检查结果](../backend/benchmark/experiments/transfer_acceptance.json) · "
         "[候选排名和资源限制复查](../backend/benchmark/experiments/transfer_probes.json)",
         "",
-        "按[协议](TRANSFER_PROTOCOL.md)获取固定上游源码，在 CPython 3.12 下运行 "
+        "[v4 预注册](V4_HARNESS_PROTOCOL.md) · [额外十组性质](../backend/benchmark/v4_properties.py) · "
+        "[v4 原始回执与上游 MIT 许可](../backend/benchmark/experiments/v4_harness.json)。"
+        "v4 在推理前固定全部 22 组检查，全部推理结束后只对原测试优胜补丁追加验收。"
+        "运行 `python -m backend.benchmark.v3_report --check` 可离线核对该表与归档。",
+        "",
+        "早期三组按[协议](TRANSFER_PROTOCOL.md)获取固定上游源码，在 CPython 3.12 下运行 "
         "`python -m backend.benchmark.transfer --source .local/QuixBugs --check` 复核两组本地规则。"
-        "公开记录只存上游身份、测试结果、候选元数据和内容摘要，未发布第三方项目副本与外部模型的完整原始会话。"
+        "早期三组公开记录只存上游身份、测试结果、候选元数据和内容摘要，未发布第三方项目副本与外部模型的完整原始会话。"
         "模型生成未承诺逐字确定性，公开摘要可核对归档，无法由摘要还原补丁。"
         "独立模型复跑应单列结果。只有保留了相同摘要且已审阅的本机原始记录，才能用 "
         "`python -m backend.benchmark.transfer_acceptance --source .local/QuixBugs --records .local/transfer --check` "

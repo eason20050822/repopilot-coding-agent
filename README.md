@@ -9,7 +9,7 @@
 1. **LangGraph 编排修复与回滚。** 可开启逐轮人工审批。补丁只写入临时副本，验证失败就撤销，成功后交付 Diff，原仓保持不变。[看一次真实回滚](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v3)
 2. **用 FastMCP 注册 6 个工具。** 支持标准 MCP 的 stdio 与 Streamable HTTP 两种传输。读代码、应用补丁、跑测试时，可用修订号防止过期写入。[查看工具与参数](https://eason20050822.github.io/repopilot-coding-agent/#/tools)
 3. **开发集修复从 v2 的 26/40 提升到 v3 的 40/40。** 用 AST、调用图和行覆盖定位，再分析变量关系，一次修改多处代码。先[冻结引擎](https://github.com/eason20050822/repopilot-coding-agent/tree/v3-solver-freeze)，再编写并[封存 30 道盲测题](https://github.com/eason20050822/repopilot-coding-agent/tree/v3-blind-seal)。
-4. **本机实测 Qwen2.5-Coder 7B。** 从直接生成 Diff 到[结构化函数体](docs/LOCAL_MODEL_RESULTS.md)，可应用且编译通过的回答从 **3/90 增至 26/90**。在 [QuixBugs 公开子集](docs/TRANSFER_RESULTS.md)上，**10/22** 通过原测试，9 份通过追加检查。
+4. **用同一份 Qwen2.5-Coder 7B 实测四种协议。** 每组 90 次回答，直接 Diff、单函数、结构化函数体与 v4 行级编辑分别有 **3、1、26、34** 次生成可应用且能编译的补丁。在 [QuixBugs 复测](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=quixbugs)中，后两组分别修通 10/22、4/22。[打开四协议漏斗](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)
 
 ## 冻结后，哪些修复能迁移？
 
@@ -22,7 +22,7 @@
 
 v3 多修好的两题是 [043](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=043) 和 [056](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=056)，两版都能修好 047。三份成功补丁均通过额外验收。30 题全部计分，回归包含已撤销的改动。部分题目机制相近，配对检验 p = 0.50，尚不能确认稳定优势。这些自建小项目的分数不能外推到官方 SWE-bench 或生产仓库。
 
-**模型实验单独计分。** 在已揭晓结果的 30 题上，进入测试的项目从直接 Diff 的 **1/30** 增至结构化函数体的 **16/30**，最终均修好 **0/30**。每组 90 次回答，协议同时改变了输入排版与解码约束。[查看 270 次本机推理](docs/LOCAL_MODEL_RESULTS.md)
+**模型实验单独计分。** 在已揭晓结果的 30 题上，四种协议都修好 **0/30**。v4 有 16 题进入 pytest，34 份能运行的补丁中有 25 份引发回归。[051](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4&case=051) 甚至修好了所有原失败项，却破坏了旧测试。[查看 360 次实测与逐题分析](docs/LOCAL_MODEL_RESULTS.md)
 
 ## 一分钟看完一次回滚
 
@@ -128,15 +128,24 @@ v2 在 026–040 这批新题里只修好 033。多轮检索已经找到了全�
 <details>
 <summary>查看本机 Qwen2.5-Coder 与 QuixBugs 的分组结果</summary>
 
-本机使用 Qwen2.5-Coder 7B Instruct Q4_K_M。三组都对同一批 30 个项目进行实际推理。每组 90 份回答，格式错误也消耗一轮。
+[![四协议实测看板。行级编辑增加了可运行补丁，进入测试的项目仍为 16 个](docs/assets/v4-harness.png)](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)
 
-| 输出方式 | 应用且编译通过的回答 | 进入测试的项目 | 三轮内修好 |
-| --- | ---: | ---: | ---: |
-| 直接生成 Diff | 3/90 | 1/30 | 0/30 |
-| 完整函数 | 1/90 | 1/30 | 0/30 |
-| 结构化函数体 | 26/90 | 16/30 | 0/30 |
+本机使用 Qwen2.5-Coder 7B Instruct Q4_K_M。每题最多三次回答，格式错误也消耗一轮。前两列按模型回答计，后三列按项目计。只有原测试全过的补丁才会触发补验，本组没有胜出补丁。
 
-另取 [QuixBugs 固定提交](https://github.com/jkoppel/QuixBugs/tree/4257f44b0ff1181dedaedee6a447e133219fcebf) 的 22 个公开算法项目，v2、v3 和同一个结构化模型分别通过 3、2、10 个。模型通过的 10 份中，9 份通过新增性质检查。公开数据可能已在训练中出现，这项结果单列。模型提交的 `wrap` 通过了上游 5 项测试，追加的窄列宽输入却暴露出循环无法推进。[跨来源结果与反例](docs/TRANSFER_RESULTS.md)
+| 输出协议 | 实际应用 | 编译通过 | 进入测试 | 三轮内修通 | 原测和补验均过 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 直接 Diff | 3/90 | 3/90 | 1/30 | 0/30 | 0/30 |
+| 单函数 | 1/90 | 1/90 | 1/30 | 0/30 | 0/30 |
+| 结构化函数体 | 26/90 | 26/90 | 16/30 | 0/30 | 0/30 |
+| [v4 行级编辑](docs/V4_HARNESS_PROTOCOL.md) | **34/90** | **34/90** | 16/30 | 0/30 | 0/30 |
+
+[复查旧回答](backend/benchmark/v4_history.py)发现，55 次 `invalid` 都是模型在函数体里再包一层同名定义。v4 [先冻结协议](https://github.com/eason20050822/repopilot-coding-agent/tree/v4-harness-protocol)，再让模型针对原版行号改一至两处。预检拦截未定义名称、语法错误和无效改动，失败时反馈具体断言与回归。
+
+编译通过率从 28.9% 升到 37.8%，但两轮实验都只有 16 个项目进入测试，其中仅 7 个重合。v4 有 15 次重复补丁。另有 3 次回答因自动对齐缩进反而不能编译。[看清洗器怎样误伤 064](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4&case=064) · [查全部输入、输出和用量](backend/benchmark/experiments/v4_harness.json)
+
+在 [QuixBugs 固定子集](docs/TRANSFER_RESULTS.md)上，v2、v3 分别修好 3/22、2/22。结构化函数体通过原测试 **10/22**，追加验收后 **9/22**。v4 通过原测 **4/22**，4 份全部通过补验。v4 新修好 [mergesort](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=quixbugs&program=mergesort)，却丢掉函数体协议曾通过的 7 题。上游算法可能已出现在训练数据中，单独计分。
+
+v4 两组共 **148 次真实推理**，输入 150,482、输出 16,999 token。逐轮保留原答、清洗、用量、计时和回滚。用归档重跑全部 52 个基线、63 份进入测试的补丁和 4 组补验，结果一致。在线演示和离线包展示记录，不在浏览器内运行 7B。
 
 </details>
 
@@ -144,7 +153,7 @@ v2 在 026–040 这批新题里只修好 033。多轮检索已经找到了全�
 
 ## 复现与源码
 
-主实验用 70 个项目、3 个版本、3 种策略，执行 **630 次独立运行和 1,422 次 pytest**。先在项目根目录检查公开报告能否从存档重新生成。该命令不启动模型推理。
+主实验用 70 个项目、3 个版本、3 种策略，执行 **630 次独立运行和 1,422 次 pytest**。在项目根目录可直接核对归档。报告校验和协议测试需要 Node.js 22.12+ 重建 v4 提示，无需模型权重。若要执行已审阅的补丁，见[复验步骤](docs/LOCAL_MODEL_RESULTS.md#用真实-pytest-再跑相同补丁)。
 
 ```powershell
 .\.venv\Scripts\python.exe -m backend.benchmark.v3_report --check
@@ -206,6 +215,7 @@ npm run test:e2e
 |---|---|
 |[状态图](backend/graph/runner.py) · [节点](backend/graph/nodes.py)|LangGraph 和 Python 如何共用一套转移规则，如何阻止无限重试|
 |[索引](backend/indexer/) · [候选引擎](backend/engine/)|如何从符号和栈帧定位，怎样生成小范围修改|
+|[v4 协议](backend/engine/v4/protocol.mjs) · [行级编辑](backend/harness_v4/edits.py) · [压缩反馈](backend/harness_v4/feedback.py)|如何把 7B 的回答变成可验证补丁，怎样区分定位、格式和行为错误|
 |[沙箱](backend/sandbox/) · [精确补丁](backend/sandbox/patch.py)|怎样检查行号偏移、歧义、路径和回滚前置条件|
 |[FastAPI](backend/api.py) · [任务服务](backend/service.py) · [SQLite](backend/history.py)|怎样等待审批、重连 SSE、查看每轮结果|
 |[MCP 注册表](backend/mcp_server/registry.py)|如何通过 `python -m backend.mcp_server --case 001` 接入 stdio 或访问 `http://127.0.0.1:8765/mcp/`|

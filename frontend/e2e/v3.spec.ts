@@ -54,7 +54,7 @@ test('逐题核对全部 45 份复盘，深链保留题号、版本及题组', a
   await expect(panel.locator('p').first()).toBeInViewport()
 })
 
-test('在 320 像素展开主实验、组件对照与三种模型格式',async({page})=>{
+test('在 320 像素展开主实验、组件对照与四种模型协议',async({page})=>{
   await page.setViewportSize({width:320,height:740})
   await page.goto('/#/eval')
   const study=page.getByLabel('消融与稳健性')
@@ -67,17 +67,30 @@ test('在 320 像素展开主实验、组件对照与三种模型格式',async({
   for (const item of [...extra.controls,...extra.variants]) await expect(study).toContainText(item.title)
   await expect(model.getByRole('table')).toBeVisible()
   const records=extra.model!.arms
+  const study4 = extra.harness!.projects
+  const v4 = study4.metrics
+  const funnel = model.getByRole('table',{name:'模型生成方式对比'})
+  await expect(funnel.locator('tbody tr')).toHaveCount(4)
+  await expect(funnel.locator('tbody tr').last().locator('td')).toHaveText([
+    v4.applied+'/'+v4.proposed, v4.compiled+'/'+v4.proposed, v4.tested+'/'+v4.total,
+    v4.solved+'/'+v4.total, v4.accepted+'/'+v4.total])
+  await expect(model).toContainText('预检通过 '+v4.ready+' 次')
+  await expect(model).toContainText(v4.prompt_tokens.toLocaleString('en-US'))
+  await expect(model).toContainText(v4.completion_tokens.toLocaleString('en-US'))
   for(const mode of modelArms) {
     const arm=records[mode], m=arm.metrics
     await model.getByRole('button',{name:arm.title,exact:true}).click()
     const row=model.locator('tbody tr').filter({hasText:arm.title})
-    await expect(row.locator('td')).toHaveText([String(m.proposed),String(m.applied),String(m.rollbacks),m.solved+'/'+m.total])
+    await expect(row.locator('td')).toHaveText([m.applied+'/'+m.proposed, m.compiled+'/'+m.proposed,
+      arm.projects_applied+'/'+m.total, m.solved+'/'+m.total, arm.verified+'/'+m.total])
+    await expect(model).toContainText('回滚 '+m.rollbacks+' 次')
     await expect(model).toContainText(m.prompt_tokens.toLocaleString('en-US'))
     await expect(model).toContainText(m.completion_tokens.toLocaleString('en-US'))
   }
   const detail=page.locator('.rp-model-example')
   await detail.locator('summary').click()
   const id = await page.getByLabel('单题复盘').locator('h3 span').innerText()
+  await expect(detail).toContainText(study4.runs[id.slice(1)].note)
   for (const mode of modelArms) {
     const arm=records[mode]
     await detail.getByRole('button',{name:arm.title,exact:true}).click()
@@ -154,10 +167,20 @@ test('外部项目与盲测独立，移动端可辨认未通过补充检查的�
   await panel.locator('summary').click()
   const summary = panel.getByRole('table',{name:'公开样本对比'})
   await expect(summary.locator('tbody tr').nth(2).locator('td')).toHaveText(['47','9','10/22','9/10'])
+  const study = extra.harness!.quixbugs
+  const m = study.metrics
+  await expect(summary.locator('tbody tr').nth(3).locator('td')).toHaveText([
+    String(m.proposed),String(m.first),m.solved+'/'+m.total,m.solved ? m.accepted+'/'+m.solved : '未触发'])
   const details = panel.getByRole('table',{name:'外部逐项结果'})
   await panel.getByRole('button',{name:'查看全部 22 个项目'}).click()
   await expect(details.locator('tbody tr')).toHaveCount(22)
   await expect(details.locator('tr').filter({hasText:'wrap'})).toContainText('验收失败')
+  for (const [name,r] of Object.entries(study.runs)) {
+    await panel.getByLabel('v4 逐题复盘').selectOption(name)
+    await expect(panel).toContainText(r.note)
+    const cells=details.locator('tbody tr').filter({has:page.getByRole('rowheader',{name,exact:true})}).locator('td')
+    await expect(cells.last()).toHaveText(r.passed ? r.accepted ? '通过':'验收失败':'失败')
+  }
   await expect(page.getByLabel('完整流程成绩')).toContainText('3 / 30')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(321)
   await panel.getByRole('button',{name:'收起全部 22 个项目'}).click()

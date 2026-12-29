@@ -2,6 +2,7 @@ import { ArrowLeftRight, ChevronDown, ExternalLink, ListFilter } from 'lucide-re
 import { useState } from 'react'
 import { remoteRepo } from './api'
 import { methods, type Candidate, type Pool, type Pools, type Transfer } from './evidence'
+import type { Cohort } from './harness'
 
 const outcome:Record<Candidate['status'],string> = {
   passed: '原测试通过', failed: '原测试失败', collection: '收集错误', timeout: '超时',
@@ -70,12 +71,38 @@ export function CandidateReview({pools,id}:{pools:Pools;id:string}) {
   </details>
 }
 
-export function TransferStudy({data}:{data:Transfer}) {
+function TransferReview({cohort}:{cohort:Cohort}) {
+  const ids = Object.keys(cohort.runs)
+  const [id, setId] = useState(() => {
+    const program = new URLSearchParams(location.hash.split('?')[1]).get('program')
+    return program && ids.includes(program) ? program : ids.find(k => cohort.runs[k].accepted === false) ?? ids[0]
+  })
+  const run = cohort.runs[id]
+  return <div className="rp-transfer-readout">
+    <label>v4 逐题复盘
+      <select value={id} onChange={e => {
+        const program = e.target.value
+        setId(program)
+        const query = new URLSearchParams(location.hash.split('?')[1])
+        if (query.get('study') === 'quixbugs') {
+          query.set('program',program)
+          history.replaceState(null,'','#/eval?'+query)
+        }
+      }}>
+        {ids.map(k => <option key={k} value={k}>{k}</option>)}
+      </select>
+    </label>
+    <p aria-live="polite">{run.attempts.length} 轮 · {run.passed ? run.accepted ? '补验通过' : '补验失败' : '原测试未通过'} · {run.note}</p>
+  </div>
+}
+
+export function TransferStudy({data, cohort}:{data:Transfer; cohort?:Cohort}) {
   const [expanded,setExpanded] = useState(false)
+  const metric = cohort?.metrics
   const active = data.counts.failed+data.counts.passed
   return <details className="rp-eval-locations rp-model rp-transfer" aria-label="跨来源复核">
     <summary><ArrowLeftRight size={16}/><strong>跨来源复核</strong>
-      <span>QuixBugs · {data.arms.v3.total} 个公开程序 · 不计入盲测</span><ChevronDown size={15}/>
+      <span>QuixBugs · {data.arms.v3.total} 个公开程序{metric && ' · v4 修通 ' + metric.solved + '/' + metric.total} · 不计入盲测</span><ChevronDown size={15}/>
     </summary>
     <p>仅选取官方 JSON 表中每行都有列表或字符串输入的程序。每组基线执行 {active} 项，沿用上游默认跳过 {data.counts.skipped} 项。
       模型可能见过这些公开程序。此处均为该子集的独立结果。</p>
@@ -87,25 +114,35 @@ export function TransferStudy({data}:{data:Transfer}) {
             const m = data.arms[k]
             return <tr key={k}><th>{name[k]}</th><td>{m.proposed}</td><td>{m.first}</td>
               <td>{m.solved}/{m.total}</td><td>{m.accepted}/{m.solved}</td></tr>
-          })}</tbody>
+          })}
+          {metric && <tr data-selected="true"><th>v4 行级</th><td>{metric.proposed}</td><td>{metric.first}</td>
+            <td>{metric.solved}/{metric.total}</td><td>{metric.solved ? metric.accepted+'/'+metric.solved : '未触发'}</td></tr>}
+          </tbody>
         </table>
       </div>
       <div>
         <p>v3 少通过一道二分查找。正确的循环边界补丁三轮分别排第 9、10、10 位。结构化模型通过的 wrap 仍可能在行首空格处循环，因此追加验收失败。</p>
+        {metric && <p>v4 有 {metric.compiled} 次通过编译，{metric.tested} 个项目进入测试。追加验收一列只以胜出补丁为分母。按全部程序计，v4 同时通过原测与补验 {metric.accepted}/{metric.total}。</p>}
         <button className="rp-eval-link" aria-expanded={expanded} aria-controls="external-rows" onClick={()=>setExpanded(!expanded)}>
           {expanded?'收起':'查看'}全部 {Object.keys(data.runs).length} 个项目
         </button>
       </div>
     </div>
+    {cohort && <TransferReview cohort={cohort} />}
     <div id="external-rows" hidden={!expanded}>
       <table aria-label="外部逐项结果">
-        <thead><tr><th>项目</th><th>执行</th>{methods.map(k=><th key={k}>{name[k]}</th>)}</tr></thead>
-        <tbody>{Object.entries(data.runs).map(([project,row])=><tr key={project}>
+        <thead><tr><th>项目</th><th>执行</th>{methods.map(k=><th key={k}>{k === 'body' ? '函数体' : name[k]}</th>)}{cohort && <th>v4</th>}</tr></thead>
+        <tbody>{Object.entries(data.runs).map(([project,row])=>{
+          const latest = cohort?.runs[project]
+          return <tr key={project}>
           <th>{project}</th><td>{row.active}</td>
           {methods.map(k=><td key={k} data-state={row[k].passed ? row[k].accepted?'ok':'miss':undefined}>
             {row[k].passed ? row[k].accepted?'通过':'验收失败' : row[k].attempts?'失败':'无候选'}
           </td>)}
-        </tr>)}</tbody>
+          {latest && <td data-state={latest.passed ? latest.accepted ? 'ok' : 'miss' : undefined}>
+            {latest.passed ? latest.accepted ? '通过' : '验收失败' : '失败'}
+          </td>}
+        </tr>})}</tbody>
       </table>
     </div>
     <div className="rp-study-links">

@@ -445,6 +445,19 @@ HTTP 客户端先发送 `initialize`，再发送 `notifications/initialized`，�
 
 [model_report.py](../backend/benchmark/model_report.py) 从归档还原检索输入、转换输出、审批摘要和验证账目。`python -m backend.benchmark.model_report --check` 不需要权重，也不会发起推理。[本机实验记录](LOCAL_MODEL_RESULTS.md)区分未应用、运行后回滚和通过三种状态。[跨来源复核](TRANSFER_RESULTS.md)另用 CPython 3.12 与固定上游项目，不并入自建题。[extra_report.py](../backend/benchmark/extra_report.py)只读取记录并检查一致性。
 
+### 追踪一条 v4 提案
+
+Protocol v4 是单独冻结的本机实验。线上 Pages 展示归档，不启动本机推理。原来的 LangGraph 运行路径和 MCP 工具保持原样。建议从[四协议漏斗](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)点进单题，沿着以下顺序读一份回答。
+
+| 阶段 | 从哪读起 | 核对项 |
+| --- | --- | --- |
+| 提出修改 | [`compose`](../backend/engine/v4/protocol.mjs) 和 [`evidence`](../backend/harness_v4/protocol.py) | Node.js 生成行号与 JSON Schema，Python 传入当次需求、生产文件、基线失败和此前反馈。题号只用于编排名单。 |
+| 验证范围 | [`translate` 与 `render`](../backend/harness_v4/edits.py) | 原文决定 `old_lines`。两段都针对原始版本，自后往前替换。单段预检失败即拦截整份回答。 |
+| 查看回滚 | [`run_proposal`](../backend/harness_v4/execution.py) 和 [`retry`](../backend/harness_v4/feedback.py) | 只应用已审阅的补丁。旧通过项丢失时，算出缺失用例并把对应断言与值放在下轮反馈前面。 |
+| 验证得分 | [`audit`](../backend/benchmark/v4_verify.py) 和 [`replay`](../scripts/replay_v4.py) | 前者重建消息与计分，不执行候选。后者在受信环境中按归档摘要复跑原测试与追加验收。 |
+
+阅读单题时先展开 `turns[n].response.choices[0].message.content`，再对照 `proposal.cleaning`、`edits`、`diff` 与 `sha256`。出现 `test: null` 表示这一轮没有进入 pytest。最后看 `extra`，只有原测试全过才有补验结果。[预注册协议](V4_HARNESS_PROTOCOL.md)和[本机实验报告](LOCAL_MODEL_RESULTS.md)给出了完整流程与复验命令。
+
 ### 回看旧版 v2 的五个对照条件
 
 [controls.py](../backend/benchmark/controls.py) 通过 Python 驱动在节点边界更改一个条件，保留三次尝试预算、基线、补丁检查和回滚流程。`reference` 重跑完整 v2，逐题核对其候选、测试标识与回滚结果是否匹配 LangGraph 的记录。每个条件都运行 40 题，下面的数据来自 [controls.json](../backend/benchmark/controls.json)。

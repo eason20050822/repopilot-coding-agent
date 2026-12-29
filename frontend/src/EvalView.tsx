@@ -294,7 +294,7 @@ function Inspector({ info, reports, version, strategy, onStrategy, onSelect, mat
     </div>
     {strategy === full && extra && <CaseReview id={info.id} version={version} extra={extra} />}
     {strategy === full && extra?.pools && <CandidateReview id={info.id} pools={extra.pools}/>}
-    {strategy === full && extra?.model && <ModelExample id={info.id} data={extra.model} />}
+    {strategy === full && extra?.model && <ModelExample id={info.id} data={extra.model} harness={extra.harness} />}
     {strategy === full && match && <LocationDetail match={match} />}
     <p className={successful(report) ? 'rp-eval-success' : 'rp-eval-failed'}>{report.summary}</p>
     {report.attempts.length > 0 && <div className="rp-eval-steps" role="group" aria-label="补丁轮次">
@@ -367,11 +367,14 @@ function Cases({ cases, version, exp, onSelect, matches: references, extra, grou
     if (!initialCase.current || initialCase.current !== current?.id || !inspector.current || !extra) return
     const container = inspector.current
     const frame = requestAnimationFrame(() => {
-      const section = container.querySelector<HTMLDetailsElement>('.rp-study-review:not(.rp-model-example)')
+      const model = params().get('study') === 'v4' && extra.harness?.projects.runs[current.id]
+      const section = container.querySelector<HTMLDetailsElement>(
+        model ? '.rp-model-example' : '.rp-study-review:not(.rp-model-example)')
       if (section) section.open = true
       const button = container.parentElement?.querySelector<HTMLElement>('.rp-eval-case[aria-pressed="true"]')
       button?.scrollIntoView({block:'nearest'})
-      container.scrollIntoView({block:'start'})
+      const target = model && section ? section : container
+      target.scrollIntoView({block:'start'})
       initialCase.current = null
     })
     return () => cancelAnimationFrame(frame)
@@ -453,6 +456,20 @@ function Dashboard({ data, audit, onSelect, extra }: {
   const [group, setGroup] = useState<Group>(() => initialGroup(data))
   const [selected, setSelected] = useState<Version>(() => parseVersion(params().get('version')))
   const [route, setRoute] = useState(0)
+  const dashboard = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const target = params().get('study')
+    if (!extra || params().has('case') || group !== 'blind' || !['v4','quixbugs'].includes(target ?? '')) return
+    const frame = requestAnimationFrame(() => {
+      const section = dashboard.current?.querySelector<HTMLDetailsElement>(
+        target === 'v4' ? '.rp-model-study' : '.rp-transfer')
+      if (section) {
+        section.open = true
+        section.scrollIntoView({block:'start'})
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  },[route, group, extra])
   useEffect(() => {
     const change = () => {
       if (location.hash.split('?')[0] !== '#/eval') return
@@ -470,7 +487,7 @@ function Dashboard({ data, audit, onSelect, extra }: {
   const [help, setHelp] = useState(false)
   const experiment = versions.find(([v]) => v === selected)![1]
   const matches = useMemo(() => matchReferences(data, audit, selected), [data, audit, selected])
-  return <section className="rp-eval">
+  return <section className="rp-eval" ref={dashboard}>
     <header className="rp-eval-top">
       <div><h2>评测看板</h2>
         <p>{data.cases.length} 个自建 Python 工程 · 本地规则 · LangGraph · pytest {data.environment.pytest} · 非官方 SWE-bench</p>
@@ -517,8 +534,8 @@ function Dashboard({ data, audit, onSelect, extra }: {
       {matches && <LocationSummary matches={matches} exp={experiment} version={selected} />}
       {extra?.pools && (group === 'extension' || group === 'blind') && <PoolSummary pool={extra.pools[group]}/>}
       {extra && <Experiments extra={extra}/>}
-      {group === 'blind' && extra?.model && <ModelStudy data={extra.model}/>}
-      {group === 'blind' && extra?.transfer && <TransferStudy data={extra.transfer}/>}
+      {group === 'blind' && extra?.model && <ModelStudy data={extra.model} harness={extra.harness}/>}
+      {group === 'blind' && extra?.transfer && <TransferStudy data={extra.transfer} cohort={extra.harness?.quixbugs}/>}
     </Cases>
   </section>
 }

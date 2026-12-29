@@ -151,6 +151,6 @@ Set-Location -LiteralPath $repo
 
 1. **怎样防止误改？** 画出审批、临时副本、编译、pytest、回滚五步。补充说明测试会执行代码，只使用可信项目和可信补丁。
 2. **为什么 40/40 仍要做新题？** [旧 15 题](V3_CASEBOOK.md#旧新增)已用于分析 v2 的失败。冻结求解器后才创建的 30 个项目里，v3 在三轮内修好 3 个，27 个曾回归。能否说出一次失败的具体业务约束？
-3. **为什么能编译也不一定能修好？** [本机 Qwen 实验](LOCAL_MODEL_RESULTS.md)中，结构化函数体有 26/90 次回答能应用并编译，涉及 16/30 个项目，最终通过 0/30。再用 [QuixBugs 的 `wrap` 反例](TRANSFER_RESULTS.md#原测试不足以排除不收敛)说明原测试全过仍可能漏掉边界条件。
+3. **为什么能编译也不一定能修好？** 在[四协议看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)里，从结构化函数体切到 v4，编译通过从 26/90 到 34/90，进入测试都只有 16/30，修通都为 0/30。点开 [051](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4&case=051)，指出两项修好却回滚的原因。再用 [QuixBugs 的 `wrap` 反例](TRANSFER_RESULTS.md#原测试不足以排除不收敛)解释补验的价值。
 
 讲完对照[面试手册](INTERVIEW_PLAYBOOK.md#追问与现场回答)，用自己刚看到的报错或 Diff 回答一次追问。

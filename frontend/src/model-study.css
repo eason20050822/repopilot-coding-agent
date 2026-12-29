@@ -1,0 +1,66 @@
+.rp-model-funnel {
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);
+  gap:14px 24px;
+  align-items:start;
+  margin:16px 18px;
+}
+.rp-model-funnel table { border-collapse:collapse; font-variant-numeric:tabular-nums }
+.rp-model-funnel thead { font-size:11px }
+.rp-model-funnel :is(th,td) { padding:9px 7px; vertical-align:middle }
+.rp-model-funnel tbody th { width:24% }
+.rp-model-funnel th button { color:var(--text); font-size:12px; min-height:32px; text-align:left; width:100% }
+.rp-model-funnel th button[aria-pressed=true],.rp-model-funnel th button:hover { color:var(--accent) }
+.rp-model-funnel td { color:var(--text); white-space:nowrap }
+.rp-model-funnel td span { color:var(--muted) }
+.rp-model-funnel td:nth-child(4),.rp-model-funnel th:nth-child(4) { border-left:1px solid var(--line) }
+.rp-model-funnel td>i { display:block; height:3px; width:100%; margin-top:5px; background:#293749; border-radius:3px }
+.rp-model-funnel td>i>i { display:block; height:100%; border-radius:inherit; background:#87b6ee }
+.rp-model-funnel td:nth-child(n+4)>i>i { background:var(--accent) }
+.rp-model-funnel h4 { display:flex; justify-content:space-between; gap:4px; flex-wrap:wrap; margin:0; color:var(--accent); font-size:14px; font-weight:600 }
+.rp-model-funnel h4 span { color:var(--text); font:12px/1.7 var(--mono) }
+.rp-model-funnel section { padding:14px 16px; border:1px solid var(--line); border-radius:8px; background:#101c29 }
+.rp-model-study .rp-model-funnel p { margin:10px 0 0 }
+.rp-model-funnel .rp-funnel-groups th { text-align:center; color:var(--accent); background:#112a2b; letter-spacing:.04em }
+.rp-model-funnel .rp-funnel-groups th:first-child { text-align:left; background:var(--well); color:var(--muted) }
+.rp-model-funnel .rp-funnel-groups th:nth-child(2) { color:#9ac5ff; background:#16273c }
+.rp-model-funnel .rp-funnel-groups th:nth-child(3) { border-left:1px solid var(--line) }
+.rp-model-funnel .rp-model-reasons { margin-top:10px }
+.rp-model-funnel .rp-model-reasons span { background:#203043 }
+.rp-model-funnel .rp-compact { display:none }
+.rp-model-example small { display:block; margin-top:5px; line-height:1.6 }
+.rp-model-example>div:not(.rp-model-switch) { border-top:1px solid var(--line); padding-top:6px }
+.rp-eval-inspector .rp-model-example .rp-audit-diff { display:block; max-height:310px; white-space:pre-wrap; overflow:auto }
+.rp-receipt button { display:flex; align-items:center; gap:4px; min-height:32px; font-size:12px; color:var(--accent) }
+.rp-receipt button[aria-expanded=true] svg { transform:rotate(180deg) }
+.rp-receipt strong { color:var(--text); font-size:12px; font-weight:500 }
+.rp-receipt pre { font:11px/1.6 var(--mono); padding:8px 10px; margin:6px 0; white-space:pre-wrap; overflow-wrap:anywhere; background:var(--well); border-radius:5px; max-height:360px; overflow:auto }
+.rp-transfer td:last-child { font-variant-numeric:tabular-nums }
+.rp-transfer .rp-transfer-readout { margin-inline:18px }
+.rp-transfer-readout select { margin-top:7px; display:block; max-width:100%; color:var(--text); background:var(--well); border:1px solid var(--line); border-radius:4px; padding:6px 8px }
+.rp-transfer .rp-transfer-readout p { margin:6px 0 12px }
+@container evaluation (max-width:1020px) {
+  .rp-model-funnel { grid-template-columns:minmax(0,1fr) }
+}
+@container evaluation (max-width:650px) {
+  .rp-model-example .rp-model-switch { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); width:100% }
+  .rp-model-example .rp-model-switch button { justify-content:center; min-height:30px }
+  .rp-model-funnel { margin:12px }
+  .rp-model-funnel .rp-compact { display:inline }
+  .rp-model-funnel .rp-wide { display:none }
+  .rp-model-funnel tbody th { width:auto }
+  .rp-model-funnel th button { font-size:11px }
+  .rp-model-funnel section { padding:12px }
+  .rp-model-funnel :is(td,th) { padding:6px 3px }
+  .rp-model-study .rp-study-links { flex-wrap:wrap }
+  .rp-transfer .rp-transfer-readout { margin-inline:12px }
+}
+@container evaluation (max-width:400px) {
+  .rp-model-funnel thead th:first-child { width:21% }
+  .rp-model-funnel :is(td,th) { padding:6px 2px }
+  .rp-model-funnel td span { font-size:10px }
+  .rp-model-funnel td { font-size:11px }
+  #external-rows th:first-child { width:26% }
+  #external-rows table :is(td,th) { font-size:10px; padding-inline:1px }
+  #external-rows td { white-space:normal }
+}

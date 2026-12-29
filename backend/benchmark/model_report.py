@@ -16,6 +16,7 @@ from backend.graph.types import Event, Report
 from scripts import function_adapter as adapter
 from scripts import structured_bridge
 
+from . import v4_results as v4
 from .catalog import available
 from .freeze import HERE, manifest, verify_suite
 from .generalization import SPLITS
@@ -263,75 +264,191 @@ def model_data() -> dict:
     return original
 
 
-def document(data: dict) -> str:
+def document(data: dict, harness: dict | None = None) -> str:
+    harness = harness or v4.supplement()
     arms = data["arms"]
+    if any(data[k] != harness[k] for k in ("solver_sha256", "blind_sha256", "weights_sha256")):
+        raise ValueError("Model experiments are not paired")
+    cohort = harness["projects"]
+    new = cohort["metrics"]
+    tested_old = {
+        i
+        for i, r in arms["body"]["runs"].items()
+        if any(s["state"] != "blocked" for s in r["attempts"])
+    }
+    tested_new = {i for i, r in cohort["runs"].items() if any(s["compiled"] for s in r["attempts"])}
+    repeated = sum(
+        a["duplicate"] and a["compiled"] for row in cohort["runs"].values() for a in row["attempts"]
+    )
+    regressions = sum(
+        bool(a["regressions"]) for row in cohort["runs"].values() for a in row["attempts"]
+    )
+    history = harness["history"]
+    feedback = [a for row in cohort["runs"].values() for a in row["attempts"][:-1]]
+    tested = [a for a in feedback if a["compiled"]]
+    causes = history["top_three"]
+    fb = history["feedback"]
+    trials = []
+    for arm in arms.values():
+        m = arm["metrics"]
+        if m["compiled"] != m["applied"] or arm["pytest"] != m["total"] + m["compiled"]:
+            raise RuntimeError("Project-level execution requires an applied and compiled patch")
+        trials.append(
+            {
+                **m,
+                "title": arm["title"],
+                "first": m["solved_first"],
+                "tested": arm["projects_applied"],
+                "accepted": arm["verified"],
+                "pytest": arm["pytest"],
+                "duplicate": arm["repeated"],
+            }
+        )
+    trials.append({**new, "title": v4.TITLE})
     lines = [
-        "# 本机代码模型实测",
+        "# 本机 7B 修复实测 · 从模型回答到独立验收",
         "",
-        "**用途**　分开测量模型生成、格式转换与测试验收。这里使用已经得知主评测结果的 30 个项目，"
-        "属于后续实验。主成绩仍为[冻结后的确定性 v3](V3_REPORT.md) 3/30。不同方法的成功题不合并计分。",
+        f"[打开四协议漏斗]({v4.DASHBOARD}v4) · [查阅预注册协议](V4_HARNESS_PROTOCOL.md) · [返回文档目录](README.md)",
         "",
-        "使用同一份 [Qwen2.5-Coder 7B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF)"
-        " 在本机通过兼容端点实际推理。首次用户证据逐题相同。每次最多生成 2,048 个 token，每题最多三次回答。"
-        "每个不合格式的回答也占一次。没有用模型模拟响应代替推理。下文的离线检查才使用已存的响应。",
+        f"**v4 的 {new['proposed']} 次本机回答中，{new['compiled']} 次生成了可应用并编译的补丁。"
+        f"{new['tested']}/30 个项目进入测试，{new['solved']}/30 通过原测试，未触发补验。**",
         "",
-        "- [先冻结的两组](LOOPBACK_PROTOCOL.md)分别请求原始补丁和仅一个完整函数。第二组比对 AST 签名后才允许转成 Diff。",
-        "- [后续单独冻结的第三组](STRUCTURED_PROTOCOL.md)在已知前两组结果后增加。它还改变了输入排版，"
-        "用 JSON Schema 约束模型选择片段并返回函数体逐行内容。程序恢复签名及缩进。"
-        "重试时收到的反馈与检索结果可能分化，差异不能只归因于解码约束。",
+        "同一份 [Qwen2.5-Coder 7B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF)"
+        "，同一批 041–070，每次最多生成 2,048 token，每题最多三轮，首过即停。"
+        "这批题在研究协议前已有结果。以下是盲测集上的探索性复测，"
+        "[确定性 v3 首次盲测](V3_REPORT.md)仍为 3/30。公开题见[独立迁移报告](TRANSFER_RESULTS.md)。",
         "",
-        "## 逐级核对",
+        "## 四种协议的逐级结果",
         "",
-        "|方式|模型回答|未应用|应用|通过编译|回滚|超时|pytest 次数含基线|进入测试的项目|首轮通过|三轮内通过|曾回归|补充验收通过|",
-        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        "|输出协议|有效输出 / 回答|编译通过 / 回答|进入测试 / 项目|首轮修通|三轮内修通|原测及补验均过|",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for arm in arms.values():
-        m = arm["metrics"]
-        audit = f"{arm['verified']}/{m['solved']}" if m["solved"] else "无成功补丁"
+    for m in trials:
         lines.append(
-            f"|{arm['title']}|{m['proposed']}|{m['proposed'] - m['applied']}|{m['applied']}|"
-            f"{m['compiled']}|{m['rollbacks']}|{m['timeouts']}|{arm['pytest']}|"
-            f"{arm['projects_applied']}/30|{m['solved_first']}/30|{m['solved']}/30|{m['regressions']}/30|{audit}|"
+            f"|{m['title']}|{v4.rate(m['applied'], m['proposed'])}|{v4.rate(m['compiled'], m['proposed'])}|"
+            f"{m['tested']}/{m['total']}|{m['first']}/{m['total']}|{m['solved']}/{m['total']}|{m['accepted']}/{m['total']}|"
         )
     lines += [
         "",
-        "全部项目先独立复现原始故障。只有能应用、编译通过的提案才会启动修复后测试。"
-        "没有可用补丁时，低回归率的主要原因是较少进入执行阶段。"
-        "第一组只有同一项目反复提出的改动能够应用。第二组经常多写一个类、导入或多个函数，因输出不符合约定而被拦截。",
+        "有效输出指补丁确实应用成功。编译检查发生在应用后。两列按全部实际回答计，包含拦截和重复回答。"
+        "进入测试按至少一份补丁执行过 pytest 的项目去重，基线不算。最后三列均保留全部 30 题为分母。"
+        "四组都没有通过原测试的补丁，未触发独立补验。最后一列为同时满足两个条件的项目数。",
         "",
-        "|方式|输入 token|输出 token|累计请求秒数|重复补丁记录|",
-        "|---|---:|---:|---:|---:|",
+        f"**为什么编译次数增加，进入测试的项目数却没变？** 结构化函数体与 v4 仅有 {len(tested_old & tested_new)} 个项目"
+        f"都能进入测试。v4 新覆盖 {len(tested_new - tested_old)} 个项目，也失去 {len(tested_old - tested_new)} 个。"
+        f"按同题补丁摘要去重，v4 的 {new['compiled']} 次编译中只有 {new['compiled'] - repeated} 份不同补丁，"
+        f"按次计算有 {regressions} 次引入回归。能写出合法编辑，仍可能改错位置或破坏旧行为。",
+        "",
+        "- 仅 v4 进入测试的题目为 " + "、".join(sorted(tested_new - tested_old)) + "。",
+        "- 仅函数体协议进入测试的题目为 " + "、".join(sorted(tested_old - tested_new)) + "。",
+        "",
+        "## 旧协议何处丢失了回答",
+        "",
+        "直接 Diff 只有同一项目的三份回答可应用。单函数组常多写类、导入或多个定义。"
+        "[重跑历史转换器](../backend/benchmark/v4_history.py)后可以把第三组的 64 次未转换定位到具体首个异常。",
+        "",
+        "|旧标签|首个阻断点|次数|",
+        "|---|---|---:|",
+        f"|`invalid`|模型在函数体内又写了一层同名定义|{causes['nested_definition']}|",
+        f"|`syntax`|字符串字面量未闭合|{causes['unclosed_string']}|",
+        f"|`unchanged`|AST 与原来一致|{causes['unchanged_ast']}|",
+        "",
+        f"所有 `invalid` 都落在第一项。其余两项分属独立标签。{history['compiled']} 次可编译提案中，"
+        f"{history['regression_proposals']} 次让原本通过的用例失效。题内逐字相同的重复回答共 {history['repeated_raw_answers']} 次。"
+        f"{fb['retries']} 条重试反馈中，{fb['placeholder']} 条含格式失败占位符，{fb['assert_text']} 条含字面串 `assert `，"
+        f"仅 {fb['over_900_chars']} 条超过 900 字符。没有证据把失败主要归因于提示过长。",
+        "",
+        "## v4 改了什么",
+        "",
+        "- [直接 Diff 与单函数](LOOPBACK_PROTOCOL.md)、[结构化函数体](STRUCTURED_PROTOCOL.md)共享首轮检索证据。"
+        "第二组要求唯一函数并保留签名，第三组用 JSON Schema 请求片段编号和函数体。",
+        "- [v4 预注册](V4_HARNESS_PROTOCOL.md)改用带全局行号的小仓生产代码和精简失败断言。一次替换一至两段原文。"
+        "清洗围栏、误带的同签名函数头与缩进，编译并检查导入后按补丁 SHA‑256 逐份审阅。"
+        "每次回答均占用一轮。失败回滚后优先反馈新回归和观测值。",
+        f"- 这次 {new['decoded']} 条回答解码成功，{new['ready']} 条通过预检，其中 {new['pairs']} 条改两段。"
+        f"除标准缩进对齐外，{new['cleaned']} 条触发其他清洗。预检、上下文、提示和解码同时变化，"
+        "无法从这一轮对照中量出任一组件的独立收益。",
+        "",
+        *v4.rounds(cohort),
+        "",
+        f"上表各列按本轮回答计，原失败项转绿与发生回归可以同时出现。"
+        f"实际 {len(feedback)} 次重试中，{len(tested)} 次有上轮 pytest 观测可用，"
+        f"其中 {sum('assert ' in a['feedback'] for a in tested)} 条上轮反馈含字面串 `assert `。"
+        "其余重试只能引用原始基线与上次未能执行的原因。重复补丁照常验证并占用一轮。",
+        "",
+        "### 清洗器自身的误伤",
+        "",
+        "对被判为语法失败且只改变了行首空格的提案，事后把原答逐行放回它指定的同一区间，"
+        "仅在内存里检查语法。以下回答在原缩进下能编译，经过对齐之后反而不能编译。"
+        "编号按项目与轮次列出。未对原缩进版本跑测试，不能推断会修好几题，也不改分。",
+        "",
+        "、".join(harness["lost_indentation"]) or "未发现此类回答。",
+        "",
+        f"例如 [064 第一轮]({v4.DASHBOARD}v4&case=064)，模型把条件与异常拆成相邻的两个单行编辑。"
+        "原答的缩进依次为 8、12 格。两处旧语句原本同级，适配器逐段重新对齐至 8、8 格，"
+        "让条件失去子句。预检只对同一段内的两行块尝试缩进修复，覆盖不到这种跨段依赖。",
+        "",
+        "## 哪些改动只解决了部分问题",
+        "",
+        "以下是事后诊断，整题成绩保持不变。只看完整执行、未超时且活动用例与跳过列表不变的测试。"
+        "同一题可有多次尝试。只要一份补丁让原失败项转绿且保住全部原通过项，就归入第三列，"
+        "即使另一份补丁曾经引起回归。下表按项目去重，不拼接不同轮次的改动。",
+        "",
+        "|协议|至少一条原失败转绿|其中曾保住全部原通过项|改善只伴随回归|",
+        "|---|---:|---:|---:|",
     ]
-    for arm in arms.values():
-        m = arm["metrics"]
+    for key, item in harness["effects"].items():
+        title = v4.TITLE if key == "v4" else arms[key]["title"]
         lines.append(
-            f"|{arm['title']}|{m['prompt_tokens']:,}|{m['completion_tokens']:,}|"
-            f"{m['inference_ms'] / 1000:.3f}|{arm['repeated']}|"
+            f"|{title}|{len(item['improved'])}/30|{len(item['preserved'])}/30|{len(item['trade_only'])}/30|"
+        )
+    kept = harness["effects"]["v4"]["preserved"]
+    lines += [
+        "",
+        "v4 有局部改善且保住原通过项的项目为 "
+        + ("、".join(kept) or "无")
+        + "。这项统计包含整题成功。",
+        "",
+        f"在 [051 的分页]({v4.DASHBOARD}v4&case=051) 和 [061 的排版]({v4.DASHBOARD}v4&case=061) 中，"
+        "模型三次都修好了两条原始失败断言，同时分别破坏一条和三条旧测试。"
+        "如果只重跑最初失败的用例，这两个项目就会被误判为已修复。"
+        f"[060 的偏好更新]({v4.DASHBOARD}v4&case=060) 则保住原通过项，但只解决了关闭邮件这一个需求。",
+        "",
+        "## 成本与失败去向",
+        "",
+        "|协议|未应用|回滚|超时|曾回归的项目|pytest 含基线|输入 token|输出 token|累计请求秒数|重复记录|",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for m in trials:
+        lines.append(
+            f"|{m['title']}|{m['proposed'] - m['applied']}|{m['rollbacks']}|{m['timeouts']}|"
+            f"{m['regressions']}/{m['total']}|{m['pytest']}|{m['prompt_tokens']:,}|"
+            f"{m['completion_tokens']:,}|{m['inference_ms'] / 1000:.3f}|{m['duplicate']}|"
         )
     lines += [
         "",
-        "token 直接取自推理服务。请求时间按调用累加，含排队，两个项目可同时提交，因此不能视为总墙钟时间。"
-        "重复指同一题内提案摘要相同，包含转换失败后得到的统一不可用标志，不能据此推算模型回复重复率。",
-        "",
-        "## 未应用的原因",
+        "用量来自推理服务，秒数为各请求耗时之和，含排队。前三组可并发，v4 单并发。"
+        "pytest 次数不含补验。前三组重复记录包括统一失败占位符，v4 仅计同题非空补丁摘要重复。"
+        "少量回归也可能源于很少进入测试。下列为未应用原因。",
         "",
     ]
-    for arm in arms.values():
-        counts = "，".join(f"`{reason}` {count} 次" for reason, count in arm["blocked"].items())
-        lines.append(f"- {arm['title']}共 {sum(arm['blocked'].values())} 次。{counts}。")
+    for title, counts in [(a["title"], a["blocked"]) for a in arms.values()] + [
+        (v4.TITLE, v4.blocked(cohort))
+    ]:
+        detail = "，".join(f"`{reason}` {n} 次" for reason, n in counts.items())
+        lines.append(f"- {title}共 {sum(counts.values())} 次。{detail or '无拦截'}。")
     lines += [
         "",
-        "补丁块不完整表示声明的行数与实际内容不一致，不等于达到模型生成长度上限。"
-        "结构化组的 invalid 包括额外函数包装、索引无效、非单行元素或签名不匹配，"
-        "unchanged 表示可执行语法树不变，syntax 表示未通过转换前的语法检查。"
-        "未应用时不会把转换标志当作可下载的成功补丁。",
+        "补丁块不完整表示声明行数与实际内容不符，无法据此判断生成是否达到长度上限。",
         "",
-        "## 逐题记录",
+        "## 逐题复盘",
         "",
-        "表格每格从左至右列出实测结果。通过原测试后再注明独立验收。所有可应用提案都先按摘要逐份审阅。",
+        "按实际轮次由左到右排列。v4 的“回归”表示原通过项丢失，“仍失败”表示仍有原始故障，两者都已回滚。"
+        "其他阻断原因发生在测试前。点击项目名可查逐轮补丁，末列为本轮之后写下的复盘。"
+        "原确定性引擎的记录见[逐题案例](V3_CASEBOOK.md)。",
         "",
-        "|项目|" + "|".join(arm["title"] for arm in arms.values()) + "|",
-        "|---|---|---|---|",
+        "|项目|" + "|".join(arm["title"] for arm in arms.values()) + "|v4 实际轮次|v4 复盘|",
+        "|---|---|---|---|---|---|",
     ]
     state = {"blocked": "拦截", "passed": "通过", "rolled_back": "回滚"}
     projects = available()
@@ -343,22 +460,46 @@ def document(data: dict) -> str:
             if row["passed"]:
                 seq += "，额外通过" if row["accepted"] else "，额外失败"
             values.append(seq)
-        lines.append(f"|{i} {projects[i][0].title}|" + "|".join(values) + "|")
+        h = cohort["runs"][i]
+        lines.append(
+            f"|[{i} {projects[i][0].title}]({v4.DASHBOARD}v4&case={i})|"
+            + "|".join(values)
+            + f"|{v4.timeline(h)}|{h['note']}|"
+        )
     redactions = [f"{mode}/{case}" for mode, arm in arms.items() for case in arm["redactions"]]
     lines += [
         "",
         "## 可审计范围",
         "",
         f"- 模型权重摘要为 `{data['weights_sha256']}`。冻结图与题库摘要见[主报告](V3_REPORT.md)。",
-        f"- [先行两组](https://github.com/eason20050822/repopilot-coding-agent/tree/v3-loopback-protocol)代码摘要为 `{data['study_sha256']}`，"
-        f"[第三组](https://github.com/eason20050822/repopilot-coding-agent/tree/v3-structured-protocol)为 `{data['body_sha256']}`。",
-        "- 归档先做路径与对象地址脱敏。以下重试输入的已转义 Python 源码片段也被路径正则替换为 `<local>/`，"
+        f"- [先行两组]({v4.REPO}/tree/v3-loopback-protocol)代码摘要为 `{data['study_sha256']}`，"
+        f"[第三组]({v4.REPO}/tree/v3-structured-protocol)为 `{data['body_sha256']}`。",
+        "- 旧档先做路径与对象地址脱敏。以下重试输入的已转义 Python 源码片段也被路径正则替换为 `<local>/`，"
         "分别是 "
         + "、".join(redactions)
         + "。可从前一轮的反馈与 Diff 重建。脱敏发生在实际推理之后。",
-        "- [原始两组](../backend/benchmark/experiments/loopback.json)与[第三组](../backend/benchmark/experiments/structured.json)收录模型输出、输入、用量、"
-        "审阅摘要及真实测试项。只读运行 `python -m backend.benchmark.model_report --check` 可以核对源片段、"
-        "重建输入和转换结果，并从明细复算总表。该命令不调用模型或执行归档代码。",
+        f"- [v4 先行提交]({v4.REPO}/commit/{v4.PROTOCOL_COMMIT})的协议摘要为 `{harness['harness_sha256']}`。"
+        f"本轮 CPython {cohort['python']}，归档 SHA‑256 为 `{harness['archive_sha256']}`。",
+        f"- Git 提交时间为 `{harness['protocol_at']}`，首个请求开始于 `{harness['first_request_at']}`。"
+        "按 UTC 核对两组的六批记录，每次请求耗时都计入对应批次，前一批全部完成评判后才开始下一批。"
+        "时间戳可以核对记录的一致性，不能独立证明推理来源。",
+        "- [原始两组](../backend/benchmark/experiments/loopback.json) · [结构化函数体](../backend/benchmark/experiments/structured.json)"
+        " · [v4 两批完整回执](../backend/benchmark/experiments/v4_harness.json)。"
+        "使用 Python 和 Node.js 运行 `python -m backend.benchmark.model_report --check`，"
+        "可核验源片段、输入、转换结果并复算总表。离线核对不调用模型或执行归档代码。",
+        "",
+        "### 用真实 pytest 再跑相同补丁",
+        "",
+        "[复验脚本](../scripts/replay_v4.py)使用归档回答和固定的转换器，在新副本比对基线、每轮测试名单、"
+        "回归、回滚和独立补验。它不会向模型重发请求，也不会写入成绩。"
+        "下列可选命令会执行候选代码，仅适用于已逐份审阅补丁的可信隔离环境。"
+        "先按[复现约定](V4_HARNESS_PROTOCOL.md#独立复现)准备解释器与上游输入。无需模型服务。",
+        "",
+        "```powershell",
+        f'$Reviewed = "{harness["archive_sha256"]}"',
+        ".venv/Scripts/python.exe -m scripts.replay_v4 --group projects --reviewed-sha256 $Reviewed",
+        ".local/v4/py312/Scripts/python.exe -m scripts.replay_v4 --group quixbugs --source .local/v3/public-source --reviewed-sha256 $Reviewed",
+        "```",
         "",
     ]
     return "\n".join(lines)
@@ -369,12 +510,25 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     data = model_data()
-    content = document(data)
+    harness = v4.supplement()
+    content = document(data, harness)
     if args.check:
         if DOC.read_text(encoding="utf-8") != content:
             raise RuntimeError("Stale supplementary model report")
     else:
         write(DOC, content)
+    for cohort in ("projects", "quixbugs"):
+        metrics = harness[cohort]["metrics"]
+        print(
+            "v4",
+            cohort,
+            metrics["proposed"],
+            "requests",
+            metrics["solved"],
+            "solved",
+            metrics["accepted"],
+            "accepted",
+        )
     for name, arm in data["arms"].items():
         print(name, arm["metrics"]["proposed"], "requests", arm["metrics"]["solved"], "solved")
 

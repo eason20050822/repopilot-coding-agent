@@ -17,6 +17,7 @@ from .model_report import DOC as MODEL_REPORT
 from .model_report import document, model_data
 from .run_swe_eval import write
 from .v3_analysis import CATEGORIES, FULL, SIZES, WEB, assemble, paired
+from .v4_results import supplement
 
 REPORT = PROJECT / "docs/V3_REPORT.md"
 CASEBOOK = REPORT.with_name("V3_CASEBOOK.md")
@@ -416,6 +417,7 @@ def artifacts() -> dict[Path, str]:
     data["model"] = model_data()
     data["pools"] = candidate_data(result)
     data["transfer"] = transfer_data()
+    data["harness"] = supplement()
     lines = primary(result, data) + diagnosis(result, data) + experiments(result, data)
     lines += [
         "",
@@ -433,8 +435,8 @@ def artifacts() -> dict[Path, str]:
     ]
     return {
         REPORT: "\n".join(lines),
-        MODEL_REPORT: document(data["model"]),
-        TRANSFER_REPORT: public_document(data["transfer"]),
+        MODEL_REPORT: document(data["model"], data["harness"]),
+        TRANSFER_REPORT: public_document(data["transfer"], data["harness"]),
         CASEBOOK: casebook(result, locations, data),
         DASHBOARD: json.dumps(data, ensure_ascii=False, separators=(",", ":")),
     }

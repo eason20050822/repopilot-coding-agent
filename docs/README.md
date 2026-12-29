@@ -12,7 +12,9 @@
 | 接下来 75 秒 | [评测总览](V3_REPORT.md) · [交互看板](https://eason20050822.github.io/repopilot-coding-agent/#/eval) | 为何开发集能修好 40/40，冻结后新题只修好 3/30？原先通过的测试有没有被破坏？ |
 | 最后 60 秒 | [面试手册 · 现场演示](INTERVIEW_PLAYBOOK.md#三分钟现场演示) | 对照 [034 的两轮修复](https://eason20050822.github.io/repopilot-coding-agent/#/repair?case=034&version=v3) 和 [054 的部分修复](https://eason20050822.github.io/repopilot-coding-agent/#/eval?group=blind&version=v3&case=054)，解释为什么后者必须撤销。 |
 
-第一次读 Python 项目，建议从[寒假三天学习手册](STUDY_PLAN_3DAYS.md)开始。只需跟读 6 个源码文件，在临时副本里完成 4 次单行修改。准备面试时再选一套[简历写法](INTERVIEW_PLAYBOOK.md#三套简历写法)，用[追问与现场回答](INTERVIEW_PLAYBOOK.md#追问与现场回答)自测。
+准备大模型面试，可直接看[四协议漏斗](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)和[45 秒口述稿](INTERVIEW_PLAYBOOK.md#harness-v4)。现场演示如何发现「原失败项全绿，旧测试却被改坏」的补丁。
+
+第一次读 Python 项目，建议从[寒假三天学习手册](STUDY_PLAN_3DAYS.md)开始。只需跟读 6 个源码文件，在临时副本里完成 4 次单行修改。准备面试时再选一套[简历写法](INTERVIEW_PLAYBOOK.md#四套简历写法)，用[追问与现场回答](INTERVIEW_PLAYBOOK.md#追问与现场回答)自测。
 
 ## 深度实验归档
 
@@ -32,8 +34,9 @@
 
 | 实验 | 先读结果 | 再查协议 |
 | --- | --- | --- |
-| 本机 Qwen2.5-Coder 7B | [270 次回答的去向](LOCAL_MODEL_RESULTS.md) · 每组 90 次回答、30 个项目，按回答检查编译，按项目检查修复。 | [直接 Diff 与完整函数](LOOPBACK_PROTOCOL.md) · [结构化函数体](STRUCTURED_PROTOCOL.md) |
-| 跨源 QuixBugs | [22 个公开项目逐项结果](TRANSFER_RESULTS.md) · 模型通过 10 个，其中 [`wrap` 未通过追加验收](TRANSFER_RESULTS.md#原测试不足以排除不收敛)。 | [上游版本、选题与验收](TRANSFER_PROTOCOL.md) |
+| 本机 Qwen2.5-Coder 7B | [360 次回答与逐题复盘](LOCAL_MODEL_RESULTS.md) · [四协议漏斗](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4)。v4 可编译 34/90，盲测集复测仍为 0/30。 | [直接 Diff 与完整函数](LOOPBACK_PROTOCOL.md) · [结构化函数体](STRUCTURED_PROTOCOL.md) · [v4 行级编辑](V4_HARNESS_PROTOCOL.md) |
+| v4 失败诊断 | [为什么 55 次 invalid 都是包装错误](LOCAL_MODEL_RESULTS.md#旧协议何处丢失了回答) · [缩进清洗的反例](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=v4&case=064) · [复验相同补丁](LOCAL_MODEL_RESULTS.md#用真实-pytest-再跑相同补丁) | [冻结提交](https://github.com/eason20050822/repopilot-coding-agent/commit/48621abe87d5257bae6060b6015f16810ff261a9) · [完整回执](../backend/benchmark/experiments/v4_harness.json) |
+| 跨源 QuixBugs | [22 个公开项目逐项结果](TRANSFER_RESULTS.md) · [两组模型对照](https://eason20050822.github.io/repopilot-coding-agent/#/eval?study=quixbugs)。函数体原测 10/22、补验 9/22，v4 原测与补验均为 4/22。 | [上游版本、选题与验收](TRANSFER_PROTOCOL.md) · [`wrap` 反例](TRANSFER_RESULTS.md#原测试不足以排除不收敛) |
 
 ## 复现与查账
 
